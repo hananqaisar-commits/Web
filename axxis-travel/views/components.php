@@ -7,6 +7,7 @@ function icon(string $id): void {
         'mail'=>'M3 5h18v14H3Zm0 1 9 7 9-7',
         'phone'=>'M4 3h4l2 5-2 2c1 3 3 5 6 6l2-2 5 2v4c-1 3-7 1-11-2S3 11 3 7q0-3 1-4Z',
         'chat'=>'M20 16q-2 4-8 4-2 0-4-1l-5 2 1-5Q1 11 5 6q4-5 10-3 8 2 5 13Z',
+        'whatsapp'=>'M12 2.5a9.5 9.5 0 0 0-8.1 14.45L2.5 21.5l4.72-1.24A9.5 9.5 0 1 0 12 2.5Zm.05 1.7a7.8 7.8 0 1 1-4.46 14.18l-.27-.18-2.33.62.64-2.22-.18-.28A7.8 7.8 0 0 1 12.05 4.2ZM8.8 7.8c-.32 0-.73.14-1 .47-.27.32-.88.86-.88 2.07 0 1.21.9 2.36 1.02 2.52.12.15 1.75 2.65 4.26 3.57 1.89.69 2.51.5 3.01.44.51-.05 1.6-.65 1.82-1.28.22-.62.22-1.17.16-1.28-.07-.1-.25-.17-.51-.31s-1.52-.77-1.76-.86c-.24-.08-.4-.13-.58.14-.18.26-.67.87-.83 1.05-.15.17-.3.2-.57.07-.26-.14-1.08-.4-2.07-1.28-.76-.68-1.28-1.51-1.43-1.78-.15-.26-.02-.41.12-.54l.39-.46c.13-.15.17-.26.26-.43.09-.17.05-.33-.02-.46-.06-.13-.56-1.38-.78-1.92-.2-.5-.42-.5-.57-.5Z',
         'down'=>'m6 9 6 6 6-6',
         'person'=>'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2c0-8 16-8 16 0v2Z',
         'people'=>'M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 20v-2c0-7 12-7 12 0v2ZM6 6a3 3 0 1 0 0 6M4 14q-3 0-3 5h2M18 6a3 3 0 1 1 0 6m2 2q3 0 3 5h-2',
@@ -26,8 +27,8 @@ function icon(string $id): void {
         'close'=>'M5 5l14 14M5 19 19 5',
         'quote'=>'M10 4Q3 6 3 14v5h7v-7H6q0-3 4-5ZM21 4q-7 2-7 10v5h7v-7h-4q0-3 4-5Z',
     ];
-    $filled = in_array($id,['person','people','pin','play'],true);
-    echo '<svg class="icon icon-'.$id.'" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="'.($filled?'currentColor':'none').'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="'.$paths[$id].'"/></svg>';
+    $filled = in_array($id,['person','people','pin','play','whatsapp'],true);
+    echo '<svg class="icon icon-'.$id.'" aria-hidden="true" viewBox="0 0 24 24" stroke="'.($id==='whatsapp'?'none':'currentColor').'" fill="'.($filled?'currentColor':'none').'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="'.$paths[$id].'"/></svg>';
 }
 function brand(): void { ?>
     <a class="brand" href="?page=Home" aria-label="Axxis Travel home">
@@ -85,6 +86,19 @@ function packageOptionFields(array $package = []): void {
         </select></label>
     </div>
 <?php }
+function packageWhatsapp(bool $iconOnly = false): void {
+    global $whatsappUrl;
+    $class = 'package-whatsapp'.($iconOnly ? ' package-whatsapp-icon' : '');
+    if ($whatsappUrl): ?>
+        <a class="<?=$class?>" href="<?=h($whatsappUrl)?>" aria-label="Chat on WhatsApp" draggable="false">
+            <?php icon('whatsapp') ?><?php if (!$iconOnly): ?><span>WhatsApp</span><?php endif ?>
+        </a>
+    <?php else: ?>
+        <span class="<?=$class?> is-unavailable" role="img" aria-label="WhatsApp unavailable" title="WhatsApp unavailable">
+            <?php icon('whatsapp') ?><?php if (!$iconOnly): ?><span>WhatsApp unavailable</span><?php endif ?>
+        </span>
+    <?php endif;
+}
 function card(array $p): void {
     global $filters,$catalogSection,$page,$currentPage;
     $listed = isset($p['id']);
@@ -92,6 +106,7 @@ function card(array $p): void {
     $return = $catalogSection === null ? [] : ['from'=>$page, 'pg'=>$currentPage];
     $url = $listed ? linkpage('Package',['id'=>$p['id']]+$return+$filters) : linkpage('Get a Quote',['category'=>$p['category']]+$filters);
     ?>
+    <article class="package-tile">
     <a class="package-card" href="<?=h($url)?>" draggable="false">
         <span class="card-photo">
             <?php packageImage($p) ?>
@@ -105,6 +120,8 @@ function card(array $p): void {
             <span class="card-bottom"><span><?=$listed ? ($sample ? 'Example ' : 'From ').'<b>'.price($p['price']).'</b>' : 'Request a quote'?></span><span class="round"><?php icon('arrow')?></span></span>
         </span>
     </a>
+    <?php packageWhatsapp(true) ?>
+    </article>
 <?php }
 function packageNavigation(bool $includeAll = true): void {
     global $catalogSections;

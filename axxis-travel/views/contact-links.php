@@ -4,6 +4,11 @@ function contactUrl(string $url): string {
     return filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https' ? $url : '';
 }
 
+function whatsappQueryPhone(string $query): string {
+    parse_str($query, $values);
+    return field($values, 'phone');
+}
+
 $contactMethods = [];
 $phone = field($cfg, 'phone');
 $dialNumber = preg_replace('/[^+0-9]/', '', $phone);
@@ -11,8 +16,21 @@ if (preg_match('/^\+?[0-9]{7,15}$/D', $dialNumber)) {
     $contactMethods['phone'] = ['Call us', $phone, 'tel:'.$dialNumber, field($cfg, 'office_hours')];
 }
 $whatsappNumber = preg_replace('/\D/', '', field($cfg, 'whatsapp'));
-if (preg_match('/^[1-9][0-9]{6,14}$/D', $whatsappNumber)) {
-    $contactMethods['chat'] = ['WhatsApp', '+'.$whatsappNumber, 'https://wa.me/'.$whatsappNumber, ''];
+$whatsappUrl = contactUrl(field($cfg, 'whatsapp_url'));
+$whatsappParts = $whatsappUrl !== '' ? parse_url($whatsappUrl) : [];
+$whatsappHost = strtolower($whatsappParts['host'] ?? '');
+$whatsappPath = $whatsappParts['path'] ?? '';
+if (isset($whatsappParts['user']) || isset($whatsappParts['port']) ||
+    !(($whatsappHost === 'wa.me' && preg_match('~^/(?:[1-9][0-9]{6,14}|message/[a-zA-Z0-9]+)/?$~D',$whatsappPath))
+        || ($whatsappHost === 'api.whatsapp.com' && $whatsappPath === '/send'
+            && preg_match('/^[1-9][0-9]{6,14}$/D',whatsappQueryPhone($whatsappParts['query'] ?? ''))))) {
+    $whatsappUrl = '';
+}
+if ($whatsappUrl === '' && preg_match('/^[1-9][0-9]{6,14}$/D', $whatsappNumber)) {
+    $whatsappUrl = 'https://wa.me/'.$whatsappNumber;
+}
+if ($whatsappUrl !== '') {
+    $contactMethods['whatsapp'] = ['WhatsApp', 'Chat on WhatsApp', $whatsappUrl, ''];
 }
 $email = field($cfg, 'email');
 if (filter_var($email, FILTER_VALIDATE_EMAIL)) {

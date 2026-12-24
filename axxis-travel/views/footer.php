@@ -19,8 +19,8 @@
             <div class="footer-links">
                 <h2>Contact Us</h2>
                 <?php foreach ($contactMethods as $icon => [$label,$value,$url]): ?>
-                    <?php if ($icon === 'chat' && $url): ?>
-                        <a class="footer-whatsapp" href="<?=h($url)?>" aria-label="Chat on WhatsApp at <?=h($value)?>"><?php icon($icon) ?><?=h($value)?></a>
+                    <?php if ($icon === 'whatsapp' && $url): ?>
+                        <a class="footer-whatsapp" href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
                     <?php elseif ($url): ?><a href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
                     <?php else: ?><p><?php icon($icon) ?><?=h($value)?></p><?php endif ?>
                 <?php endforeach ?>

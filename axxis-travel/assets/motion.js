@@ -45,8 +45,8 @@
             }
             const packages = reveal('.featured');
             packages.from('.featured .section-copy',rise)
-                .from('.package-card:nth-child(-n+4) .card-copy',{...rise,stagger:.065,clearProps:'transform,opacity'},.07);
-            if (!mobile) packages.from('.package-card:nth-child(-n+4) .card-photo',{
+                .from('.package-tile:nth-child(-n+4) .card-copy',{...rise,stagger:.065,clearProps:'transform,opacity'},.07);
+            if (!mobile) packages.from('.package-tile:nth-child(-n+4) .card-photo',{
                 clipPath:'inset(0 0 45% 0)',duration:.65,stagger:.065,ease:'power2.out',clearProps:'clipPath'
             },.04);
             const cities = reveal('.destination');

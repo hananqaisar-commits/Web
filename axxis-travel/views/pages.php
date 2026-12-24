@@ -23,7 +23,10 @@ if ($catalogSection !== null): ?>
             <h2><?=!empty($package['sample'])?'Example price':'From'?> <?=price($package['price'])?></h2>
             <?php if (!empty($package['sample'])): ?><p class="catalog-note">This example is for planning. Request a quote for actual prices, dates and inclusions.</p><?php endif ?>
             <p><?=nl2br(h($package['details']))?></p>
-            <?php buttonLink(linkpage('Get a Quote',['package'=>$package['id']]+$filters),empty($package['sample'])?'Enquire now':'Request a tailored quote') ?>
+            <div class="package-detail-actions">
+                <?php buttonLink(linkpage('Get a Quote',['package'=>$package['id']]+$filters),empty($package['sample'])?'Enquire now':'Request a tailored quote') ?>
+                <?php packageWhatsapp() ?>
+            </div>
         </div>
     </article>
 <?php elseif ($page === 'Admin'): ?>

@@ -6,7 +6,8 @@ return [
     'password' => 'YOUR_DATABASE_PASSWORD',
     'admin_hash' => 'REPLACE_WITH_PASSWORD_HASH',
     'demo_packages' => false, // Set true to preview the labelled sample catalog.
-    'whatsapp' => '',
+    'whatsapp_url' => '', // Official https://wa.me/ or https://api.whatsapp.com/send link.
+    'whatsapp' => '', // Alternatively, an international number with country code.
     'phone' => '',
     'email' => '',
     'address' => '',

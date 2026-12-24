@@ -34,7 +34,7 @@ window.mountPackages = function mountPackages(root) {
         while (track.childElementCount > target) track.lastElementChild.remove();
         while (track.childElementCount < target) {
             const copy = cards[track.childElementCount % cards.length].cloneNode(true);
-            copy.tabIndex = -1;
+            copy.querySelectorAll('a,button').forEach(control => { control.tabIndex = -1; });
             copy.setAttribute('aria-hidden', 'true');
             track.append(copy);
         }
@@ -86,7 +86,8 @@ window.mountPackages = function mountPackages(root) {
     }, { passive:true });
     on(root, 'focusin', e => {
         focused = e.target.matches(':focus-visible');
-        if (focused && cards.includes(e.target)) go(cards.indexOf(e.target), true);
+        const index = cards.indexOf(e.target.closest('.package-tile'));
+        if (focused && index >= 0) go(index, true);
     });
     on(root, 'focusout', () => { focused = false; });
     on(root.querySelector('.previous'), 'click', () => move(-1));
@@ -135,7 +136,7 @@ window.mountPackages = function mountPackages(root) {
         visibility.disconnect();
         tween?.kill();
         gsap.ticker.remove(advance);
-        track.querySelectorAll('[aria-hidden="true"].package-card').forEach(copy => copy.remove());
+        track.querySelectorAll('[aria-hidden="true"].package-tile').forEach(copy => copy.remove());
         gsap.set(track, { clearProps: 'transform' });
         controls.hidden = true;
         root.classList.remove('enhanced');

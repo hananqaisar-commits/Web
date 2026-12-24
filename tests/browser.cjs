@@ -93,7 +93,7 @@ async function checkCarousel(browser, count) {
     const p=await newPage(browser,{hasTouch:true});
     await goto(p,'Home');
     const first = p.locator('.package-card').first();
-    assert.equal(await p.locator('.track > a:not([aria-hidden])').count(),count||3);
+    assert.equal(await p.locator('.track > .package-tile:not([aria-hidden])').count(),count||3);
     for(const size of [[390,844],[768,1024],[1366,768]]) {
         await view(p,size);
         await p.locator('.carousel').scrollIntoViewIfNeeded();
@@ -124,7 +124,7 @@ async function run() {
         sql(readFileSync('axxis-travel/schema.sql','utf8'));
         const hash=execFileSync(php,['-r','echo password_hash(trim(stream_get_contents(STDIN)),PASSWORD_DEFAULT);'],{input:adminPassword,encoding:'utf8'});
         const file=path.join(temp,'config.php');
-        const config = demo => "<?php return ['dsn'=>'mysql:unix_socket="+socket+";dbname="+db+";charset=utf8mb4','user'=>'root','password'=>'','admin_hash'=>'"+hash+"','demo_packages'=>"+demo+"];";
+        const config = (demo, whatsapp = '') => "<?php return ['dsn'=>'mysql:unix_socket="+socket+";dbname="+db+";charset=utf8mb4','user'=>'root','password'=>'','admin_hash'=>'"+hash+"','demo_packages'=>"+demo+",'whatsapp_url'=>'"+whatsapp+"'];";
         writeFileSync(file,config(false));
         server=spawn(php,['-d','session.save_path='+temp,'-S','127.0.0.1:18753','-t','axxis-travel'],{
             env:{...process.env,UMRAH_CONFIG:file},stdio:['ignore','ignore','pipe']});
@@ -403,7 +403,26 @@ async function run() {
         const catalog = await newPage(b,{hasTouch:true,isMobile:true});
         await goto(catalog,'Home');
         assert.match(await catalog.title(),/Axxis Travel/);
-        assert.equal(await catalog.locator('.track a:not([aria-hidden]) .sample-badge').count(),4);
+        assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) .sample-badge').count(),4);
+        assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) .package-whatsapp.is-unavailable').count(),4);
+        assert.equal(await catalog.locator('a.package-whatsapp').count(),0);
+        writeFileSync(file,config(true,'https://example.invalid/not-whatsapp'));
+        await goto(catalog,'Umrah Packages');
+        assert.equal(await catalog.locator('a.package-whatsapp').count(),0);
+        const testWhatsapp = 'https://wa.me/12025550101';
+        writeFileSync(file,config(true,testWhatsapp));
+        await goto(catalog,'Home');
+        assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) a.package-whatsapp').count(),4);
+        assert(await catalog.locator('.track > [aria-hidden] a').evaluateAll(links=>links.every(link=>link.tabIndex===-1)));
+        await goto(catalog,'Umrah Packages');
+        const chat = catalog.locator('.results > .package-tile').first().getByRole('link',{name:'Chat on WhatsApp'});
+        assert.equal(await chat.getAttribute('href'),testWhatsapp);
+        await catalog.route(testWhatsapp, route=>route.fulfill({contentType:'text/plain',body:'WhatsApp destination test'}));
+        await chat.tap();
+        await catalog.waitForURL(testWhatsapp);
+        await goto(catalog,'Package',{id:'sample-airport-1'});
+        assert.equal(await catalog.locator('.package-detail-actions a.package-whatsapp').getAttribute('href'),testWhatsapp);
+        await goto(catalog,'Home');
         await view(catalog,[320,667]);
         const overview = catalog.locator('#package-overview');
         assert(await overview.evaluate(el=>el.previousElementSibling.id==='packages' && el.nextElementSibling.id==='destinations'));

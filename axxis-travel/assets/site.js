@@ -70,7 +70,7 @@
         if (!event.isPrimary || event.pointerType !== 'touch') return;
         clearTouchPress();
         pressedControl = event.target.closest(
-            '.btn, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .footer-whatsapp'
+            '.btn, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .footer-whatsapp, a.package-whatsapp'
         );
         pressedControl?.classList.add('touch-pressed');
     }, {passive:true});

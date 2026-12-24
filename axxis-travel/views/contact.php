@@ -20,8 +20,8 @@ if (!preg_match('/^[a-f0-9]{32}$/D', $requestToken)) $requestToken = bin2hex(ran
                         <span class="contact-icon"><?php icon($icon) ?></span>
                         <div>
                             <h3><?=h($label)?></h3>
-                            <?php if ($icon === 'chat' && $url): ?>
-                                <a class="btn whatsapp-button" href="<?=h($url)?>" aria-label="Chat on WhatsApp at <?=h($value)?>"><?=h($value)?> <?php icon('arrow') ?></a>
+                            <?php if ($icon === 'whatsapp' && $url): ?>
+                                <a class="btn whatsapp-button" href="<?=h($url)?>"><?=h($value)?> <?php icon('arrow') ?></a>
                             <?php elseif ($url): ?><a href="<?=h($url)?>"><?=h($value)?></a>
                             <?php else: ?><p><?=h($value)?></p><?php endif ?>
                             <?php if ($hours): ?><p class="contact-hours"><?=h($hours)?></p><?php endif ?>
