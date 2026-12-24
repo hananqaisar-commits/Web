@@ -1,4 +1,4 @@
-UmrahCare — PHP application
+Axxis Travel — PHP application
 
 The application keeps the starter's query-string routes, PDO MySQL database,
 GBP pricing and quote workflow. Read ../README.md for configuration, migration,

@@ -120,7 +120,8 @@ async function run() {
         sql(readFileSync('axxis-travel/schema.sql','utf8'));
         const hash=execFileSync(php,['-r','echo password_hash(trim(stream_get_contents(STDIN)),PASSWORD_DEFAULT);'],{input:adminPassword,encoding:'utf8'});
         const file=path.join(temp,'config.php');
-        writeFileSync(file,"<?php return ['dsn'=>'mysql:unix_socket="+socket+";dbname="+db+";charset=utf8mb4','user'=>'root','password'=>'','admin_hash'=>'"+hash+"'];");
+        const config = demo => "<?php return ['dsn'=>'mysql:unix_socket="+socket+";dbname="+db+";charset=utf8mb4','user'=>'root','password'=>'','admin_hash'=>'"+hash+"','demo_packages'=>"+demo+"];";
+        writeFileSync(file,config(false));
         server=spawn(php,['-d','session.save_path='+temp,'-S','127.0.0.1:18753','-t','axxis-travel'],{
             env:{...process.env,UMRAH_CONFIG:file},stdio:['ignore','ignore','pipe']});
         server.stderr.on('data',data=>{if (/Fatal error|Warning:|Uncaught|request failed/.test(data)) problems.push(String(data))});
@@ -157,6 +158,7 @@ async function run() {
         assert(await p.isVisible('#search'));
         assert.equal(await p.inputValue('[name=adults]'),'3');
         await submit(p,'#search button');
+        if (!await p.isVisible('.filters [name=category]')) await p.locator('.catalog-filter-panel summary').tap();
         await p.selectOption('[name=category]','Ramadan');
         await p.fill('[name=budget]','120');
         await submit(p,'.filters button');
@@ -217,16 +219,40 @@ async function run() {
         for(const size of sizes) await view(staff,size);
         await goto(guest,'Umrah Packages',{budget:10});
         assert.equal(await guest.locator('.results a').count(),0);
-        for (const name of ['Contact Us','B2B Travel Agents']){
-            await goto(guest,name);
-            await fillQuote(guest);
-            await submit(guest,'.quote button');
-            assert.match(await guest.locator('.notice').innerText(),/received/);
-        }
+        await goto(guest,'B2B Travel Agents');
+        await fillQuote(guest);
+        await submit(guest,'.quote button');
+        assert.match(await guest.locator('.notice').innerText(),/received/);
         const plain=await newPage(b,{javaScriptEnabled:false});
         await goto(plain,'Get a Quote');
         await fillQuote(plain);
         await submit(plain,'.quote button');
+        await goto(plain,'Home');
+        await plain.locator('footer a').filter({hasText:'Send a message'}).click();
+        assert.equal(plain.url(),pageURL('Contact Us')+'#contact-message');
+        assert.equal(await plain.locator('.hero, .quote, .carousel').count(),0);
+        assert.equal(await plain.locator('footer a[href^="tel:"], footer a[href^="mailto:"]').count(),0);
+        const contact = plain.locator('#contact-message');
+        await contact.locator('[name=name]').fill('QA Contact');
+        await contact.locator('[name=email]').fill('contact@example.invalid');
+        await contact.locator('[name=message]').fill('Questions about Umrah dates.');
+        await contact.locator('[name=consent]').check();
+        const contactForm = await contact.evaluate(form=>Object.fromEntries(new FormData(form)));
+        const invalidContact = await plain.request.post(pageURL('Contact Us'),{form:{...contactForm,message:'   '}});
+        assert.match(await invalidContact.text(),/Enter a message/);
+        assert.equal(sql('SELECT COUNT(*) FROM leads'),'3');
+        await submit(plain,'#contact-message button');
+        assert.equal(plain.url(),pageURL('Contact Us')+'#contact-message');
+        assert.match(await contact.locator('[role=status]').innerText(),/Message received.*reference is [a-f0-9]+/);
+        const repeatContact = await plain.request.post(pageURL('Contact Us'),{form:contactForm,maxRedirects:0});
+        assert.equal(repeatContact.status(),303);
+        assert.deepEqual(JSON.parse(sql("SELECT details FROM leads WHERE email='contact@example.invalid'")),{
+            source:'Contact Us',message:'Questions about Umrah dates.'
+        });
+        await goto(staff,'Admin');
+        const contactEnquiry = staff.locator('article').filter({hasText:'QA Contact'});
+        await contactEnquiry.locator('summary').click();
+        assert.match(await contactEnquiry.innerText(),/Questions about Umrah dates/);
         assert.equal(sql('SELECT COUNT(*) FROM leads'),'4');
         assert.equal(sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('customers','customer_leads')"),'0');
         await submit(staff,'button[value=delete]');
@@ -280,6 +306,56 @@ async function run() {
         await motion.setViewportSize({width:390,height:844});
         await motion.waitForFunction(()=>!document.documentElement.classList.contains('lenis'));
         console.log('Autoplay, hover, modal, live reduced-motion and breakpoint changes passed');
+        await motion.close();
+
+        sql('DELETE FROM packages');
+        writeFileSync(file,config(true));
+        const catalog = await newPage(b,{hasTouch:true,isMobile:true});
+        await goto(catalog,'Home');
+        assert.match(await catalog.title(),/Axxis Travel/);
+        assert.equal(await catalog.locator('.track a:not([aria-hidden]) .sample-badge').count(),4);
+        await view(catalog,[320,667]);
+        await catalog.getByRole('button',{name:'Menu',exact:true}).tap();
+        await catalog.locator('.navigation summary').first().tap();
+        await catalog.locator('.navigation').getByRole('link',{name:'Umrah By Airport',exact:true}).tap();
+        await catalog.waitForURL('**page=Umrah+By+Airport');
+        await layout(catalog);
+        assert.equal(await catalog.locator('.catalog-filter-panel').evaluate(el=>el.open),false);
+        await catalog.locator('.catalog-filter-panel summary').tap();
+        assert(await catalog.isVisible('.catalog-filters [name=airport]'));
+        const groups = {'Umrah Packages':77,'Umrah By Airport':20,'Ramadan Umrah Packages':16,'Family Umrah Packages':22,'Umrah and Holiday':19};
+        for (const [name,count] of Object.entries(groups)) {
+            await goto(catalog,name);
+            assert.equal(await catalog.locator('.catalog-count').innerText(),'Showing 1–8 of '+count+' packages');
+            assert.equal(await catalog.locator('#package-results .sample-badge').count(),8);
+            await goto(catalog,name,{pg:Math.ceil(count/8)});
+            assert.equal(await catalog.locator('#package-results .package-card').count(),(count-1)%8+1);
+        }
+        await goto(catalog,'Umrah By Airport');
+        await catalog.locator('.catalog-airports').getByRole('link',{name:'Manchester'}).tap();
+        await catalog.waitForURL('**airport=Manchester#package-results');
+        assert.equal(await catalog.locator('.catalog-count').innerText(),'Showing 1–3 of 3 packages');
+        await goto(catalog,'Family Umrah Packages');
+        await catalog.getByRole('link',{name:'Next'}).tap();
+        await catalog.waitForURL('**pg=2#package-results');
+        await catalog.locator('#package-results .package-card').first().tap();
+        await catalog.waitForSelector('.detail');
+        await catalog.getByRole('link',{name:'Back to packages'}).tap();
+        await catalog.waitForURL('**pg=2#package-results');
+        await catalog.locator('#package-results .package-card').first().tap();
+        await catalog.getByRole('link',{name:'Request a tailored quote'}).tap();
+        await catalog.waitForSelector('.quote');
+        assert.match(await catalog.locator('.catalog-note').innerText(),/Sample itinerary/);
+        assert.match(await catalog.locator('.quote [name=package]').inputValue(),/^sample-family-/);
+        assert.notEqual(await catalog.locator('.quote [name=makkah]').inputValue(),'');
+        await fillQuote(catalog);
+        await submit(catalog,'.quote button');
+        assert.match(await catalog.locator('.notice').innerText(),/Enquiry received/);
+        assert.equal(sql("SELECT COUNT(*) FROM leads WHERE JSON_UNQUOTE(JSON_EXTRACT(details, '$.\"package type\"'))='Sample itinerary'"),'1');
+        await goto(catalog,'Umrah Packages',{budget:100});
+        assert.equal(await catalog.locator('#package-results .package-card').count(),0);
+        await catalog.close();
+        console.log('Axxis Travel mobile navigation, 77 samples, pagination, airport filters and quote submission passed');
         assert.deepEqual(problems,[]);
     } finally {
         await b?.close();
