@@ -65,7 +65,11 @@ async function submit(p,selector) {
     }
 }
 async function newPage(browser, opts={}) {
-    const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',...opts});
+    const { showCookieNotice = false, ...contextOptions } = opts;
+    const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',...contextOptions});
+    if (!showCookieNotice) {
+        await p.addInitScript(()=>localStorage.setItem('axxis-cookie-notice-v1',String(Date.now())));
+    }
     watch(p);
     return p;
 }
@@ -127,6 +131,40 @@ async function run() {
         server.stderr.on('data',data=>{if (/Fatal error|Warning:|Uncaught|request failed/.test(data)) problems.push(String(data))});
         b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||undefined});
         assert.equal((await fetch(site+'ready.php')).status,200);
+        const privacy=await newPage(b,{showCookieNotice:true});
+        const externalRequests=[];
+        privacy.on('request',r=>{if (new URL(r.url()).origin!==new URL(site).origin) externalRequests.push(r.url());});
+        await goto(privacy,'Home');
+        assert.equal((await privacy.context().cookies()).length,0);
+        assert(await privacy.locator('#cookie-notice').isVisible());
+        await privacy.getByRole('button',{name:'Got it'}).click();
+        await privacy.reload();
+        assert.equal(await privacy.locator('#cookie-notice').isVisible(),false);
+        await privacy.getByRole('button',{name:'Cookie settings'}).click();
+        assert(await privacy.locator('#cookie-notice').isVisible());
+        await privacy.locator('#cookie-notice').getByRole('link',{name:'Cookie Policy'}).click();
+        await privacy.waitForURL('**page=Cookie+Policy');
+        assert.match(await privacy.locator('.legal-page').innerText(),/30 minutes of inactivity/);
+        await privacy.locator('footer').getByRole('link',{name:'Terms & Conditions'}).last().click();
+        await privacy.waitForURL('**page=Terms+and+Conditions');
+        assert.match(await privacy.locator('.legal-page').innerText(),/An enquiry reference confirms receipt only/);
+        await privacy.locator('footer').getByRole('link',{name:'Privacy Policy'}).click();
+        await privacy.waitForURL('**page=Privacy+Policy');
+        assert.match(await privacy.locator('h1').innerText(),/^Privacy Policy$/);
+        assert.match(await privacy.locator('.legal-page').innerText(),/Right to object/);
+        const quoteResponse=await privacy.goto(pageURL('Get a Quote'));
+        assert.equal(await privacy.locator('.quote').getByRole('link',{name:'Privacy Policy'}).getAttribute('href'),'?page=Privacy+Policy');
+        assert.match(await quoteResponse.headerValue('set-cookie'),/PHPSESSID=.*HttpOnly.*SameSite=Lax/i);
+        const session=(await privacy.context().cookies()).find(cookie=>cookie.name==='PHPSESSID');
+        assert.equal(session.expires,-1);
+        const sessionFile=path.join(temp,'sess_'+session.value);
+        const idleSession=readFileSync(sessionFile,'utf8').replace(/last_seen\|i:\d+;/,'last_seen|i:'+(Math.floor(Date.now()/1000)-1801)+';');
+        writeFileSync(sessionFile,idleSession);
+        await privacy.reload();
+        assert.notEqual((await privacy.context().cookies()).find(cookie=>cookie.name==='PHPSESSID').value,session.value);
+        assert.deepEqual(externalRequests,[]);
+        await privacy.close();
+        console.log('Legal pages, cookie notice, settings, essential session and idle expiry passed');
         await checkCarousel(b,0);
         const staff=await newPage(b);
         await goto(staff,'Admin');
@@ -137,9 +175,20 @@ async function run() {
         await staff.selectOption('[name=category]','Ramadan');
         await staff.fill('[name=nights]','2');
         await staff.fill('[name=price]','100.50');
+        await staff.selectOption('[name=hotel_stars]','4');
+        await staff.selectOption('[name=party_size]','4');
+        await staff.selectOption('[name=photo]','kaaba-detail');
         await staff.fill('[name=details]','<QA> & '+ 'D'.repeat(380));
         await submit(staff,'button[value=package]');
         assert.equal(sql('SELECT COUNT(*) FROM packages'),'1');
+        assert.equal(sql("SELECT CONCAT(hotel_stars,':',party_size,':',photo) FROM package_options"),'4:4:kaaba-detail');
+        await staff.getByText('Edit package options',{exact:true}).click();
+        await staff.locator('details [name=party_size]').selectOption('5');
+        await submit(staff,'button[value=package_options]');
+        assert.equal(sql('SELECT party_size FROM package_options'),'5');
+        await staff.getByText('Edit package options',{exact:true}).click();
+        await staff.locator('details [name=party_size]').selectOption('4');
+        await submit(staff,'button[value=package_options]');
         await checkCarousel(b,1);
         const p=await newPage(b,{hasTouch:true});
         await goto(p,'Home');
@@ -148,32 +197,58 @@ async function run() {
         await p.locator('.navigation details a').first().tap();
         await p.waitForURL('**page=Umrah+Packages');
         await goto(p,'Home');
-        await p.selectOption('[name=airport]','Manchester');
-        await p.selectOption('[name=destination]','Madinah');
-        await p.selectOption('[name=adults]','3');
-        await p.fill('[name=date]','2099-06-04');
+        await p.locator('[aria-controls=departure-picker]').tap();
+        await p.locator('#departure-picker').getByRole('button',{name:'Manchester',exact:true}).tap();
+        assert.equal(await p.inputValue('#search [name=airport]'),'Manchester');
+        assert.match(await p.locator('[aria-controls=departure-picker]').innerText(),/Manchester/);
+        await p.locator('[aria-controls=destination-picker]').tap();
+        await p.locator('#destination-picker').getByRole('button',{name:'Madinah',exact:true}).tap();
+        assert.equal(await p.inputValue('#search [name=destination]'),'Madinah');
+        await p.locator('[aria-controls=destination-picker]').tap();
+        assert.equal(await p.locator('#destination-picker [aria-pressed=true]').innerText(),'Madinah');
+        await p.keyboard.press('Escape');
+        assert.equal(await p.locator('#destination-picker').isVisible(),false);
+        await p.locator('[aria-controls=pilgrim-picker]').tap();
+        await p.getByRole('button',{name:'3 people',exact:true}).tap();
+        assert.equal(await p.inputValue('#search [name=adults]'),'3');
+        assert.equal(await p.locator('#pilgrim-picker').isVisible(),false);
+        await p.locator('[aria-controls=travel-calendar]').tap();
+        assert.equal(await p.getByRole('button',{name:'Previous month',exact:true}).isDisabled(),true);
+        await p.getByRole('button',{name:'Next month',exact:true}).tap();
+        const firstDay=p.locator('#travel-calendar .calendar-days button:enabled').first();
+        const chosenTravelDate=await firstDay.getAttribute('data-date');
+        await firstDay.tap();
+        assert.equal(await p.inputValue('#search [name=date]'),chosenTravelDate);
+        await p.locator('[aria-controls=travel-calendar]').tap();
+        assert.equal(await p.locator('#travel-calendar [aria-pressed=true]').getAttribute('data-date'),chosenTravelDate);
+        await p.getByRole('button',{name:'Clear date',exact:true}).tap();
+        assert.equal(await p.inputValue('#search [name=date]'),'');
+        await p.locator('[aria-controls=travel-calendar]').tap();
+        await p.getByRole('button',{name:'Next month',exact:true}).tap();
+        await p.locator('#travel-calendar [data-date="'+chosenTravelDate+'"]').tap();
         await p.evaluate(()=>scrollTo(0,1000));
         await p.waitForSelector('.booking.sticky');
         if (!(await p.isVisible('#search'))) await p.locator('.booking-toggle').tap();
         assert(await p.isVisible('#search'));
         assert.equal(await p.inputValue('[name=adults]'),'3');
-        await submit(p,'#search button');
-        if (!await p.isVisible('.filters [name=category]')) await p.locator('.catalog-filter-panel summary').tap();
+        await submit(p,'#search > button');
+        if (await p.isVisible('.catalog-dialog-trigger')) await p.locator('.catalog-dialog-trigger').tap();
         await p.selectOption('[name=category]','Ramadan');
         await p.fill('[name=budget]','120');
-        await submit(p,'.filters button');
+        await submit(p,'.catalog-search-actions button');
         assert.equal(await p.locator('.results .package-card').count(),1);
         await p.locator('.results .package-card').tap();
         await p.waitForSelector('.detail');
         for(const size of sizes) await view(p,size);
         await p.locator('.detail .btn').click();
         await p.waitForSelector('.quote');
-        for (const [key,val] of Object.entries({airport:'Manchester',destination:'Madinah',adults:'3',budget:'120',date:'2099-06-04',package:'1'})) {
+        for (const [key,val] of Object.entries({airport:'Manchester',destination:'Madinah',adults:'3',budget:'120',date:chosenTravelDate,package:'1'})) {
             assert.equal(await p.inputValue('.quote [name='+key+']'),val);
         }
         await fillQuote(p);
         const form=await p.locator('.quote').evaluate(el=>Object.fromEntries(new FormData(el)));
         const url=p.url();
+        assert.equal((await p.request.post(url,{form,headers:{Origin:'https://unrelated.example.invalid'}})).status(),403);
         await submit(p,'.quote button');
         assert.equal(p.url(),pageURL('Get a Quote'));
         assert.match(await p.locator('.notice').innerText(),/Enquiry received.*reference is [a-f0-9]+/);
@@ -208,7 +283,15 @@ async function run() {
         assert.equal(await p.locator('.empty').count(),1);
         console.log('Guest quotes, removed account routes, admin access controls and review moderation passed');
         const guest=await newPage(b);
-        const routes=['Home','Umrah Packages','Ramadan Umrah','Umrah Visa','Hotels','Flights','Transportation','Other Travel Services',
+        await goto(guest,'Home');
+        assert.deepEqual(await guest.locator('.navigation summary').allTextContents(),['Packages']);
+        assert.equal(await guest.locator('.closing').count(),0);
+        assert.equal(await guest.locator('footer.site-footer').count(),1);
+        assert.equal(await guest.locator('footer a').filter({hasText:'Send a message'}).count(),1);
+        for (const removed of ['Hotels','Umrah Visa']) {
+            assert.equal((await guest.request.get(pageURL(removed))).status(),404);
+        }
+        const routes=['Home','Umrah Packages','Ramadan Umrah','Flights','Transportation','Other Travel Services',
             'About Us','Blogs & Umrah Guide','Contact Us','Get a Quote','B2B Travel Agents','Privacy Policy','Terms and Conditions',
             'Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy','Admin'];
         for(const name of routes){
@@ -219,6 +302,12 @@ async function run() {
         for(const size of sizes) await view(staff,size);
         await goto(guest,'Umrah Packages',{budget:10});
         assert.equal(await guest.locator('.results a').count(),0);
+        await goto(guest,'Umrah Packages',{q:'qa',stars:4,party:4,min_price:100,budget:101});
+        assert.equal(await guest.locator('.results .package-card').count(),1);
+        assert.match(await guest.locator('.results .package-card').innerText(),/4-star hotel/);
+        assert.match(await guest.locator('.results .package-card img').getAttribute('src'),/kaaba-detail\.webp$/);
+        await goto(guest,'Umrah Packages',{q:'does not exist',stars:4,party:4,budget:101});
+        assert.equal(await guest.locator('.results .package-card').count(),0);
         await goto(guest,'B2B Travel Agents');
         await fillQuote(guest);
         await submit(guest,'.quote button');
@@ -257,6 +346,7 @@ async function run() {
         assert.equal(sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('customers','customer_leads')"),'0');
         await submit(staff,'button[value=delete]');
         assert.equal(sql('SELECT COUNT(*) FROM packages'),'0');
+        assert.equal(sql('SELECT COUNT(*) FROM package_options'),'0');
         await submit(staff,'button[value=logout]');
         assert.equal(await staff.locator('form.auth').count(),1);
         console.log('All route layouts checked at six sizes, contact, B2B and JavaScript-free submissions passed');
@@ -315,26 +405,89 @@ async function run() {
         assert.match(await catalog.title(),/Axxis Travel/);
         assert.equal(await catalog.locator('.track a:not([aria-hidden]) .sample-badge').count(),4);
         await view(catalog,[320,667]);
+        const overview = catalog.locator('#package-overview');
+        assert(await overview.evaluate(el=>el.previousElementSibling.id==='packages' && el.nextElementSibling.id==='destinations'));
+        assert.equal(await overview.locator('.package-overview-inclusions li').count(),4);
+        const starsLinks = overview.getByRole('navigation',{name:'Browse packages by hotel class'});
+        for (const stars of [3,4,5]) {
+            assert.match(await starsLinks.getByRole('link',{name:stars+'-star'}).getAttribute('href'),new RegExp('stars='+stars+'$'));
+        }
+        await starsLinks.getByRole('link',{name:'4-star'}).tap();
+        await catalog.waitForURL('**stars=4');
+        const ratingLabels = await catalog.locator('.results .hotel-stars').allTextContents();
+        assert.equal(ratingLabels.length,8);
+        assert(ratingLabels.every(label=>label.includes('4-star hotel')));
+        await goto(catalog,'Home');
         await catalog.getByRole('button',{name:'Menu',exact:true}).tap();
         await catalog.locator('.navigation summary').first().tap();
         await catalog.locator('.navigation').getByRole('link',{name:'Umrah By Airport',exact:true}).tap();
         await catalog.waitForURL('**page=Umrah+By+Airport');
         await layout(catalog);
-        assert.equal(await catalog.locator('.catalog-filter-panel').evaluate(el=>el.open),false);
-        await catalog.locator('.catalog-filter-panel summary').tap();
-        assert(await catalog.isVisible('.catalog-filters [name=airport]'));
+        const trigger = catalog.getByRole('button',{name:'Search & filters'});
+        const sheet = catalog.getByRole('dialog',{name:'Search & filters'});
+        assert(await trigger.isVisible());
+        assert.equal(await catalog.locator('#package-name').isVisible(),false);
+        await trigger.tap();
+        assert(await sheet.isVisible());
+        assert(await catalog.locator('.catalog-filters [name=airport]').isVisible());
+        assert(await sheet.evaluate(dialog=>{
+            const scrollArea = dialog.querySelector('.catalog-search-fields');
+            const action = dialog.querySelector('.catalog-search-actions button').getBoundingClientRect();
+            return scrollArea.scrollHeight > scrollArea.clientHeight && action.bottom <= innerHeight;
+        }));
+        await catalog.keyboard.press('Escape');
+        assert.equal(await sheet.isVisible(),false);
+        assert(await trigger.evaluate(button=>button===document.activeElement));
+        await trigger.tap();
+        await catalog.setViewportSize({width:1024,height:768});
+        await catalog.waitForFunction(()=>!document.querySelector('#catalog-search-dialog').open);
+        assert(await catalog.locator('#package-name').isVisible());
+        assert.equal(await trigger.isVisible(),false);
+        await view(catalog,[320,667]);
         const groups = {'Umrah Packages':77,'Umrah By Airport':20,'Ramadan Umrah Packages':16,'Family Umrah Packages':22,'Umrah and Holiday':19};
         for (const [name,count] of Object.entries(groups)) {
             await goto(catalog,name);
-            assert.equal(await catalog.locator('.catalog-count').innerText(),'Showing 1–8 of '+count+' packages');
+            assert.equal(await catalog.locator('.catalog-count').textContent(),'Showing 1–8 of '+count+' packages');
             assert.equal(await catalog.locator('#package-results .sample-badge').count(),8);
             await goto(catalog,name,{pg:Math.ceil(count/8)});
             assert.equal(await catalog.locator('#package-results .package-card').count(),(count-1)%8+1);
         }
+        await goto(catalog,'Umrah Packages');
+        const photos = await catalog.locator('#package-results .package-card img').evaluateAll(images=>images.map(image=>image.getAttribute('src')));
+        assert.equal(new Set(photos).size,8);
+        await trigger.tap();
+        await catalog.locator('#package-name').fill('eCoNoMy UmRaH');
+        for (const [name,value] of [['stars','3'],['nights','7'],['party','2']]) {
+            await catalog.locator('label:has(input[name='+name+'][value="'+value+'"])').tap();
+        }
+        await catalog.locator('[name=min_price]').fill('600');
+        await catalog.locator('[name=budget]').fill('660');
+        await submit(catalog,'.catalog-search-actions button');
+        assert.equal(await sheet.isVisible(),false);
+        assert.equal(await catalog.locator('.results .package-card').count(),1);
+        const matching = await catalog.locator('.results .package-card').innerText();
+        assert.match(matching,/Economy Umrah/);
+        assert.match(matching,/3-star hotel/);
+        assert.match(matching,/7 nights/);
+        assert.match(matching,/Couple/);
+        assert.match(matching,/£629/);
+        await catalog.locator('.results .package-card').tap();
+        assert.match(await catalog.locator('.detail').innerText(),/3-star hotel/);
+        await catalog.getByRole('link',{name:'Back to packages'}).tap();
+        assert.match(await trigger.innerText(),/6 active/);
+        await trigger.tap();
+        assert.equal(await catalog.locator('#package-name').inputValue(),'eCoNoMy UmRaH');
+        await sheet.getByRole('button',{name:'Close search and filters'}).tap();
+        await goto(catalog,'Umrah Packages',{sort:'price-desc'});
+        const prices = await catalog.locator('.results .card-bottom b').allTextContents();
+        const numericPrices = prices.map(price=>Number(price.replace(/[^0-9.]/g,'')));
+        assert.deepEqual(numericPrices,[...numericPrices].sort((a,b)=>b-a));
+        await goto(catalog,'Umrah Packages',{min_price:900,budget:600});
+        assert.match(await catalog.locator('#package-results').innerText(),/Enter a minimum price/);
         await goto(catalog,'Umrah By Airport');
         await catalog.locator('.catalog-airports').getByRole('link',{name:'Manchester'}).tap();
         await catalog.waitForURL('**airport=Manchester#package-results');
-        assert.equal(await catalog.locator('.catalog-count').innerText(),'Showing 1–3 of 3 packages');
+        assert.equal(await catalog.locator('.catalog-count').textContent(),'Showing 1–3 of 3 packages');
         await goto(catalog,'Family Umrah Packages');
         await catalog.getByRole('link',{name:'Next'}).tap();
         await catalog.waitForURL('**pg=2#package-results');
