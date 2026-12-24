@@ -1,14 +1,16 @@
 <?php
 require __DIR__.'/app/bootstrap.php';
 require __DIR__.'/views/components.php';
+require __DIR__.'/views/contact-links.php';
 ?>
 <!doctype html>
 <html lang="en-GB">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | UmrahCare</title>
-    <meta name="description" content="Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.">
+    <meta name="theme-color" content="#fbe9d7">
+    <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | Axxis Travel</title>
+    <meta name="description" content="<?=$page === 'Contact Us' ? 'Contact Axxis Travel with questions about your Umrah journey, travel dates, visas or accommodation.' : 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.'?>">
     <link rel="icon" href="assets/mark.svg">
     <link rel="preload" href="assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
     <?php if ($home): ?>
@@ -30,7 +32,7 @@ require __DIR__.'/views/components.php';
         <?php brand() ?>
         <nav class="navigation" id="navigation" aria-label="Main navigation">
             <?php pageLink('Home') ?>
-            <?php foreach (['Packages'=>['Umrah Packages','Ramadan Umrah','Get a Quote'],
+            <?php foreach (['Packages'=>array_keys($catalogSections),
                 'Hotels'=>['Hotels','Flights','Transportation','Other Travel Services'],
                 'Visa Info'=>['Umrah Visa','Blogs & Umrah Guide']] as $group=>$links): ?>
             <details><summary><?=h($group)?><?php icon('down')?></summary>
@@ -45,6 +47,8 @@ require __DIR__.'/views/components.php';
 <main id="content">
 <?php if ($home): ?>
     <?php require __DIR__.'/views/home.php' ?>
+<?php elseif ($page === 'Contact Us'): ?>
+    <?php require __DIR__.'/views/contact.php' ?>
 <?php else: ?>
     <div class="inner wrap">
         <?php notice() ?>
@@ -52,16 +56,6 @@ require __DIR__.'/views/components.php';
     </div>
 <?php endif ?>
 </main>
-<footer>
-    <div class="wrap">
-        <?php brand() ?>
-        <div class="footer-links">
-            <?php foreach (array_merge(array_slice($pages,1),$policies) as $p) pageLink($p); ?>
-        </div>
-        <?php if (!empty($cfg['whatsapp'])): ?>
-        <a class="btn" href="https://wa.me/<?=h(preg_replace('/\D/','',$cfg['whatsapp']))?>">WhatsApp</a>
-        <?php endif ?>
-    </div>
-</footer>
+<?php require __DIR__.'/views/footer.php' ?>
 </body>
 </html>

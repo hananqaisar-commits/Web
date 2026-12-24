@@ -18,7 +18,7 @@ function checkLimit(string $key): void {
     if (random_int(1,100) === 1) query('DELETE FROM login_attempts WHERE started < ?',[$now-600]);
 }
 
-function saveEnquiry(): never {
+function saveEnquiry(bool $contact): never {
     global $airports, $destinations, $choices, $categories, $page;
     $name = post('name');
     $email = post('email');
@@ -26,9 +26,35 @@ function saveEnquiry(): never {
     $nonce = post('request');
     if (!preg_match('/^[a-f0-9]{32}$/D', $nonce) || !$name || strlen($name)>255 ||
         !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email)>254 ||
-        !preg_match('/^[+()0-9 .-]{6,40}$/D', $phone) || !post('consent')) {
+        ((!$contact || $phone !== '') && !preg_match('/^[+()0-9 .-]{6,40}$/D', $phone)) || !post('consent')) {
         throw new InvalidArgumentException('Enter your contact details and confirm consent to send your request.');
     }
+    if ($contact) {
+        $message = post('message');
+        if ($message === '' || !preg_match('/^.{1,2000}$/usD', $message)) {
+            throw new InvalidArgumentException('Enter a message of up to 2,000 characters.');
+        }
+        $data = ['source'=>'Contact Us','message'=>$message];
+    } else {
+        $data = travelEnquiryDetails($airports, $destinations, $choices, $categories);
+    }
+    // The existing UNIQUE ref makes retries of one form safe across both proxies.
+    $ref = substr(hash_hmac('sha256', $nonce, $_SESSION['csrf']), 0, 20);
+    try {
+        query('INSERT INTO leads (ref,name,email,phone,details) VALUES (?,?,?,?,?)',
+            [$ref,$name,$email,$phone,json_encode($data,JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? null) !== 1062 || !query('SELECT id FROM leads WHERE ref=?',[$ref])->fetch()) throw $e;
+    }
+    $confirmation = $contact ? 'Message received.' : 'Enquiry received.';
+    redirect(
+        $page,
+        $confirmation.' Your reference is '.$ref.'.'.($contact ? '' : ' Availability and booking still need confirmation.'),
+        fragment: $contact ? 'contact-message' : ''
+    );
+}
+
+function travelEnquiryDetails(array $airports, array $destinations, array $choices, array $categories): array {
     $data = [];
     foreach (['airport'=>$airports,'destination'=>$destinations] + $choices as $key=>$allowed) {
         if (!in_array(post($key),$allowed,true)) throw new InvalidArgumentException('Please check your travel options.');
@@ -45,20 +71,13 @@ function saveEnquiry(): never {
     foreach (['date','budget','message'] as $key) $data[$key] = post($key);
     if (in_array(post('category'),$categories,true)) $data['category'] = post('category');
     if (post('package') !== '') {
-        $selected = ctype_digit(post('package')) ? query('SELECT id,title FROM packages WHERE id=?',[post('package')])->fetch() : null;
+        $selected = findPackage(post('package'));
         if (!$selected) throw new InvalidArgumentException('This package is no longer listed. Please choose another package.');
         $data['package'] = $selected['id'];
         $data['title'] = $selected['title'];
+        if (!empty($selected['sample'])) $data['package type'] = 'Sample itinerary';
     }
-    // The existing UNIQUE ref makes retries of one form safe across both proxies.
-    $ref = substr(hash_hmac('sha256', $nonce, $_SESSION['csrf']), 0, 20);
-    try {
-        query('INSERT INTO leads (ref,name,email,phone,details) VALUES (?,?,?,?,?)',
-            [$ref,$name,$email,$phone,json_encode($data,JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
-    } catch (PDOException $e) {
-        if (($e->errorInfo[1] ?? null) !== 1062 || !query('SELECT id FROM leads WHERE ref=?',[$ref])->fetch()) throw $e;
-    }
-    redirect($page, 'Enquiry received. Your reference is '.$ref.'. Availability and booking still need confirmation.');
+    return $data;
 }
 
 $action = post('action');
@@ -78,9 +97,10 @@ try {
         }
         throw new InvalidArgumentException('Sign-in failed. Check your details.');
     }
-    if ($action === 'enquiry' && in_array($page,['Home','Get a Quote','Contact Us','B2B Travel Agents'],true)) {
+    $contact = $action === 'contact' && $page === 'Contact Us';
+    if ($contact || ($action === 'enquiry' && in_array($page,['Home','Get a Quote','B2B Travel Agents'],true))) {
         if (!$db) throw new InvalidArgumentException('Online requests are currently unavailable. Please try again later.');
-        saveEnquiry();
+        saveEnquiry($contact);
     }
     if (!$admin || $page !== 'Admin') {
         http_response_code(403);
@@ -112,6 +132,6 @@ try {
 } catch (InvalidArgumentException $e) {
     $error = $e->getMessage();
 } catch (Throwable $e) {
-    error_log('UmrahCare request failed, code '.$e->getCode());
+    error_log('Axxis Travel request failed, code '.$e->getCode());
     $error = 'Unable to complete this request. Please try again.';
 }

@@ -1,0 +1,56 @@
+<footer class="site-footer">
+    <div class="footer-skyline" aria-hidden="true">
+        <img src="assets/images/madinah.webp" width="1536" height="511" alt="" loading="lazy">
+    </div>
+    <svg width="0" height="0" class="footer-clip" aria-hidden="true"><defs>
+        <clipPath id="footer-wave" clipPathUnits="objectBoundingBox">
+            <path d="M0 .78 C.13 -.25 .26 -.16 .45 .35 S.79 1.1 1 .18 V1 H0Z"/>
+        </clipPath>
+    </defs></svg>
+    <div class="footer-body">
+        <div class="wrap footer-main">
+            <div class="footer-brand">
+                <?php brand() ?>
+                <p>Your travel partner for Umrah.</p>
+            </div>
+            <nav class="footer-links" aria-label="Quick links">
+                <h2>Quick Links</h2>
+                <?php pageLink('Home'); foreach (array_keys($catalogSections) as $section) pageLink($section); ?>
+            </nav>
+            <nav class="footer-links" aria-label="Important links">
+                <h2>Important</h2>
+                <?php pageLink('About Us'); pageLink('Contact Us','Contact') ?>
+                <?php if ($faqUrl): ?><a href="<?=h($faqUrl)?>">FAQs</a><?php endif ?>
+                <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>
+                <?php pageLink('B2B Travel Agents','Travel Agents') ?>
+            </nav>
+            <div class="footer-links">
+                <h2>Contact Us</h2>
+                <?php foreach ($contactMethods as $icon => [$label,$value,$url]): ?>
+                    <?php if ($url): ?><a href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
+                    <?php else: ?><p><?php icon($icon) ?><?=h($value)?></p><?php endif ?>
+                <?php endforeach ?>
+                <a href="<?=h(linkpage('Contact Us'))?>#contact-message"><?php icon('mail') ?>Send a message</a>
+            </div>
+            <?php if ($socialLinks): ?>
+            <nav class="footer-links" aria-label="Social links">
+                <h2>Follow Us</h2>
+                <div class="footer-socials">
+                    <?php foreach ($socialLinks as $name => $url): ?>
+                        <a href="<?=h($url)?>"><?=h($name)?></a>
+                    <?php endforeach ?>
+                </div>
+            </nav>
+            <?php endif ?>
+        </div>
+        <div class="footer-base">
+            <div class="wrap footer-bottom">
+                <small>&copy; <?=date('Y')?> Axxis Travel. All rights reserved.</small>
+                <nav aria-label="Legal links">
+                    <a href="<?=h($privacyUrl)?>">Privacy Policy</a>
+                    <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</footer>

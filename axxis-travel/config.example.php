@@ -5,7 +5,17 @@ return [
     'user' => 'YOUR_DATABASE_USER',
     'password' => 'YOUR_DATABASE_PASSWORD',
     'admin_hash' => 'REPLACE_WITH_PASSWORD_HASH',
+    'demo_packages' => false, // Set true to preview the labelled sample catalog.
     'whatsapp' => '',
+    'phone' => '',
+    'email' => '',
+    'address' => '',
+    'maps_url' => '',
+    'office_hours' => '',
+    'social_links' => [], // Platform name => official HTTPS URL.
+    'faq_url' => '',
+    'privacy_url' => '',
+    'terms_url' => '',
     'timezone' => 'Europe/London',
     'secure_cookies' => true, // Set false only for local HTTP development.
 ];

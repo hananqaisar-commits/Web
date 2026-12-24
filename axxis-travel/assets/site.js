@@ -31,6 +31,14 @@
     });
     matchMedia('(max-width:999px)').addEventListener('change', closeMenu);
 
+    const filters = document.querySelector('.catalog-filter-panel');
+    if (filters) {
+        const compact = matchMedia('(max-width:759px)');
+        const matchLayout = () => { filters.open = !compact.matches; };
+        matchLayout();
+        compact.addEventListener('change', matchLayout);
+    }
+
     const hero = document.querySelector('.hero');
     if (!hero) return;
     const space = hero.querySelector('.booking-space');

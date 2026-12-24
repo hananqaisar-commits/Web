@@ -60,6 +60,7 @@
             <button class="circle next" aria-label="Next package"><?php icon('arrow')?></button>
         </div>
     </div>
+    <?php packageNavigation(false) ?>
 </section>
 <section class="destination" id="destinations">
     <div class="city"><img width="1536" height="511" loading="lazy" src="assets/images/madinah.webp" alt="The Green Dome and minarets of the Prophet’s Mosque in Madinah"></div>

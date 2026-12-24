@@ -15,7 +15,7 @@ if (!empty($cfg['dsn'])) {
         $db->query('SELECT r.published_at, a.bucket FROM reviews r, login_attempts a LIMIT 0');
         $upgraded = true;
     } catch (PDOException $error) {
-        error_log('UmrahCare database or migration unavailable, SQLSTATE '.$error->getCode());
+        error_log('Axxis Travel database or migration unavailable, SQLSTATE '.$error->getCode());
     }
 }
 function query(string $sql, array $params = []): PDOStatement {

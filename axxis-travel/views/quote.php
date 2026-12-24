@@ -1,12 +1,15 @@
 <?php
 $defaults = ['airport'=>$package['airport']??($filters['airport']??''),
     'adults'=>$filters['adults']??'2','children'=>'0','infants'=>'0'] + $filters;
+$sample = !empty($package['sample']);
+if ($sample) $defaults += ['makkah'=>$package['makkah'],'madinah'=>$package['madinah']];
 $value = fn($key) => post($key, (string)($defaults[$key]??''));
 ?>
 <?php if ($package): ?>
-    <h2><?=h($package['title'])?> · From <?=price($package['price'])?></h2>
+    <h2><?=h($package['title'])?> · <?=$sample?'Example price':'From'?> <?=price($package['price'])?></h2>
+    <?php if ($sample): ?><p class="catalog-note">Sample itinerary. We’ll use this as a guide when preparing your actual quote.</p><?php endif ?>
 <?php elseif (isset($filters['category'])): ?>
-    <h2><?=h($filters['category'])?> Umrah</h2>
+    <h2><?=h($filters['category']==='Umrah and Holiday' ? $filters['category'] : $filters['category'].' Umrah')?></h2>
 <?php endif ?>
 <p>Send an enquiry to request availability and a personalised price. This won’t reserve your place.</p>
 <form class="panel stack quote" method="post">

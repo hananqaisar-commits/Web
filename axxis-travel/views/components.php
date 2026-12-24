@@ -2,6 +2,9 @@
 function icon(string $id): void {
     static $paths = [
         'arrow'=>'M4 12h16m-6-6 6 6-6 6',
+        'mail'=>'M3 5h18v14H3Zm0 1 9 7 9-7',
+        'phone'=>'M4 3h4l2 5-2 2c1 3 3 5 6 6l2-2 5 2v4c-1 3-7 1-11-2S3 11 3 7q0-3 1-4Z',
+        'chat'=>'M20 16q-2 4-8 4-2 0-4-1l-5 2 1-5Q1 11 5 6q4-5 10-3 8 2 5 13Z',
         'down'=>'m6 9 6 6 6-6',
         'person'=>'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2c0-8 16-8 16 0v2Z',
         'people'=>'M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 20v-2c0-7 12-7 12 0v2ZM6 6a3 3 0 1 0 0 6M4 14q-3 0-3 5h2M18 6a3 3 0 1 1 0 6m2 2q3 0 3 5h-2',
@@ -24,9 +27,9 @@ function icon(string $id): void {
     echo '<svg class="icon icon-'.$id.'" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="'.($filled?'currentColor':'none').'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="'.$paths[$id].'"/></svg>';
 }
 function brand(): void { ?>
-    <a class="brand" href="?page=Home" aria-label="UmrahCare home">
+    <a class="brand" href="?page=Home" aria-label="Axxis Travel home">
         <img src="assets/mark.svg" width="64" height="60" alt="">
-        <span>UmrahCare<small>Travel • Worship • Return</small></span>
+        <span>Axxis Travel<small>Travel • Worship • Return</small></span>
     </a>
 <?php }
 function buttonLink(string $href, string $text, string $class=''): void { ?>
@@ -39,23 +42,37 @@ function pageLink(string $name, string $label=''): void {
 function packagePhoto(string $category): string {
     return match ($category) {
         'Family','Group','4-Star','Ramadan' => 'courtyard',
-        'Luxury','5-Star','Tailor-Made' => 'hotels',
+        'Luxury','5-Star','Tailor-Made','Umrah and Holiday' => 'hotels',
         default => 'tower',
     };
 }
 function card(array $p): void {
-    global $filters;
+    global $filters,$catalogSection,$page,$currentPage;
     $listed = isset($p['id']);
-    $url = $listed ? linkpage('Package',['id'=>$p['id']]+$filters) : linkpage('Get a Quote',['category'=>$p['category']]+$filters);
+    $sample = !empty($p['sample']);
+    $return = $catalogSection === null ? [] : ['from'=>$page, 'pg'=>$currentPage];
+    $url = $listed ? linkpage('Package',['id'=>$p['id']]+$return+$filters) : linkpage('Get a Quote',['category'=>$p['category']]+$filters);
     ?>
     <a class="package-card" href="<?=h($url)?>" draggable="false">
-        <span class="card-photo"><img width="780" height="390" loading="lazy" draggable="false" alt="" src="assets/images/<?=packagePhoto($p['category'])?>.webp"></span>
+        <span class="card-photo">
+            <img width="780" height="390" loading="lazy" draggable="false" alt="" src="assets/images/<?=packagePhoto($p['category'])?>.webp">
+            <?php if ($sample): ?><span class="sample-badge">Sample</span><?php endif ?>
+        </span>
         <span class="card-copy">
             <strong><?=h($p['title'])?></strong>
             <span><?=$listed ? h($p['airport'].' · '.$p['nights'].' nights') : 'Tailor-made itinerary'?></span>
-            <span class="card-bottom"><span><?=$listed ? 'From <b>'.price($p['price']).'</b>' : 'Request a quote'?></span><span class="round"><?php icon('arrow')?></span></span>
+            <span class="card-bottom"><span><?=$listed ? ($sample ? 'Example ' : 'From ').'<b>'.price($p['price']).'</b>' : 'Request a quote'?></span><span class="round"><?php icon('arrow')?></span></span>
         </span>
     </a>
+<?php }
+function packageNavigation(bool $includeAll = true): void {
+    global $catalogSections;
+    $sections = array_keys($catalogSections);
+    if (!$includeAll) array_shift($sections);
+    ?>
+    <nav class="catalog-nav" aria-label="Package sections">
+        <?php foreach ($sections as $section) pageLink($section) ?>
+    </nav>
 <?php }
 function notice(): void {
     global $notice,$error;
