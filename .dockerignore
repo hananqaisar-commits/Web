@@ -1,0 +1,13 @@
+**
+!deploy/
+!deploy/umrah.conf
+!deploy/Dockerfile
+!axxis-travel/
+!axxis-travel/index.php
+!axxis-travel/ready.php
+!axxis-travel/assets/
+!axxis-travel/assets/**
+!axxis-travel/app/
+!axxis-travel/app/**
+!axxis-travel/views/
+!axxis-travel/views/**

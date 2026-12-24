@@ -1,0 +1,60 @@
+# Two PHP workers and both TLS listeners share a private network with the database.
+# Loopback is the safe default. Expose through an approved ingress in staging.
+x-edge: &edge
+  image: haproxy:3.2-alpine
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  stop_grace_period: 35s
+  networks: [origin]
+  ulimits:
+    nofile: { soft: 32768, hard: 32768 }
+  environment:
+    APP_DNS: ${APP_DNS:-app}
+    APP_PORT: ${APP_PORT:-80}
+    READY_PATH: ${READY_PATH:-/ready.php}
+  volumes:
+    - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+  secrets:
+    - source: pem
+      target: edge.pem
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    deploy:
+      replicas: 2
+    networks: [origin]
+    environment:
+      UMRAH_CONFIG: /run/secrets/site.php
+      UMRAH_HTTPS: "1"
+    secrets:
+      - source: site
+        target: site.php
+    volumes:
+      - sessions:/var/lib/umrah/sessions
+    stop_grace_period: 35s
+  edge-a:
+    <<: *edge
+    ports: ["127.0.0.1:${EDGE_A_PORT:-8443}:8443"]
+  edge-b:
+    <<: *edge
+    ports: ["127.0.0.1:${EDGE_B_PORT:-9443}:8443"]
+
+networks:
+  origin:
+    external: true
+    name: ${ORIGIN_NETWORK:?Set a private Docker network shared with your application}
+
+volumes:
+  sessions:
+
+secrets:
+  site:
+    file: ${UMRAH_CONFIG_PATH:?Set the absolute path to the private PHP configuration}
+  pem:
+    file: ${TLS_PEM_PATH:?Supply a protected chain and key outside the repository}
