@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 64" fill="#42220d">
+<path fill="none" stroke="#42220d" stroke-width="2.4" d="M4 60C9 49-1 41 6 28 12 16 29 13 34 3c5 10 22 13 28 25 7 13-3 21 2 32M1 61h66"/>
+<path d="M24 58V42c0-8 7-9 10-16 3 7 10 8 10 16v16h-7v-7q-3-6-6 0v7zm-13 0V46q4-8 8 0v12zm38 0V46q4-8 8 0v12zM17 58V36l-1-1 2-4v-4l1-3 1 3v4l2 4-1 1v22zm30 0V36l-1-1 2-4v-4l1-3 1 3v4l2 4-1 1v22zM33.3 28v-6h1.4v6z"/>
+</svg>
