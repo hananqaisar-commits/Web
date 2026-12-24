@@ -1,7 +1,5 @@
 <?php
 $copy = [
-    'Umrah Visa'=>'Request assistance with current visa eligibility and application requirements. Approval is subject to the relevant authorities.',
-    'Hotels'=>'Request accommodation in Makkah and Madinah, including economy and premium options.',
     'Flights'=>'Request flight options from UK airports, including direct and connecting itineraries.',
     'Transportation'=>'Enquire about airport transfers, private transport and Ziyarat arrangements.',
     'Other Travel Services'=>'Ask about international holidays, tourist visa assistance and group travel.',
@@ -15,11 +13,13 @@ if ($catalogSection !== null): ?>
     <?php $returnParams = ['pg'=>max(1,(int)get('pg'))]+$filters; ?>
     <a class="back" href="<?=h(linkpage($fromPage,$returnParams))?>#package-results">← Back to packages</a>
     <article class="detail">
-        <img src="assets/images/<?=packagePhoto($package['category'])?>.webp" width="780" height="390" alt="">
+        <?php packageImage($package, true) ?>
         <div>
             <p class="eyebrow"><?=!empty($package['sample'])?'Sample itinerary':h($package['category'])?></p>
             <h1><?=h($package['title'])?></h1>
+            <?php hotelStars((int)($package['hotel_stars']??0)) ?>
             <p><?=h($package['airport'].' · '.$package['nights'].' nights')?></p>
+            <?php if (isset($package['party_size'])): ?><p><?php icon('people') ?> <?=h(partyLabel((int)$package['party_size']))?></p><?php endif ?>
             <h2><?=!empty($package['sample'])?'Example price':'From'?> <?=price($package['price'])?></h2>
             <?php if (!empty($package['sample'])): ?><p class="catalog-note">This example is for planning. Request a quote for actual prices, dates and inclusions.</p><?php endif ?>
             <p><?=nl2br(h($package['details']))?></p>
@@ -31,6 +31,12 @@ if ($catalogSection !== null): ?>
 <?php elseif ($page === 'Not found'): ?>
     <h1>Page unavailable</h1><p>We couldn’t find that page or package.</p>
     <?php buttonLink(linkpage('Umrah Packages'),'Explore Packages') ?>
+<?php elseif ($page === 'Terms and Conditions'): ?>
+    <?php require __DIR__.'/terms.php' ?>
+<?php elseif ($page === 'Cookie Policy'): ?>
+    <?php require __DIR__.'/cookie-policy.php' ?>
+<?php elseif ($page === 'Privacy Policy'): ?>
+    <?php require __DIR__.'/privacy.php' ?>
 <?php elseif (in_array($page,$policies,true)): ?>
     <h1><?=h($page)?></h1><p>Draft page — company-specific legal information must be completed and reviewed before public launch or accepting bookings.</p>
 <?php else: ?>

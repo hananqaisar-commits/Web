@@ -19,12 +19,32 @@
             <button type="button" class="booking-toggle" aria-controls="search" aria-expanded="false"><?php icon('date')?>Find Your Package<?php icon('down')?></button>
             <form method="get" id="search" aria-label="Find your package">
                 <input type="hidden" name="page" value="Umrah Packages">
-                <label><?php icon('plane')?><span>From</span><select name="airport"><option value="">Select Departure</option><?php options($airports)?></select><?php icon('down')?></label>
-                <label><?php icon('pin')?><span>To</span><select name="destination"><?php options($destinations)?></select><?php icon('down')?></label>
-                <label class="travel-date"><?php icon('date')?><span>Travel Date</span><input type="date" name="date" min="<?=date('Y-m-d')?>" aria-label="Travel date"><span class="placeholder">Select Date</span><?php icon('down')?></label>
-                <label><?php icon('people')?><span>Pilgrims</span><select name="adults">
-                    <?php for ($n=1;$n<=20;$n++): ?><option value="<?=$n?>"><?=$n?> <?=$n===1?'Person':'People'?></option><?php endfor ?>
-                </select><?php icon('down')?></label>
+                <div class="booking-picker">
+                    <label><?php icon('plane')?><span>From</span><select name="airport"><option value="">Any UK airport</option><?php options($airports)?></select><?php icon('down')?></label>
+                    <button type="button" class="booking-picker-trigger" aria-haspopup="dialog" aria-controls="departure-picker" hidden>
+                        <?php icon('plane')?><span><span>From</span><strong>Any UK airport</strong></span><?php icon('down')?>
+                    </button>
+                </div>
+                <div class="booking-picker">
+                    <label><?php icon('pin')?><span>To</span><select name="destination"><?php options($destinations)?></select><?php icon('down')?></label>
+                    <button type="button" class="booking-picker-trigger" aria-haspopup="dialog" aria-controls="destination-picker" hidden>
+                        <?php icon('pin')?><span><span>To</span><strong><?=h($destinations[0])?></strong></span><?php icon('down')?>
+                    </button>
+                </div>
+                <div class="booking-picker">
+                    <label class="travel-date"><?php icon('date')?><span>Travel Date</span><input type="date" name="date" min="<?=date('Y-m-d')?>" aria-label="Travel date"><span class="placeholder">Select date</span><?php icon('down')?></label>
+                    <button type="button" class="booking-picker-trigger" aria-haspopup="dialog" aria-controls="travel-calendar" hidden>
+                        <?php icon('date')?><span><span>Travel Date</span><strong>Select date</strong></span><?php icon('down')?>
+                    </button>
+                </div>
+                <div class="booking-picker">
+                    <label><?php icon('people')?><span>Pilgrims</span><select name="adults">
+                        <?php for ($n=1;$n<=20;$n++): ?><option value="<?=$n?>"><?=$n?> <?=$n===1?'person':'people'?></option><?php endfor ?>
+                    </select><?php icon('down')?></label>
+                    <button type="button" class="booking-picker-trigger" aria-haspopup="dialog" aria-controls="pilgrim-picker" hidden>
+                        <?php icon('people')?><span><span>Pilgrims</span><strong>1 person</strong></span><?php icon('down')?>
+                    </button>
+                </div>
                 <button>Find Your Package<?php icon('arrow')?></button>
             </form>
         </div>
@@ -35,6 +55,7 @@
         <?php endforeach ?>
     </div>
 </section>
+<?php require __DIR__.'/booking-pickers.php' ?>
 <?php notice() ?>
 <section id="packages" class="featured wrap" aria-labelledby="packages-title">
     <div class="section-copy">
@@ -61,6 +82,31 @@
         </div>
     </div>
     <?php packageNavigation(false) ?>
+</section>
+<section class="package-overview wrap" id="package-overview" aria-labelledby="package-overview-title">
+    <div class="package-overview-intro">
+        <p class="eyebrow">Umrah packages</p>
+        <h2 id="package-overview-title">Umrah from the UK, tailored to your budget</h2>
+        <div class="package-overview-rule" aria-hidden="true"></div>
+        <p>Your package can include flights, hotels in Makkah and Madinah, visa assistance and transfers. We’ll confirm your inclusions in your quote.</p>
+        <ul class="package-overview-inclusions" aria-label="Available package options">
+            <?php foreach (['plane'=>'Return flights','hotel'=>'Makkah & Madinah hotels','passport'=>'Visa assistance','car'=>'Private transfers'] as $symbol=>$label): ?>
+                <li><?php icon($symbol) ?><?=h($label)?></li>
+            <?php endforeach ?>
+        </ul>
+    </div>
+    <div class="package-overview-star">
+        <div class="package-overview-copy">
+            <h3>Umrah Packages by Star</h3>
+            <p>Compare 3-, 4- and 5-star hotel options for your Umrah journey. Choose your preferred comfort level, then compare stay lengths, departure airports and prices.</p>
+            <nav class="package-star-links" aria-label="Browse packages by hotel class">
+                <?php foreach ([3,4,5] as $stars): ?>
+                    <a href="<?=h(linkpage('Umrah Packages',['stars'=>$stars]))?>"><?=$stars?>-star <?php icon('arrow') ?></a>
+                <?php endforeach ?>
+            </nav>
+        </div>
+        <img src="assets/images/tower.webp" width="780" height="390" loading="lazy" decoding="async" alt="Illustration of the Makkah Clock Tower and surrounding buildings">
+    </div>
 </section>
 <section class="destination" id="destinations">
     <div class="city"><img width="1536" height="511" loading="lazy" src="assets/images/madinah.webp" alt="The Green Dome and minarets of the Prophet’s Mosque in Madinah"></div>
@@ -99,15 +145,6 @@
         <?php foreach ($reviews as $review): ?><blockquote class="review"><?php icon('quote')?><p><?=nl2br(h($review['body']))?></p></blockquote><?php endforeach ?>
     </div>
     <?php endif ?>
-</section>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="wave" clipPathUnits="objectBoundingBox"><path d="M0 .07 Q.14 -.025 .27 .04 T.60 .05 T1 .085 V1 H0Z"/></clipPath></defs></svg>
-<section class="closing">
-    <img src="assets/images/evening.webp" alt="" width="1536" height="511" loading="lazy">
-    <div class="wrap">
-        <h2>Ready to Begin Your<br>Umrah Journey?</h2>
-        <p>Let us plan your journey with care and excellence.</p>
-        <?php buttonLink(linkpage('Get a Quote'),'Plan My Umrah','light') ?>
-    </div>
 </section>
 <dialog id="tour" aria-labelledby="tour-title" data-lenis-prevent>
     <button type="button" class="circle close" aria-label="Close journey"><?php icon('close')?></button>

@@ -1,5 +1,34 @@
 (() => {
     document.documentElement.classList.add('js');
+    const cookieNotice = document.querySelector('.cookie-notice');
+    const cookieSettings = document.querySelector('.cookie-settings');
+    if (cookieNotice && cookieSettings) {
+        const acknowledgementKey = 'axxis-cookie-notice-v1';
+        const acknowledgementAge = 180 * 24 * 60 * 60 * 1000;
+        let acknowledged = false;
+        try {
+            const dismissedAt = Number(localStorage.getItem(acknowledgementKey));
+            acknowledged = dismissedAt > 0 && dismissedAt <= Date.now() && Date.now() - dismissedAt < acknowledgementAge;
+        } catch {
+            // The notice still works if the browser disallows persistent storage.
+        }
+        function showCookieNotice(visible) {
+            cookieNotice.hidden = !visible;
+            cookieSettings.setAttribute('aria-expanded',String(visible));
+        }
+        cookieSettings.hidden = false;
+        showCookieNotice(!acknowledged);
+        cookieSettings.addEventListener('click', () => {
+            showCookieNotice(true);
+            cookieNotice.querySelector('h2').focus({preventScroll:true});
+        });
+        cookieNotice.querySelector('.cookie-notice-dismiss').addEventListener('click', () => {
+            try { localStorage.setItem(acknowledgementKey, String(Date.now())); } catch {}
+            showCookieNotice(false);
+            if (cookieSettings.getBoundingClientRect().top < innerHeight) cookieSettings.focus({preventScroll:true});
+        });
+    }
+
     const nav = document.querySelector('.navigation');
     const menu = document.querySelector('.menu-switch');
     const groups = [...nav.querySelectorAll('details')];
@@ -31,10 +60,54 @@
     });
     matchMedia('(max-width:999px)').addEventListener('change', closeMenu);
 
-    const filters = document.querySelector('.catalog-filter-panel');
-    if (filters) {
+    // Some touch browsers defer :active until the tap ends.
+    let pressedControl = null;
+    function clearTouchPress() {
+        pressedControl?.classList.remove('touch-pressed');
+        pressedControl = null;
+    }
+    document.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.pointerType !== 'touch') return;
+        clearTouchPress();
+        pressedControl = event.target.closest(
+            '.btn, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .footer-whatsapp'
+        );
+        pressedControl?.classList.add('touch-pressed');
+    }, {passive:true});
+    for (const type of ['pointerup','pointercancel']) {
+        window.addEventListener(type, event => {
+            if (event.isPrimary && event.pointerType === 'touch') clearTouchPress();
+        }, {passive:true});
+    }
+    window.addEventListener('pagehide',clearTouchPress);
+
+    const catalogDialog = document.querySelector('#catalog-search-dialog');
+    if (catalogDialog?.showModal) {
+        const form = document.querySelector('.package-search-form');
+        const slot = form.parentElement;
+        const trigger = document.querySelector('.catalog-dialog-trigger');
+        const content = catalogDialog.querySelector('.catalog-dialog-content');
+        const search = form.querySelector('[type=search]');
         const compact = matchMedia('(max-width:759px)');
-        const matchLayout = () => { filters.open = !compact.matches; };
+        const matchLayout = () => {
+            if (compact.matches) {
+                content.append(form);
+                slot.hidden = true;
+                trigger.hidden = false;
+            } else {
+                const wasOpen = catalogDialog.open;
+                if (wasOpen) catalogDialog.close();
+                slot.append(form);
+                slot.hidden = false;
+                trigger.hidden = true;
+                if (wasOpen) search.focus({preventScroll:true});
+            }
+        };
+        trigger.addEventListener('click', () => {
+            closeMenu();
+            catalogDialog.showModal();
+        });
+        catalogDialog.querySelector('.catalog-dialog-dismiss').addEventListener('click', () => catalogDialog.close());
         matchLayout();
         compact.addEventListener('change', matchLayout);
     }

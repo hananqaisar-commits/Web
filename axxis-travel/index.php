@@ -21,6 +21,7 @@ require __DIR__.'/views/contact-links.php';
     <script defer src="assets/vendor/lenis.min.js"></script>
     <script defer src="assets/carousel.js"></script>
     <script defer src="assets/motion.js"></script>
+    <script defer src="assets/booking-pickers.js"></script>
     <?php endif ?>
     <link rel="stylesheet" href="assets/style.css">
     <script defer src="assets/site.js"></script>
@@ -32,13 +33,10 @@ require __DIR__.'/views/contact-links.php';
         <?php brand() ?>
         <nav class="navigation" id="navigation" aria-label="Main navigation">
             <?php pageLink('Home') ?>
-            <?php foreach (['Packages'=>array_keys($catalogSections),
-                'Hotels'=>['Hotels','Flights','Transportation','Other Travel Services'],
-                'Visa Info'=>['Umrah Visa','Blogs & Umrah Guide']] as $group=>$links): ?>
-            <details><summary><?=h($group)?><?php icon('down')?></summary>
-                <div><?php foreach ($links as $p) pageLink($p) ?></div>
+            <details><summary>Packages<?php icon('down')?></summary>
+                <div><?php foreach (array_keys($catalogSections) as $p) pageLink($p) ?></div>
             </details>
-            <?php endforeach; pageLink('About Us'); pageLink('Contact Us','Contact') ?>
+            <?php pageLink('About Us'); pageLink('Contact Us','Contact') ?>
         </nav>
         <a class="btn booking-link" href="<?=linkpage('Get a Quote')?>">Get a Quote<?php icon('arrow')?></a>
         <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu');icon('close')?></button>
@@ -50,12 +48,13 @@ require __DIR__.'/views/contact-links.php';
 <?php elseif ($page === 'Contact Us'): ?>
     <?php require __DIR__.'/views/contact.php' ?>
 <?php else: ?>
-    <div class="inner wrap">
+    <div class="inner wrap<?=$catalogSection !== null ? ' catalog-page' : ''?>">
         <?php notice() ?>
         <?php require __DIR__.'/views/pages.php' ?>
     </div>
 <?php endif ?>
 </main>
 <?php require __DIR__.'/views/footer.php' ?>
+<?php require __DIR__.'/views/cookie-notice.php' ?>
 </body>
 </html>

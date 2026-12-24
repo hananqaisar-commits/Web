@@ -2,18 +2,14 @@
 require __DIR__.'/database.php';
 require __DIR__.'/catalog.php';
 date_default_timezone_set($cfg['timezone'] ?? 'Europe/London');
-session_start([
-    'use_strict_mode' => true,
-    'use_only_cookies' => true,
-    'cookie_httponly' => true,
-    'cookie_samesite' => 'Lax',
-    'cookie_secure' => !empty($_SERVER['HTTPS']) || !empty($cfg['secure_cookies']) || getenv('UMRAH_HTTPS') === '1',
-]);
+require __DIR__.'/session.php';
+$secureSession = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+    || !empty($cfg['secure_cookies']) || getenv('UMRAH_HTTPS') === '1';
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
-$pages = ['Home',...array_keys($catalogSections),'Umrah Visa','Hotels','Flights','Transportation',
+$pages = ['Home',...array_keys($catalogSections),'Flights','Transportation',
     'Other Travel Services','About Us','Blogs & Umrah Guide','Contact Us','Get a Quote','B2B Travel Agents'];
 $policies = ['Privacy Policy','Terms and Conditions','Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy'];
 $categories = ['3-Star','4-Star','5-Star','Economy','Luxury','Family','Group','Ramadan','Umrah and Holiday','December','Easter','School Holiday','Last-Minute','Tailor-Made'];
@@ -50,16 +46,24 @@ function validNumber(string $value, int $min, int $max): bool {
 }
 function isMoney(string $value): bool { return (bool)preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D', $value); }
 function price($amount): string { return '£'.number_format((float)$amount, fmod((float)$amount,1) == 0 ? 0 : 2); }
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $page = get('page','Home');
 if ($page === 'Ramadan Umrah') $page = 'Ramadan Umrah Packages';
 $catalogSection = $catalogSections[$page] ?? null;
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($isPost || isset($_COOKIE[session_name()]) || in_array($page,['Admin','Contact Us','Get a Quote','B2B Travel Agents'],true)) {
+    startSiteSession($secureSession);
+}
 $admin = !empty($_SESSION['admin']);
 $notice = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);
 $error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require __DIR__.'/actions.php';
+if ($isPost) {
+    if (hasSamePostOrigin($secureSession)) {
+        require __DIR__.'/actions.php';
+    } else {
+        http_response_code(403);
+        $error = 'This form must be submitted from the Axxis Travel website.';
+    }
 }
 
 $packages = [];
@@ -71,26 +75,29 @@ if (in_array($airport, $airports, true)) $filters['airport'] = $airport;
 if (in_array(get('destination'),$destinations,true)) $filters['destination'] = get('destination');
 if (validDate(get('date'))) $filters['date'] = get('date');
 if (validNumber(get('adults'),1,99)) $filters['adults'] = get('adults');
+$searchName = get('q');
+if (preg_match('/^.{1,100}$/usD', $searchName)) $filters['q'] = $searchName;
+if (isMoney(get('min_price'))) $filters['min_price'] = get('min_price');
+if (validNumber(get('stars'),3,5)) $filters['stars'] = (int)get('stars');
+if (in_array(get('nights'),['7','10','14'],true)) $filters['nights'] = (int)get('nights');
+if (validNumber(get('party'),2,7)) $filters['party'] = (int)get('party');
+if (in_array(get('sort'),['price-asc','price-desc'],true)) $filters['sort'] = get('sort');
 if (isMoney(get('budget'))) $filters['budget'] = get('budget');
 if (in_array(get('category'), $categories, true)) $filters['category'] = get('category');
 $fromPage = isset($catalogSections[get('from')]) ? get('from') : 'Umrah Packages';
 $sectionFilters = $filters;
 if ($catalogSection !== null && $catalogSection[1] !== null) $sectionFilters['category'] = $catalogSection[1];
 if ($db && ($page === 'Home' || $catalogSection !== null || ($admin && $page === 'Admin'))) {
-    $where = [];
-    $args = [];
-    if ($catalogSection !== null) {
-        foreach (['airport'=>'airport = ?', 'category'=>'category = ?', 'budget'=>'price <= ?'] as $key=>$condition) {
-            if (isset($sectionFilters[$key])) { $where[] = $condition; $args[] = $sectionFilters[$key]; }
-        }
-    }
-    $packages = query('SELECT id,title,category,airport,price,nights FROM packages'.
-        ($where ? ' WHERE '.implode(' AND ', $where) : '').' ORDER BY id DESC', $args)->fetchAll();
+    $packages = livePackages($catalogSection === null ? [] : $sectionFilters, $page === 'Home' ? 12 : null);
 }
 if ($catalogSection !== null) {
     $demoResults = array_filter(demoPackages(), fn(array $package) => packageMatches($package, $sectionFilters, $catalogSection[2]));
     $sampleCount = count($demoResults);
     $packages = array_merge($packages, array_values($demoResults));
+    if (isset($filters['sort'])) {
+        $direction = $filters['sort'] === 'price-asc' ? 1 : -1;
+        usort($packages, fn(array $a, array $b) => $direction * ((float)$a['price'] <=> (float)$b['price']));
+    }
     $resultCount = count($packages);
     $pageSize = 8;
     $pageCount = max(1,(int)ceil($resultCount / $pageSize));

@@ -3,6 +3,7 @@ $path = getenv('UMRAH_CONFIG') ?: dirname(__DIR__).'/config.php';
 $cfg = is_file($path) ? require $path : [];
 $db = null;
 $upgraded = false;
+$packageOptionsAvailable = false;
 if (!empty($cfg['dsn'])) {
     try {
         $db = new PDO($cfg['dsn'], $cfg['user'], $cfg['password'], [
@@ -16,6 +17,17 @@ if (!empty($cfg['dsn'])) {
         $upgraded = true;
     } catch (PDOException $error) {
         error_log('Axxis Travel database or migration unavailable, SQLSTATE '.$error->getCode());
+    }
+}
+if ($db) {
+    try {
+        $db->query('SELECT package_id,hotel_stars,party_size,photo FROM package_options LIMIT 0');
+        $packageOptionsAvailable = true;
+    } catch (PDOException $error) {
+        // An existing catalog can still be used before the additive migration.
+        if (($error->errorInfo[0] ?? '') !== '42S02') {
+            error_log('Axxis Travel package options unavailable, SQLSTATE '.$error->getCode());
+        }
     }
 }
 function query(string $sql, array $params = []): PDOStatement {

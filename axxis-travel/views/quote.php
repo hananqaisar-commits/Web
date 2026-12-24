@@ -1,6 +1,7 @@
 <?php
 $defaults = ['airport'=>$package['airport']??($filters['airport']??''),
-    'adults'=>$filters['adults']??'2','children'=>'0','infants'=>'0'] + $filters;
+    'adults'=>$filters['adults']??($package['party_size']??'2'),'children'=>'0','infants'=>'0'] + $filters;
+if (isset($package['hotel_stars'])) $defaults['hotel'] = $package['hotel_stars'].'-Star';
 $sample = !empty($package['sample']);
 if ($sample) $defaults += ['makkah'=>$package['makkah'],'madinah'=>$package['madinah']];
 $value = fn($key) => post($key, (string)($defaults[$key]??''));
@@ -37,6 +38,8 @@ $value = fn($key) => post($key, (string)($defaults[$key]??''));
         <?php endforeach ?>
     </div>
     <label>Additional requirements<textarea name="message" maxlength="2000"><?=h($value('message'))?></textarea></label>
-    <label class="consent"><input type="checkbox" required name="consent" value="1"> I agree to my enquiry data being used to respond to my request.</label>
+    <label class="consent"><input type="checkbox" required name="consent" value="1">
+        <span>I understand that Axxis Travel will use my details to respond to my request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
+    </label>
     <button>Submit enquiry<?php icon('arrow')?></button>
 </form>

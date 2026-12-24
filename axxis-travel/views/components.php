@@ -2,6 +2,8 @@
 function icon(string $id): void {
     static $paths = [
         'arrow'=>'M4 12h16m-6-6 6 6-6 6',
+        'check'=>'m5 12 4 4L19 6',
+        'filter'=>'M3 6h8m4 0h6M3 12h3m4 0h11M3 18h13m4 0h1M11 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM6 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z',
         'mail'=>'M3 5h18v14H3Zm0 1 9 7 9-7',
         'phone'=>'M4 3h4l2 5-2 2c1 3 3 5 6 6l2-2 5 2v4c-1 3-7 1-11-2S3 11 3 7q0-3 1-4Z',
         'chat'=>'M20 16q-2 4-8 4-2 0-4-1l-5 2 1-5Q1 11 5 6q4-5 10-3 8 2 5 13Z',
@@ -11,6 +13,7 @@ function icon(string $id): void {
         'play'=>'M7 4v16l13-8Z',
         'pin'=>'M12 22C10 19 4 13 4 9a8 8 0 0 1 16 0c0 4-6 10-8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 1 0 0 6Z',
         'plane'=>'m3 5 9 3 6-6c3-2 5 0 3 3l-6 6 3 9-2 2-5-8-5 4v3l-1 1-2-4-3-2 1-1h3l5-5-8-4Z',
+        'car'=>'m3 10 2-4h14l2 4v8H3v-8Zm0 1h18M6 18v2m12-2v2M6 14h2m8 0h2',
         'date'=>'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM7 2v5m10-5v5M3 10h18M7 14h1m4 0h1m4 0h.1M7 17.5h1m4 0h1',
         'shield'=>'M12 2q4 3 9 3v7q-1 7-9 10-8-3-9-10V5q5 0 9-3Zm-4 10 3 3 5-6',
         'support'=>'M3 13v-2a9 9 0 0 1 18 0v5q0 5-8 5M3 11h3v6H3q-2 0-2-3t2-3Zm18 0h-3v6h3q2 0 2-3t-2-3ZM10 21h3',
@@ -39,13 +42,49 @@ function pageLink(string $name, string $label=''): void {
     global $page;
     echo '<a href="'.h(linkpage($name)).'"'.($page===$name?' aria-current="page"':'').'>'.h($label ?: $name).'</a>';
 }
-function packagePhoto(string $category): string {
-    return match ($category) {
-        'Family','Group','4-Star','Ramadan' => 'courtyard',
-        'Luxury','5-Star','Tailor-Made','Umrah and Holiday' => 'hotels',
-        default => 'tower',
+function packagePhoto(array $package): string {
+    global $packagePhotos;
+    if (isset($packagePhotos[$package['photo'] ?? ''])) return $package['photo'];
+    $covers = match ($package['category']) {
+        'Family','Group','4-Star','Ramadan' => ['courtyard','madinah-dawn','madinah-arches','kaaba-evening'],
+        'Luxury','5-Star','Tailor-Made','Umrah and Holiday' => ['hotels','madinah-arches','kaaba-evening','airport-dawn'],
+        default => ['tower','kaaba-day','kaaba-detail','madinah-dawn'],
     };
+    return $covers[((int)($package['id']??0)) % count($covers)];
 }
+function packageImage(array $package, bool $detail = false): void {
+    $photo = packagePhoto($package);
+    $path = 'assets/images/'.$photo;
+    $hasCompact = is_file(dirname(__DIR__).'/'.$path.'-420.webp');
+    $sizes = $detail ? '(max-width:759px) 89vw, 41vw' : '(max-width:560px) 88vw, (max-width:999px) 44vw, 32vw';
+    ?>
+    <img width="780" height="390" alt="" src="<?=h($path)?>.webp"
+        <?php if (!$detail): ?>loading="lazy" draggable="false"<?php endif ?>
+        <?php if ($hasCompact): ?>srcset="<?=h($path)?>-420.webp 420w, <?=h($path)?>.webp 780w" sizes="<?=h($sizes)?>"<?php endif ?>>
+<?php }
+function hotelStars(int $stars): void {
+    if ($stars < 3 || $stars > 5) return;
+    ?>
+    <span class="hotel-stars"><span class="stars-symbol" aria-hidden="true"><?=str_repeat('★',$stars)?></span> <span><?=$stars?>-star hotel</span></span>
+<?php }
+function packageOptionFields(array $package = []): void {
+    global $packagePhotos;
+    ?>
+    <div class="fields">
+        <label>Hotel class<select name="hotel_stars">
+            <option value="">Use category if it gives a star class</option>
+            <?php foreach ([3,4,5] as $stars): ?><option value="<?=$stars?>" <?=($package['configured_stars']??null)==$stars?'selected':''?>><?=$stars?>-star</option><?php endforeach ?>
+        </select></label>
+        <label>Travellers<select name="party_size">
+            <option value="">Flexible / unspecified</option>
+            <?php for ($size=2;$size<=7;$size++): ?><option value="<?=$size?>" <?=($package['party_size']??null)==$size?'selected':''?>><?=h(partyLabel($size))?></option><?php endfor ?>
+        </select></label>
+        <label>Illustrative cover photo<select name="photo">
+            <option value="">Use category cover</option>
+            <?php foreach ($packagePhotos as $file=>$label): ?><option value="<?=h($file)?>" <?=($package['photo']??null)===$file?'selected':''?>><?=h($label)?></option><?php endforeach ?>
+        </select></label>
+    </div>
+<?php }
 function card(array $p): void {
     global $filters,$catalogSection,$page,$currentPage;
     $listed = isset($p['id']);
@@ -55,12 +94,14 @@ function card(array $p): void {
     ?>
     <a class="package-card" href="<?=h($url)?>" draggable="false">
         <span class="card-photo">
-            <img width="780" height="390" loading="lazy" draggable="false" alt="" src="assets/images/<?=packagePhoto($p['category'])?>.webp">
+            <?php packageImage($p) ?>
             <?php if ($sample): ?><span class="sample-badge">Sample</span><?php endif ?>
         </span>
         <span class="card-copy">
+            <?php hotelStars((int)($p['hotel_stars']??0)) ?>
             <strong><?=h($p['title'])?></strong>
-            <span><?=$listed ? h($p['airport'].' · '.$p['nights'].' nights') : 'Tailor-made itinerary'?></span>
+            <span class="package-summary"><?=$listed ? h($p['airport'].' · '.$p['nights'].' nights') : 'Tailor-made itinerary'?></span>
+            <?php if (isset($p['party_size'])): ?><span class="package-party"><?php icon('people') ?> <?=h(partyLabel((int)$p['party_size']))?></span><?php endif ?>
             <span class="card-bottom"><span><?=$listed ? ($sample ? 'Example ' : 'From ').'<b>'.price($p['price']).'</b>' : 'Request a quote'?></span><span class="round"><?php icon('arrow')?></span></span>
         </span>
     </a>

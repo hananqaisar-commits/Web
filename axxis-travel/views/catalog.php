@@ -12,24 +12,69 @@
     </nav>
 <?php endif ?>
 
-<details class="catalog-filter-panel" open>
-    <summary>Filters <?php icon('down') ?></summary>
-    <form method="get" class="panel filters catalog-filters" action="#package-results">
+<?php
+$filterCount = count(array_intersect_key($filters, array_flip(['q','airport','category','min_price','budget','stars','nights','party','sort'])));
+$chipGroups = [
+    'stars'=>['Hotel class', [3=>'3-star',4=>'4-star',5=>'5-star']],
+    'nights'=>['Stay length', [7=>'7 nights',10=>'10 nights',14=>'14 nights']],
+    'party'=>['Travellers', array_combine(range(2,7),array_map('partyLabel',range(2,7)))],
+];
+?>
+<div class="catalog-search-slot">
+    <form method="get" class="package-search-form" action="#package-results">
         <input type="hidden" name="page" value="<?=h($page)?>">
-        <?php if ($catalogSection[1] === null): ?>
-            <label>Category<select name="category"><option value="">All categories</option><?php options($categories,$filters['category']??'')?></select></label>
-        <?php endif ?>
-        <label>Departure airport<select name="airport"><option value="">All airports</option><?php options($airports,$filters['airport']??'')?></select></label>
-        <label>Maximum price (£)<input type="number" name="budget" min="0" step="0.01" inputmode="decimal" value="<?=h($filters['budget']??'')?>"></label>
         <?php foreach (['destination','date','adults'] as $key) if (isset($filters[$key])): ?>
             <input type="hidden" name="<?=$key?>" value="<?=h($filters[$key])?>">
         <?php endif ?>
-        <div class="filter-actions">
-            <button>Search packages</button>
-            <a href="<?=linkpage($page)?>">Reset</a>
+        <div class="catalog-search-fields">
+            <div class="package-search-bar">
+                <label for="package-name">Search by package name</label>
+                <div class="package-search-row">
+                    <input id="package-name" name="q" type="search" maxlength="100" enterkeyhint="search"
+                        placeholder="e.g. Family Comfort" value="<?=h($filters['q']??'')?>">
+                    <button aria-label="Search packages">Search <?php icon('arrow') ?></button>
+                </div>
+            </div>
+            <details class="catalog-filter-panel" open>
+                <summary>Filters<?=$filterCount?' · '.$filterCount.' applied':''?> <?php icon('down') ?></summary>
+                <div class="panel catalog-filters">
+                    <div class="catalog-chip-groups">
+                        <?php foreach ($chipGroups as $key => [$label,$values]): ?>
+                            <fieldset>
+                                <legend><?=h($label)?></legend>
+                                <div class="catalog-chips">
+                                    <?php $selected = $filters[$key]??''; foreach ([''=>'Any']+$values as $value=>$text): ?>
+                                        <label>
+                                            <input type="radio" name="<?=h($key)?>" value="<?=h($value)?>" <?=$selected===$value?'checked':''?>>
+                                            <span><?=h($text)?></span>
+                                        </label>
+                                    <?php endforeach ?>
+                                </div>
+                            </fieldset>
+                        <?php endforeach ?>
+                    </div>
+                    <div class="catalog-filter-fields">
+                        <?php if ($catalogSection[1] === null): ?>
+                            <label>Category<select name="category"><option value="">All categories</option><?php options($categories,$filters['category']??'')?></select></label>
+                        <?php endif ?>
+                        <label>Departure airport<select name="airport"><option value="">All airports</option><?php options($airports,$filters['airport']??'')?></select></label>
+                        <label>Minimum price (£)<input type="number" name="min_price" min="0" max="99999999.99" step="0.01" inputmode="decimal" value="<?=h($filters['min_price']??'')?>"></label>
+                        <label>Maximum price (£)<input type="number" name="budget" min="0" max="99999999.99" step="0.01" inputmode="decimal" value="<?=h($filters['budget']??'')?>"></label>
+                        <label>Sort by<select name="sort">
+                            <option value="">Recommended</option>
+                            <option value="price-asc" <?=($filters['sort']??'')==='price-asc'?'selected':''?>>Price: low to high</option>
+                            <option value="price-desc" <?=($filters['sort']??'')==='price-desc'?'selected':''?>>Price: high to low</option>
+                        </select></label>
+                    </div>
+                </div>
+            </details>
+        </div>
+        <div class="filter-actions catalog-search-actions">
+            <button><span class="apply-label">Apply filters</span><span class="search-label">Search packages</span><?php icon('arrow') ?></button>
+            <a href="<?=h(linkpage($page))?>">Clear all</a>
         </div>
     </form>
-</details>
+</div>
 <?php if (array_intersect_key($filters,array_flip(['date','adults','destination']))): ?>
     <p>Your request · <?=h(implode(' · ',array_filter([$filters['destination']??'', $filters['date']??'',
         isset($filters['adults']) ? $filters['adults'].($filters['adults']==1?' pilgrim':' pilgrims') : ''])))?>.
@@ -37,25 +82,47 @@
 <?php endif ?>
 
 <section id="package-results" aria-label="Package results">
+    <div class="catalog-results-toolbar">
+        <button type="button" class="catalog-dialog-trigger" aria-haspopup="dialog" aria-controls="catalog-search-dialog" hidden>
+            <?php icon('filter') ?><span>Search &amp; filters</span>
+            <?php if ($filterCount): ?><span class="catalog-active-count"><?=$filterCount?> active</span><?php endif ?>
+        </button>
+        <?php if ($packages): ?>
+            <?php $first = ($currentPage - 1) * $pageSize + 1; ?>
+            <p class="catalog-count"><span class="catalog-count-prefix">Showing </span><?=$first?>–<?=($first + count($packages) - 1)?> of <?=$resultCount?> packages</p>
+        <?php endif ?>
+    </div>
     <?php if ($packages): ?>
-        <?php $first = ($currentPage - 1) * $pageSize + 1; ?>
-        <p class="catalog-count">Showing <?=$first?>–<?=($first + count($packages) - 1)?> of <?=$resultCount?> packages</p>
         <?php if ($sampleCount): ?>
             <p class="catalog-note">Cards marked Sample show example itineraries and prices. Ask us for a current quote.</p>
         <?php endif ?>
         <div class="results"><?php foreach ($packages as $packageResult) card($packageResult)?></div>
         <?php if ($pageCount > 1): ?>
             <nav class="catalog-pagination" aria-label="Package result pages">
-                <?php if ($currentPage > 1): ?><a href="<?=h(linkpage($page,['pg'=>$currentPage-1]+$filters))?>#package-results">← Previous</a><?php endif ?>
+                <?php if ($currentPage > 1): ?><a class="previous" href="<?=h(linkpage($page,['pg'=>$currentPage-1]+$filters))?>#package-results"><?php icon('arrow') ?>Previous</a><?php endif ?>
                 <span>Page <?=$currentPage?> of <?=$pageCount?></span>
-                <?php if ($currentPage < $pageCount): ?><a href="<?=h(linkpage($page,['pg'=>$currentPage+1]+$filters))?>#package-results">Next →</a><?php endif ?>
+                <?php if ($currentPage < $pageCount): ?><a class="next" href="<?=h(linkpage($page,['pg'=>$currentPage+1]+$filters))?>#package-results">Next <?php icon('arrow') ?></a><?php endif ?>
             </nav>
         <?php endif ?>
     <?php else: ?>
         <div class="panel">
             <h2><?=$filters?'No matching packages':'Plan a tailor-made journey'?></h2>
+            <?php if ($filters): ?>
+                <p><?=isset($filters['min_price'],$filters['budget']) && (float)$filters['min_price'] > (float)$filters['budget']
+                    ? 'Enter a minimum price below or equal to the maximum price.'
+                    : 'Try a different name, price range or group size.'?>
+                    <a href="<?=h(linkpage($page))?>">Clear filters</a>
+                </p>
+            <?php endif ?>
             <p>Request a personalised quote for your preferred dates, hotels and departure airport.</p>
             <?php buttonLink(linkpage('Get a Quote',$sectionFilters),'Request a quote') ?>
         </div>
     <?php endif ?>
 </section>
+<dialog id="catalog-search-dialog" class="catalog-search-dialog" aria-labelledby="catalog-search-title">
+    <div class="catalog-dialog-header">
+        <h2 id="catalog-search-title">Search &amp; filters</h2>
+        <button type="button" class="circle catalog-dialog-dismiss" aria-label="Close search and filters" autofocus><?php icon('close') ?></button>
+    </div>
+    <div class="catalog-dialog-content"></div>
+</dialog>

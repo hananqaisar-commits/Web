@@ -1,12 +1,4 @@
 <footer class="site-footer">
-    <div class="footer-skyline" aria-hidden="true">
-        <img src="assets/images/madinah.webp" width="1536" height="511" alt="" loading="lazy">
-    </div>
-    <svg width="0" height="0" class="footer-clip" aria-hidden="true"><defs>
-        <clipPath id="footer-wave" clipPathUnits="objectBoundingBox">
-            <path d="M0 .78 C.13 -.25 .26 -.16 .45 .35 S.79 1.1 1 .18 V1 H0Z"/>
-        </clipPath>
-    </defs></svg>
     <div class="footer-body">
         <div class="wrap footer-main">
             <div class="footer-brand">
@@ -27,7 +19,9 @@
             <div class="footer-links">
                 <h2>Contact Us</h2>
                 <?php foreach ($contactMethods as $icon => [$label,$value,$url]): ?>
-                    <?php if ($url): ?><a href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
+                    <?php if ($icon === 'chat' && $url): ?>
+                        <a class="footer-whatsapp" href="<?=h($url)?>" aria-label="Chat on WhatsApp at <?=h($value)?>"><?php icon($icon) ?><?=h($value)?></a>
+                    <?php elseif ($url): ?><a href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
                     <?php else: ?><p><?php icon($icon) ?><?=h($value)?></p><?php endif ?>
                 <?php endforeach ?>
                 <a href="<?=h(linkpage('Contact Us'))?>#contact-message"><?php icon('mail') ?>Send a message</a>
@@ -49,6 +43,8 @@
                 <nav aria-label="Legal links">
                     <a href="<?=h($privacyUrl)?>">Privacy Policy</a>
                     <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>
+                    <a href="<?=h(linkpage('Cookie Policy'))?>">Cookie Policy</a>
+                    <button type="button" class="cookie-settings" aria-controls="cookie-notice" aria-expanded="false" hidden>Cookie settings</button>
                 </nav>
             </div>
         </div>

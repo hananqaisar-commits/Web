@@ -27,7 +27,7 @@ function saveEnquiry(bool $contact): never {
     if (!preg_match('/^[a-f0-9]{32}$/D', $nonce) || !$name || strlen($name)>255 ||
         !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email)>254 ||
         ((!$contact || $phone !== '') && !preg_match('/^[+()0-9 .-]{6,40}$/D', $phone)) || !post('consent')) {
-        throw new InvalidArgumentException('Enter your contact details and confirm consent to send your request.');
+        throw new InvalidArgumentException('Enter your contact details and confirm how they will be used.');
     }
     if ($contact) {
         $message = post('message');
@@ -80,6 +80,24 @@ function travelEnquiryDetails(array $airports, array $destinations, array $choic
     return $data;
 }
 
+function submittedPackageOptions(): array {
+    global $packagePhotos;
+    $stars = post('hotel_stars');
+    $party = post('party_size');
+    $photo = post('photo');
+    if (($stars !== '' && !validNumber($stars,3,5)) ||
+        ($party !== '' && !validNumber($party,2,7)) ||
+        ($photo !== '' && !isset($packagePhotos[$photo]))) {
+        throw new InvalidArgumentException('Check the hotel class, group size and cover photo.');
+    }
+    return [$stars === '' ? null : (int)$stars, $party === '' ? null : (int)$party, $photo ?: null];
+}
+
+function savePackageOptions(int $id, array $options): void {
+    query('INSERT INTO package_options (package_id,hotel_stars,party_size,photo) VALUES (?,?,?,?)
+        ON DUPLICATE KEY UPDATE hotel_stars=?,party_size=?,photo=?', [$id,...$options,...$options]);
+}
+
 $action = post('action');
 try {
     if ($action === 'logout' && $admin && $page === 'Admin') {
@@ -92,7 +110,7 @@ try {
         if ($upgraded) checkLimit('admin:'.($_SERVER['REMOTE_ADDR'] ?? ''));
         if (!empty($cfg['admin_hash']) && password_verify($password,$cfg['admin_hash'])) {
             session_regenerate_id(true);
-            $_SESSION = ['admin'=>true,'csrf'=>bin2hex(random_bytes(32))];
+            $_SESSION = ['admin'=>true,'csrf'=>bin2hex(random_bytes(32)),'started_at'=>time(),'last_seen'=>time()];
             redirect('Admin');
         }
         throw new InvalidArgumentException('Sign-in failed. Check your details.');
@@ -111,9 +129,23 @@ try {
         if (!post('title') || strlen(post('title'))>255 || !in_array(post('category'),$categories,true) ||
             !in_array(post('airport'),$airports,true) || !isMoney(post('price')) || !validNumber(post('nights'),1,365) ||
             !post('details') || strlen(post('details'))>60000) throw new InvalidArgumentException('Check the package details and price.');
+        $packageOptions = $packageOptionsAvailable ? submittedPackageOptions() : null;
+        if ($packageOptions !== null) $db->beginTransaction();
         query('INSERT INTO packages (title,category,airport,price,nights,details) VALUES (?,?,?,?,?,?)',
             [post('title'),post('category'),post('airport'),post('price'),post('nights'),post('details')]);
+        if ($packageOptions !== null) {
+            savePackageOptions((int)$db->lastInsertId(),$packageOptions);
+            $db->commit();
+        }
         redirect('Admin','Package added.');
+    }
+    if ($action === 'package_options' && $packageOptionsAvailable) {
+        $id = post('id');
+        if (!ctype_digit($id) || !query('SELECT id FROM packages WHERE id=?',[$id])->fetchColumn()) {
+            throw new InvalidArgumentException('This package is no longer listed.');
+        }
+        savePackageOptions((int)$id,submittedPackageOptions());
+        redirect('Admin','Package options updated.');
     }
     if ($action === 'delete') {
         query('DELETE FROM packages WHERE id=?',[(int)post('id')]);
@@ -132,6 +164,7 @@ try {
 } catch (InvalidArgumentException $e) {
     $error = $e->getMessage();
 } catch (Throwable $e) {
+    if ($db && $db->inTransaction()) $db->rollBack();
     error_log('Axxis Travel request failed, code '.$e->getCode());
     $error = 'Unable to complete this request. Please try again.';
 }

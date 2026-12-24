@@ -15,3 +15,11 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   attempts INT UNSIGNED NOT NULL,
   INDEX (started)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS package_options (
+  package_id INT PRIMARY KEY,
+  hotel_stars TINYINT UNSIGNED NULL,
+  party_size TINYINT UNSIGNED NULL,
+  photo VARCHAR(40) NULL,
+  FOREIGN KEY (package_id) REFERENCES packages(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

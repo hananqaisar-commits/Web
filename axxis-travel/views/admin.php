@@ -21,15 +21,29 @@
             <label>Price (£)<input name="price" type="number" step="0.01" min="0" max="99999999.99" required></label>
             <label>Nights<input name="nights" type="number" min="1" max="365" required></label>
         </div>
+        <?php if ($packageOptionsAvailable) packageOptionFields(); ?>
         <label>Dates, hotels, airline, occupancy prices, inclusions and itinerary<textarea required name="details" maxlength="15000"></textarea></label>
         <button name="action" value="package">Add package</button>
     </form>
     <?php foreach ($packages as $p): ?>
-        <form method="post" class="row panel"><?php csrf() ?>
-            <input type="hidden" name="id" value="<?=$p['id']?>">
-            <a href="<?=h(linkpage('Package',['id'=>$p['id']]))?>"><?=h($p['title'])?></a>
-            <button name="action" value="delete">Delete</button>
-        </form>
+        <div class="panel">
+            <form method="post" class="row"><?php csrf() ?>
+                <input type="hidden" name="id" value="<?=$p['id']?>">
+                <a href="<?=h(linkpage('Package',['id'=>$p['id']]))?>"><?=h($p['title'])?></a>
+                <button name="action" value="delete">Delete</button>
+            </form>
+            <?php if ($packageOptionsAvailable): ?>
+                <details>
+                    <summary>Edit package options</summary>
+                    <form method="post" class="stack">
+                        <?php csrf() ?>
+                        <input type="hidden" name="id" value="<?=$p['id']?>">
+                        <?php packageOptionFields($p) ?>
+                        <button name="action" value="package_options">Save options</button>
+                    </form>
+                </details>
+            <?php endif ?>
+        </div>
     <?php endforeach ?>
     <h2>Customer enquiries</h2>
     <?php if ($db) foreach (query('SELECT * FROM leads ORDER BY id DESC') as $lead): ?>
