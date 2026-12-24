@@ -52,8 +52,8 @@ if (in_array($page,['Umrah Packages','Ramadan Umrah'],true)): ?>
             <?php buttonLink(linkpage('Get a Quote',['package'=>$package['id']]+$filters),'Enquire now') ?>
         </div>
     </article>
-<?php elseif (in_array($page,['Login','Register','Dashboard','Admin'],true)): ?>
-    <?php require __DIR__.'/account.php' ?>
+<?php elseif ($page === 'Admin'): ?>
+    <?php require __DIR__.'/admin.php' ?>
 <?php elseif ($page === 'Not found'): ?>
     <h1>Page unavailable</h1><p>We couldn’t find that page or package.</p>
     <?php buttonLink(linkpage('Umrah Packages'),'Explore Packages') ?>

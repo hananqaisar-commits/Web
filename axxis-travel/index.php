@@ -38,7 +38,7 @@ require __DIR__.'/views/components.php';
             </details>
             <?php endforeach; pageLink('About Us'); pageLink('Contact Us','Contact') ?>
         </nav>
-        <a class="btn booking-link" href="<?=linkpage($user?'Dashboard':'Login')?>"><?php icon('person')?>My Booking<?php icon('arrow')?></a>
+        <a class="btn booking-link" href="<?=linkpage('Get a Quote')?>">Get a Quote<?php icon('arrow')?></a>
         <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu');icon('close')?></button>
     </div>
 </header>

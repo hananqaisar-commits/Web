@@ -1,5 +1,5 @@
 <?php
-$defaults = ['name'=>$user['name']??'', 'email'=>$user['email']??'', 'airport'=>$package['airport']??($filters['airport']??''),
+$defaults = ['airport'=>$package['airport']??($filters['airport']??''),
     'adults'=>$filters['adults']??'2','children'=>'0','infants'=>'0'] + $filters;
 $value = fn($key) => post($key, (string)($defaults[$key]??''));
 ?>

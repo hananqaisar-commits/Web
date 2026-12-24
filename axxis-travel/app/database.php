@@ -12,8 +12,7 @@ if (!empty($cfg['dsn'])) {
             PDO::ATTR_TIMEOUT => 2,
         ]);
         // Existing installations can still receive quotes before the additive migration.
-        $db->query('SELECT c.id, cl.lead_id, r.published_at, a.bucket
-                    FROM customers c, customer_leads cl, reviews r, login_attempts a LIMIT 0');
+        $db->query('SELECT r.published_at, a.bucket FROM reviews r, login_attempts a LIMIT 0');
         $upgraded = true;
     } catch (PDOException $error) {
         error_log('UmrahCare database or migration unavailable, SQLSTATE '.$error->getCode());

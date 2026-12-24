@@ -9,6 +9,6 @@ Existing Axxis starter database: back up first, then import upgrade.sql only.
 Configure UMRAH_CONFIG with the absolute path to a private PHP file based on
 config.example.php. The original local config.php location is also supported.
 
-The customer dashboard shows enquiries submitted from the signed-in account.
-An enquiry does not reserve capacity or collect money. Only completed journeys
-can receive a review. Check consent and content before publishing via ?page=Admin.
+Visitors submit quote enquiries as guests. Staff use ?page=Admin to manage
+enquiries and moderate genuine reviews for completed journeys. Check consent
+and content before publishing.

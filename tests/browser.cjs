@@ -146,17 +146,6 @@ async function run() {
         await p.locator('.navigation summary').first().tap();
         await p.locator('.navigation details a').first().tap();
         await p.waitForURL('**page=Umrah+Packages');
-        await goto(p,'Register');
-        await p.fill('[name=name]','QA');
-        await p.fill('[name=email]','journey@example.invalid');
-        await p.fill('[name=password]',adminPassword);
-        await submit(p,'form.auth button');
-        assert.equal(await p.locator('h1').innerText(),'My Booking');
-        await submit(p,'button[value=logout]');
-        await goto(p,'Login');
-        await p.fill('[name=email]','journey@example.invalid');
-        await p.fill('[name=password]',adminPassword);
-        await submit(p,'form.auth button');
         await goto(p,'Home');
         await p.selectOption('[name=airport]','Manchester');
         await p.selectOption('[name=destination]','Madinah');
@@ -184,22 +173,27 @@ async function run() {
         const form=await p.locator('.quote').evaluate(el=>Object.fromEntries(new FormData(el)));
         const url=p.url();
         await submit(p,'.quote button');
-        await p.waitForSelector('article.panel');
+        assert.equal(p.url(),pageURL('Get a Quote'));
+        assert.match(await p.locator('.notice').innerText(),/Enquiry received.*reference is [a-f0-9]+/);
         assert.equal((await p.request.post(url,{form,maxRedirects:0})).status(),303);
         assert.equal(sql('SELECT COUNT(*) FROM leads'),'1');
         assert.equal((await p.request.post(url,{form:{...form,csrf:'x'}})).status(),403);
-        assert.equal(await p.locator('[name=body]').count(),0);
+        for (const retired of ['Login','Register','Dashboard']) {
+            assert.equal((await p.request.get(pageURL(retired))).status(),404);
+        }
+        await goto(p,'Admin');
+        assert.equal(await p.locator('form.auth').count(),1);
+        assert.equal(await p.locator('button[value=package]').count(),0);
+        const csrf = await p.locator('form.auth [name=csrf]').inputValue();
+        const denied = await p.request.post(pageURL('Admin'),{form:{csrf,action:'status',id:1,status:'Completed'}});
+        assert.equal(denied.status(),403);
+        assert.equal(sql('SELECT status FROM leads WHERE id=1'),'New');
         await goto(staff,'Admin');
         await staff.selectOption('[name=status]','Completed');
         await submit(staff,'button[value=status]');
-        await goto(p,'Dashboard');
-        await p.waitForSelector('[name=body]');
-        // An inert HTML escaping probe in an isolated, discarded database, never a testimonial.
+        // The fixture is an inert escaping probe in the disposable database.
         const marker='<i data-qa="escaping"></i>';
-        await p.fill('[name=body]',marker);
-        await p.check('[name=consent]');
-        await submit(p,'button[value=review]');
-        assert.equal(sql('SELECT COUNT(*) FROM reviews'),'1');
+        sql("INSERT INTO reviews (lead_id,body) VALUES (1,'"+marker+"')");
         await goto(p,'Home');
         assert.equal(await p.locator('#reviews .empty').count(),1);
         await goto(staff,'Admin');
@@ -210,21 +204,17 @@ async function run() {
         await submit(staff,'button[value=hide]');
         await goto(p,'Home');
         assert.equal(await p.locator('.empty').count(),1);
-        console.log('Admin, sign-up, sign-in, search, quote, duplicate, CSRF, dashboard and review moderation passed');
+        console.log('Guest quotes, removed account routes, admin access controls and review moderation passed');
         const guest=await newPage(b);
         const routes=['Home','Umrah Packages','Ramadan Umrah','Umrah Visa','Hotels','Flights','Transportation','Other Travel Services',
             'About Us','Blogs & Umrah Guide','Contact Us','Get a Quote','B2B Travel Agents','Privacy Policy','Terms and Conditions',
-            'Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy','Login','Register','Admin'];
+            'Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy','Admin'];
         for(const name of routes){
             await goto(guest,name);
             for(const size of sizes) await view(guest,size);
         }
-        for(const [page,name] of [[staff,'Admin'],[p,'Dashboard']]){
-            await goto(page,name);
-            for(const size of sizes) await view(page,size);
-        }
-        await goto(guest,'Dashboard');
-        assert(guest.url().includes('page=Login'));
+        await goto(staff,'Admin');
+        for(const size of sizes) await view(staff,size);
         await goto(guest,'Umrah Packages',{budget:10});
         assert.equal(await guest.locator('.results a').count(),0);
         for (const name of ['Contact Us','B2B Travel Agents']){
@@ -238,9 +228,11 @@ async function run() {
         await fillQuote(plain);
         await submit(plain,'.quote button');
         assert.equal(sql('SELECT COUNT(*) FROM leads'),'4');
-        assert.equal(sql('SELECT COUNT(*) FROM customer_leads'),'1');
+        assert.equal(sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('customers','customer_leads')"),'0');
         await submit(staff,'button[value=delete]');
         assert.equal(sql('SELECT COUNT(*) FROM packages'),'0');
+        await submit(staff,'button[value=logout]');
+        assert.equal(await staff.locator('form.auth').count(),1);
         console.log('All route layouts checked at six sizes, contact, B2B and JavaScript-free submissions passed');
         for (let n=1;n<=7;n++) {
             sql("INSERT INTO packages (title,category,airport,nights,price,details) VALUES ('QA-"+n+"','Family','Manchester',1,1,'QA')");

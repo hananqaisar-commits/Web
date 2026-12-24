@@ -48,23 +48,15 @@ function validNumber(string $value, int $min, int $max): bool {
 }
 function isMoney(string $value): bool { return (bool)preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D', $value); }
 function price($amount): string { return '£'.number_format((float)$amount, fmod((float)$amount,1) == 0 ? 0 : 2); }
-function customer(): ?array {
-    global $upgraded;
-    return $upgraded && isset($_SESSION['customer'])
-        ? (query('SELECT id,name,email FROM customers WHERE id=?', [$_SESSION['customer']])->fetch() ?: null) : null;
-}
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $page = get('page','Home');
 $admin = !empty($_SESSION['admin']);
-$user = customer();
 $notice = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require __DIR__.'/actions.php';
 }
-if ($page === 'Dashboard' && !$user) redirect('Login');
-if ($user && in_array($page, ['Login','Register'], true)) redirect('Dashboard');
 
 $packages = [];
 $package = null;
@@ -99,7 +91,7 @@ if ($page === 'Home' && $upgraded) {
         WHERE r.published_at IS NOT NULL AND r.published_at <= CURRENT_TIMESTAMP
         AND l.status='Completed' AND TRIM(r.body) <> '' ORDER BY r.published_at DESC LIMIT 20")->fetchAll();
 }
-if (!in_array($page, array_merge($pages,$policies,['Admin','Dashboard','Login','Register','Package']), true)) {
+if (!in_array($page, array_merge($pages,$policies,['Admin','Package']), true)) {
     http_response_code(404);
     $page = 'Not found';
 }

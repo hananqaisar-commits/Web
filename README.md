@@ -7,14 +7,14 @@ The project in this checkout was the PHP Axxis Travel starter. The public interf
 1. Use PHP 8.2+ with PDO MySQL and MySQL 8. Back up an existing database. Import [upgrade.sql](axxis-travel/upgrade.sql) for an existing starter installation or [schema.sql](axxis-travel/schema.sql) for an empty database. Use an application database user with SELECT, INSERT, UPDATE and DELETE permissions on the application database. Use a separate account for schema changes.
 2. Copy [config.example.php](axxis-travel/config.example.php) to a private location outside the document root and set the DSN, credentials, timezone and admin hash. Set the hash with PHP's `password_hash` using a strong password. Keep secrets out of source control. The original `axxis-travel/config.php` is still supported. Use `secure_cookies => false` only for local HTTP development.
 3. For a local preview run `UMRAH_CONFIG=/absolute/path/site.php php -S 127.0.0.1:8080 -t axxis-travel`. For hosting use the supplied Apache image or restrict public files to `index.php`, `ready.php` and `assets/`. Keep application code, SQL and configuration inaccessible over HTTP. No frontend build is required.
-4. Visit `/?page=Admin` to manage packages, enquiry status and publication of reviews. Use My Booking for registration, sign-in and the customer dashboard. With no database configured, content and quote links remain browsable. The server reports unavailable services on writes and the readiness probe returns 503.
+4. Visit `/?page=Admin` to manage packages, enquiry status and publication of reviews. Visitors can request a quote directly from the header or a package page. With no database configured, content and quote links remain browsable. The server reports unavailable services on writes and the readiness probe returns 503.
 
 ## Data and customer experience
 
 - The catalog uses real database packages. With none published, the homepage keeps the three original tailor-made enquiry options. The listing provides a quote link for empty results. No synthetic inventory, star scores, counts or testimonials are included.
 - Airport, category and budget are searchable fields. Date, destination and pilgrim preferences travel through package details to the quote form. The existing database cannot confirm live availability. The quote form distinguishes adults, children and infants.
-- Each form has a unique request token. Retries use the existing unique lead reference. Customer ownership is saved in the same transaction. Guest records stay private and are never linked by matching email.
-- A signed-in customer can submit one review per completed enquiry with explicit consent. Review text is private until staff approve it. Only published reviews on completed journeys appear on the next home request. Unpublish from Admin. No customer contact details are shown. Confirm the journey and check for private information before publishing.
+- Each form has a unique request token. Retries use the existing unique lead reference. Staff can view submitted enquiries in Admin.
+- Staff can moderate genuine reviews collected from pilgrims who consented to publication. Reviews already stored in the database remain available to staff. Only published reviews on completed journeys appear on the next home request. Unpublish from Admin. No customer contact details are shown. Confirm the journey and check for private information before publishing.
 - The landing page loads local GSAP 3.15.1, ScrollTrigger and Lenis 1.3.30. Touch devices use native vertical scrolling. Reduced motion turns off autoplay, entrance effects, parallax and smooth scrolling. With JavaScript disabled, cards are horizontally scrollable, navigation is expandable and forms continue to submit.
 - Local typefaces are Newsreader and DM Sans. Their licences are under `assets/fonts`. The architectural artwork was generated from the supplied references. See [asset notes](axxis-travel/assets/images/README.md). It does not verify a particular hotel's appearance or location.
 
@@ -33,7 +33,7 @@ docker compose -f deploy/compose.yaml up -d --build
 docker compose -f deploy/compose.yaml ps
 ```
 
-Check `/ready.php` over HTTPS on both ports 8443 and 9443 using the certificate hostname and a trusted CA. The probe checks the schema, database and session directory. Keep origins private. Use `docker compose -f deploy/compose.yaml down` to stop the stack. Retain the database and session volume. A rollback to the pre-upgrade code can leave the four additive tables in place.
+Check `/ready.php` over HTTPS on both ports 8443 and 9443 using the certificate hostname and a trusted CA. The probe checks the schema, database and session directory. Keep origins private. Use `docker compose -f deploy/compose.yaml down` to stop the stack. Retain the database and session volume. A rollback to the pre-upgrade code can leave the review and admin rate-limit tables in place. Existing databases from the customer-account release retain their tables and records. The application no longer reads from or writes to those account tables.
 
 The included topology covers process failure on one host. Multi-host failover needs independent nodes, a shared session store and a health-checking ingress. Size connections and queues against measured demand. These settings make no throughput guarantee.
 
@@ -45,8 +45,8 @@ The included topology covers process failure on one host. Multi-host failover ne
 UMRAH_TEST_SOCKET=/path/to/test.sock PHP_BIN=php CHROMIUM_BIN=/usr/bin/chromium node tests/browser.cjs
 ```
 
-The suite covers six viewport sizes, touch swipes, carousel lengths, account ownership, a duplicate submission, review moderation with an inert escaping marker, customer and admin workflows, no-JavaScript submission, reduced motion and animation lifecycle. No test data is loaded by application startup or either SQL file.
+The suite covers six viewport sizes, touch swipes, carousel lengths, a duplicate guest submission, retired account routes, admin access controls, review moderation with an inert escaping marker, no-JavaScript submission, reduced motion and animation lifecycle. No test data is loaded by application startup or either SQL file.
 
 ## Before public launch
 
-Supply verified travel inventory, contact information, branding and photography approvals, and company-reviewed policy text. The legacy policy pages are drafts. Configure HTTPS, off-host backups and monitoring. Review staff authentication, account recovery, abuse protection and retention with the operator. Test with the intended hosting and physical devices, including iOS Safari. Local browser and failover tests do not establish production capacity.
+Supply verified travel inventory, contact information, branding and photography approvals, and company-reviewed policy text. The legacy policy pages are drafts. Configure HTTPS, off-host backups and monitoring. Review staff authentication, abuse protection and retention with the operator. Test with the intended hosting and physical devices, including iOS Safari. Local browser and failover tests do not establish production capacity.
