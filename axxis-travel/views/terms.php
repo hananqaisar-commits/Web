@@ -2,7 +2,7 @@
     <header class="legal-heading">
         <p class="eyebrow">Axxis Travel</p>
         <h1 id="terms-title">Terms &amp; Conditions</h1>
-        <p>Website terms for browsing Umrah packages and requesting a quote.</p>
+        <p><strong>Draft for client review.</strong> Website terms for browsing Umrah packages and requesting a quote.</p>
     </header>
 
     <nav class="legal-contents" aria-label="Terms contents">
@@ -32,7 +32,7 @@
 
     <section id="booking-information">
         <h2>3. Before making a booking</h2>
-        <p>Check who will be responsible for your travel contract. Ask for the itinerary, total cost, payment schedule and the applicable terms for changes, cancellations and refunds in writing before committing.</p>
+        <p>Read the <a href="<?=h(linkpage('Booking Conditions'))?>">Booking Conditions</a> and check who will be responsible for your travel contract. Ask for the itinerary, total cost, payment schedule and the applicable terms for changes, cancellations and refunds in writing before committing.</p>
         <p>Ask what financial protection applies to the specific booking. For an ATOL-protected booking, check the ATOL holder and make sure the certificate lists the services you booked. See <a href="https://www.caa.co.uk/air-passengers/about-your-trip/planning-your-trip/">CAA booking guidance</a>.</p>
     </section>
 

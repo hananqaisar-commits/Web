@@ -14,13 +14,13 @@
                 <?php pageLink('About Us'); pageLink('Contact Us','Contact') ?>
                 <?php if ($faqUrl): ?><a href="<?=h($faqUrl)?>">FAQs</a><?php endif ?>
                 <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>
-                <?php pageLink('B2B Travel Agents','Travel Agents') ?>
+                <?php pageLink('Booking Conditions'); pageLink('B2B Travel Agents','Travel Agents') ?>
             </nav>
             <div class="footer-links">
                 <h2>Contact Us</h2>
                 <?php foreach ($contactMethods as $icon => [$label,$value,$url]): ?>
                     <?php if ($icon === 'whatsapp' && $url): ?>
-                        <a class="footer-whatsapp" href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
+                        <a class="footer-whatsapp whatsapp-action" href="<?=h($url)?>"><?php whatsappGlyph() ?><?=h($value)?></a>
                     <?php elseif ($url): ?><a href="<?=h($url)?>"><?php icon($icon) ?><?=h($value)?></a>
                     <?php else: ?><p><?php icon($icon) ?><?=h($value)?></p><?php endif ?>
                 <?php endforeach ?>

@@ -21,7 +21,7 @@ if ($catalogSection !== null): ?>
             <p><?=h($package['airport'].' · '.$package['nights'].' nights')?></p>
             <?php if (isset($package['party_size'])): ?><p><?php icon('people') ?> <?=h(partyLabel((int)$package['party_size']))?></p><?php endif ?>
             <h2><?=!empty($package['sample'])?'Example price':'From'?> <?=price($package['price'])?></h2>
-            <?php if (!empty($package['sample'])): ?><p class="catalog-note">This example is for planning. Request a quote for actual prices, dates and inclusions.</p><?php endif ?>
+            <p class="catalog-note">Cover image is illustrative.<?php if (!empty($package['sample'])): ?> Request a quote for actual prices, dates and inclusions.<?php endif ?></p>
             <p><?=nl2br(h($package['details']))?></p>
             <div class="package-detail-actions">
                 <?php buttonLink(linkpage('Get a Quote',['package'=>$package['id']]+$filters),empty($package['sample'])?'Enquire now':'Request a tailored quote') ?>
@@ -40,6 +40,8 @@ if ($catalogSection !== null): ?>
     <?php require __DIR__.'/cookie-policy.php' ?>
 <?php elseif ($page === 'Privacy Policy'): ?>
     <?php require __DIR__.'/privacy.php' ?>
+<?php elseif ($page === 'Booking Conditions'): ?>
+    <?php require __DIR__.'/booking-conditions.php' ?>
 <?php elseif (in_array($page,$policies,true)): ?>
     <h1><?=h($page)?></h1><p>Draft page — company-specific legal information must be completed and reviewed before public launch or accepting bookings.</p>
 <?php else: ?>

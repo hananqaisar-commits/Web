@@ -148,6 +148,9 @@ async function run() {
         await privacy.locator('footer').getByRole('link',{name:'Terms & Conditions'}).last().click();
         await privacy.waitForURL('**page=Terms+and+Conditions');
         assert.match(await privacy.locator('.legal-page').innerText(),/An enquiry reference confirms receipt only/);
+        await privacy.locator('footer').getByRole('link',{name:'Booking Conditions'}).click();
+        await privacy.waitForURL('**page=Booking+Conditions');
+        assert.match(await privacy.locator('.legal-page').innerText(),/Draft for client review/);
         await privacy.locator('footer').getByRole('link',{name:'Privacy Policy'}).click();
         await privacy.waitForURL('**page=Privacy+Policy');
         assert.match(await privacy.locator('h1').innerText(),/^Privacy Policy$/);
@@ -213,6 +216,23 @@ async function run() {
         assert.equal(await p.inputValue('#search [name=adults]'),'3');
         assert.equal(await p.locator('#pilgrim-picker').isVisible(),false);
         await p.locator('[aria-controls=travel-calendar]').tap();
+        const calendar = p.locator('#travel-calendar');
+        const year = calendar.getByLabel('Year',{exact:true});
+        const month = calendar.getByLabel('Month',{exact:true});
+        const initialYear = Number(await year.inputValue());
+        const initialMonth = await month.inputValue();
+        await year.selectOption(String(initialYear + 2));
+        await month.selectOption('1');
+        const selectedDate = (initialYear + 2)+'-02-14';
+        await calendar.locator('[data-date="'+selectedDate+'"]').tap();
+        assert.equal(await p.inputValue('#search [name=date]'),selectedDate);
+        await p.locator('[aria-controls=travel-calendar]').tap();
+        assert.equal(await year.inputValue(),String(initialYear + 2));
+        assert.equal(await month.inputValue(),'1');
+        await calendar.getByRole('button',{name:'Clear date'}).tap();
+        await p.locator('[aria-controls=travel-calendar]').tap();
+        assert.equal(await year.inputValue(),String(initialYear));
+        assert.equal(await month.inputValue(),initialMonth);
         assert.equal(await p.getByRole('button',{name:'Previous month',exact:true}).isDisabled(),true);
         await p.getByRole('button',{name:'Next month',exact:true}).tap();
         const firstDay=p.locator('#travel-calendar .calendar-days button:enabled').first();
@@ -226,7 +246,11 @@ async function run() {
         await p.locator('[aria-controls=travel-calendar]').tap();
         await p.getByRole('button',{name:'Next month',exact:true}).tap();
         await p.locator('#travel-calendar [data-date="'+chosenTravelDate+'"]').tap();
-        await p.evaluate(()=>scrollTo(0,1000));
+        const heroEnd = await p.locator('.hero').evaluate(el=>Math.ceil(el.getBoundingClientRect().bottom+scrollY));
+        await p.evaluate(y=>scrollTo(0,y-10),heroEnd);
+        await p.waitForTimeout(100);
+        assert.equal(await p.locator('.booking.sticky').count(),0);
+        await p.evaluate(y=>scrollTo(0,y+10),heroEnd);
         await p.waitForSelector('.booking.sticky');
         if (!(await p.isVisible('#search'))) await p.locator('.booking-toggle').tap();
         assert(await p.isVisible('#search'));
@@ -254,6 +278,9 @@ async function run() {
         assert.match(await p.locator('.notice').innerText(),/Enquiry received.*reference is [a-f0-9]+/);
         assert.equal((await p.request.post(url,{form,maxRedirects:0})).status(),303);
         assert.equal(sql('SELECT COUNT(*) FROM leads'),'1');
+        assert.equal((await p.request.post(url,{form:{...form,company_website:'https://example.invalid'}})).status(),403);
+        assert.equal((await p.request.post(url,{form:{...form,signature:'x'}})).status(),403);
+        assert.equal(sql('SELECT COUNT(*) FROM enquiry_outbox'),'0');
         assert.equal((await p.request.post(url,{form:{...form,csrf:'x'}})).status(),403);
         for (const retired of ['Login','Register','Dashboard']) {
             assert.equal((await p.request.get(pageURL(retired))).status(),404);
@@ -358,11 +385,19 @@ async function run() {
         const motion=await newPage(b,{reducedMotion:'no-preference',viewport:{width:1440,height:920}});
         await goto(motion,'Home');
         await motion.waitForFunction(()=>document.documentElement.classList.contains('lenis'));
-        await motion.click('.watch');
-        await motion.click('#tour .next');
-        await motion.waitForTimeout(350);
-        assert.equal(await motion.evaluate(()=>window.scrollY),0,'The tour must not scroll the underlying page');
-        await motion.keyboard.press('Escape');
+        assert.equal(await motion.locator('.watch,#tour,.playback').count(),0);
+        await motion.waitForTimeout(950);
+        await motion.screenshot({path:out+'phase1-desktop.png'});
+        await motion.evaluate(()=>window.scrollTo(0,310));
+        await motion.waitForTimeout(250);
+        const layers = await motion.evaluate(()=>['.hero-sky','.scenery picture','.hero-arch'].map(selector=>{
+            const matrix = new DOMMatrixReadOnly(getComputedStyle(document.querySelector(selector)).transform);
+            return [matrix.m41,matrix.m42,matrix.a,matrix.d];
+        }));
+        assert(layers[2][0]<0 && layers[0][1]>0 && layers[1][1]>layers[0][1]);
+        assert(layers.every(layer=>layer[2]===1&&layer[3]===1));
+        await motion.evaluate(()=>window.scrollTo(0,0));
+        await motion.waitForTimeout(200);
         await motion.click('.hero-actions .btn');
         await motion.waitForFunction(()=>{
             const rect=document.querySelector('.carousel').getBoundingClientRect();
@@ -370,22 +405,14 @@ async function run() {
         });
         await motion.mouse.move(5,5);
         const x=()=>motion.locator('.track').evaluate(el=>el.style.transform);
-        const running=await x();
-        await motion.waitForFunction(initial=>document.querySelector('.track').style.transform!==initial,running);
-        assert.notEqual(await x(),running);
-        await motion.locator('.window').hover();
-        const stopped=await x();
-        await motion.waitForTimeout(300);
-        assert.equal(await x(),stopped);
-        await motion.mouse.move(5,5);
-        await motion.waitForFunction(initial=>document.querySelector('.track').style.transform!==initial,stopped);
-        await motion.click('.playback');
-        const paused=await x();
-        await motion.mouse.move(5,5);
-        await motion.waitForTimeout(300);
-        assert.equal(await x(),paused);
-        await motion.click('.playback');
-        await motion.mouse.move(5,5);
+        const stationary=await x();
+        await motion.waitForTimeout(900);
+        assert.equal(await x(),stationary);
+        await motion.click('.carousel .next');
+        await motion.waitForTimeout(550);
+        assert.notEqual(await x(),stationary);
+        await motion.click('.carousel .previous');
+        await motion.waitForTimeout(550);
         await motion.emulateMedia({reducedMotion:'reduce'});
         await motion.waitForFunction(()=>!document.documentElement.classList.contains('lenis') && !ScrollTrigger.getAll().length);
         const rest=await x();
@@ -395,7 +422,7 @@ async function run() {
         await motion.waitForFunction(()=>document.documentElement.classList.contains('lenis'));
         await motion.setViewportSize({width:390,height:844});
         await motion.waitForFunction(()=>!document.documentElement.classList.contains('lenis'));
-        console.log('Autoplay, hover, modal, live reduced-motion and breakpoint changes passed');
+        console.log('Layered motion, manual carousel, live reduced-motion and breakpoint changes passed');
         await motion.close();
 
         sql('DELETE FROM packages');
@@ -403,6 +430,13 @@ async function run() {
         const catalog = await newPage(b,{hasTouch:true,isMobile:true});
         await goto(catalog,'Home');
         assert.match(await catalog.title(),/Axxis Travel/);
+        await catalog.screenshot({path:out+'phase1-mobile.png'});
+        const homeContact = catalog.locator('.hero-contact-actions');
+        assert.equal(await homeContact.getByRole('link',{name:'WhatsApp unavailable'}).getAttribute('aria-disabled'),'true');
+        await homeContact.getByRole('link',{name:'Contact Us'}).tap();
+        await catalog.waitForURL('**page=Contact+Us');
+        assert(await catalog.locator('#contact-message').isVisible());
+        await goto(catalog,'Home');
         assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) .sample-badge').count(),4);
         assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) .package-whatsapp.is-unavailable').count(),4);
         assert.equal(await catalog.locator('a.package-whatsapp').count(),0);
@@ -411,13 +445,53 @@ async function run() {
         assert.equal(await catalog.locator('a.package-whatsapp').count(),0);
         const testWhatsapp = 'https://wa.me/12025550101';
         writeFileSync(file,config(true,testWhatsapp));
+        const desktop=await newPage(b,{reducedMotion:'no-preference',viewport:{width:1366,height:900}});
+        await goto(desktop,'Umrah Packages');
+        await desktop.waitForTimeout(800);
+        const firstCard=desktop.locator('.results .package-card').first();
+        await firstCard.hover();
+        await desktop.waitForTimeout(530);
+        const hover=await firstCard.evaluate(el=>[
+            getComputedStyle(el).translate,
+            new DOMMatrixReadOnly(getComputedStyle(el.querySelector('img')).transform).a,
+            getComputedStyle(el.querySelector('.round')).backgroundColor
+        ]);
+        assert.deepEqual(hover,['0px -4px',1.1,'rgb(113, 9, 26)']);
+        const action=desktop.locator('.results .whatsapp-action').first();
+        assert.match(await action.locator('.whatsapp-glyph-default').getAttribute('src'),/Glyph_Green_RGB/);
+        await action.hover();
+        assert(await action.locator('.whatsapp-glyph-white').isVisible());
+        await desktop.mouse.move(0,0);
+        await desktop.evaluate(()=>scrollTo(0,420));
+        await desktop.waitForTimeout(100);
+        const beforeSort=await desktop.evaluate(()=>[scrollY,performance.timeOrigin]);
+        await desktop.selectOption('[name=sort]','price-desc');
+        await desktop.waitForURL(/sort=price-desc/);
+        await desktop.waitForTimeout(450);
+        assert.deepEqual(await desktop.evaluate(()=>[scrollY,performance.timeOrigin]),beforeSort);
+        assert.equal(await desktop.locator('.catalog-results-content').evaluate(el=>getComputedStyle(el).opacity),'1');
+        await desktop.goBack();
+        await desktop.waitForFunction(()=>document.querySelector('[name=sort]').value==='');
+        await desktop.waitForTimeout(450);
+        await desktop.screenshot({path:out+'phase1-catalog.png'});
+        await desktop.close();
         await goto(catalog,'Home');
         assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) a.package-whatsapp').count(),4);
         assert(await catalog.locator('.track > [aria-hidden] a').evaluateAll(links=>links.every(link=>link.tabIndex===-1)));
+        await catalog.route(testWhatsapp, route=>route.fulfill({contentType:'text/plain',body:'WhatsApp destination test'}));
+        const homeChat = homeContact.getByRole('link',{name:'Chat on WhatsApp'});
+        assert.equal(await homeChat.getAttribute('href'),testWhatsapp);
+        await homeChat.tap();
+        await catalog.waitForURL(testWhatsapp);
         await goto(catalog,'Umrah Packages');
         const chat = catalog.locator('.results > .package-tile').first().getByRole('link',{name:'Chat on WhatsApp'});
         assert.equal(await chat.getAttribute('href'),testWhatsapp);
-        await catalog.route(testWhatsapp, route=>route.fulfill({contentType:'text/plain',body:'WhatsApp destination test'}));
+        const touch=await catalog.context().newCDPSession(catalog);
+        const box=await chat.boundingBox();
+        await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+20,y:box.y+20}]});
+        assert(await chat.locator('.whatsapp-glyph-white').isVisible());
+        await touch.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+        await touch.detach();
         await chat.tap();
         await catalog.waitForURL(testWhatsapp);
         await goto(catalog,'Package',{id:'sample-airport-1'});
@@ -462,6 +536,17 @@ async function run() {
         await catalog.waitForFunction(()=>!document.querySelector('#catalog-search-dialog').open);
         assert(await catalog.locator('#package-name').isVisible());
         assert.equal(await trigger.isVisible(),false);
+        for (const [width, columns] of [[1024,2],[1366,2],[768,2],[320,1]]) {
+            await view(catalog,[width,768]);
+            const results = catalog.locator('.catalog-layout .results');
+            assert.equal(await results.evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length),columns);
+            assert.equal(await trigger.isVisible(),width<1000);
+            if (width>=1000) {
+                const sidebar = await catalog.locator('.catalog-search-slot').boundingBox();
+                const cards = await results.boundingBox();
+                assert(sidebar.x+sidebar.width<cards.x);
+            }
+        }
         await view(catalog,[320,667]);
         const groups = {'Umrah Packages':77,'Umrah By Airport':20,'Ramadan Umrah Packages':16,'Family Umrah Packages':22,'Umrah and Holiday':19};
         for (const [name,count] of Object.entries(groups)) {
@@ -481,7 +566,9 @@ async function run() {
         }
         await catalog.locator('[name=min_price]').fill('600');
         await catalog.locator('[name=budget]').fill('660');
+        const catalogTimeOrigin = await catalog.evaluate(()=>performance.timeOrigin);
         await submit(catalog,'.catalog-search-actions button');
+        assert.equal(await catalog.evaluate(()=>performance.timeOrigin),catalogTimeOrigin);
         assert.equal(await sheet.isVisible(),false);
         assert.equal(await catalog.locator('.results .package-card').count(),1);
         const matching = await catalog.locator('.results .package-card').innerText();
@@ -526,6 +613,16 @@ async function run() {
         assert.equal(sql("SELECT COUNT(*) FROM leads WHERE JSON_UNQUOTE(JSON_EXTRACT(details, '$.\"package type\"'))='Sample itinerary'"),'1');
         await goto(catalog,'Umrah Packages',{budget:100});
         assert.equal(await catalog.locator('#package-results .package-card').count(),0);
+        await goto(catalog,'Contact Us');
+        const spam=await catalog.locator('#contact-message').evaluate(el=>Object.fromEntries(new FormData(el)));
+        let limited;
+        for (let attempt=0;attempt<13;attempt++) {
+            limited=await catalog.request.post(pageURL('Contact Us'),{form:{...spam,company_website:'bot'}});
+            if (limited.status()===429) break;
+            assert.equal(limited.status(),403);
+        }
+        assert.equal(limited.status(),429);
+        assert.equal(limited.headers()['retry-after'],'600');
         await catalog.close();
         console.log('Axxis Travel mobile navigation, 77 samples, pagination, airport filters and quote submission passed');
         assert.deepEqual(problems,[]);

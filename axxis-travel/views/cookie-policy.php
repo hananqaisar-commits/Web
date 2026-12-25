@@ -2,7 +2,7 @@
     <header class="legal-heading">
         <p class="eyebrow">Axxis Travel</p>
         <h1 id="cookie-policy-title">Cookie Policy</h1>
-        <p>How this website uses browser storage to keep forms working and remember your cookie notice choice.</p>
+        <p><strong>Draft for client review.</strong> How this website uses browser storage to keep forms working and remember your cookie notice choice.</p>
     </header>
 
     <section aria-labelledby="essential-cookies">
@@ -13,7 +13,7 @@
 
     <section aria-labelledby="notice-storage">
         <h2 id="notice-storage">Remembering the cookie notice</h2>
-        <p>When you select <strong>Got it</strong>, this site saves an acknowledgement in your browser and honours it for 180 days before showing the notice again. The acknowledgement contains no enquiry details and applies only to this browser and website address.</p>
+        <p>When you select <strong>Got it</strong>, this site saves a timestamp in local storage under <code>axxis-cookie-notice-v1</code>. It honours the choice for 180 days. The stored value can remain on your device until you clear it or make a new choice. The acknowledgement contains no enquiry details and applies only to this browser and website address.</p>
     </section>
 
     <section aria-labelledby="optional-cookies">
