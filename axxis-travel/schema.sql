@@ -23,3 +23,13 @@ CREATE TABLE IF NOT EXISTS package_options (
   photo VARCHAR(40) NULL,
   FOREIGN KEY (package_id) REFERENCES packages(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- A lead and its staff notification are committed together. No message body is stored here.
+CREATE TABLE IF NOT EXISTS enquiry_outbox (
+  lead_id INT PRIMARY KEY,
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  available_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  sent_at TIMESTAMP NULL DEFAULT NULL,
+  INDEX due (sent_at,available_at),
+  FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

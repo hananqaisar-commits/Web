@@ -11,3 +11,5 @@
 !axxis-travel/app/**
 !axxis-travel/views/
 !axxis-travel/views/**
+# Unused starter photograph without a recorded licence.
+axxis-travel/assets/family.jpg

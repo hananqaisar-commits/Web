@@ -3,12 +3,20 @@ require __DIR__.'/database.php';
 require __DIR__.'/catalog.php';
 date_default_timezone_set($cfg['timezone'] ?? 'Europe/London');
 require __DIR__.'/session.php';
+require __DIR__.'/enquiry.php';
 $secureSession = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
     || !empty($cfg['secure_cookies']) || getenv('UMRAH_HTTPS') === '1';
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+header('Cross-Origin-Opener-Policy: same-origin');
+header('Cross-Origin-Resource-Policy: same-origin');
+if (getenv('UMRAH_HTTPS') === '1' || strtolower($_SERVER['HTTPS'] ?? '') === 'on') {
+    header('Strict-Transport-Security: max-age=31536000');
+}
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 $pages = ['Home',...array_keys($catalogSections),'Flights','Transportation',
     'Other Travel Services','About Us','Blogs & Umrah Guide','Contact Us','Get a Quote','B2B Travel Agents'];
 $policies = ['Privacy Policy','Terms and Conditions','Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy'];
@@ -87,22 +95,13 @@ if (in_array(get('category'), $categories, true)) $filters['category'] = get('ca
 $fromPage = isset($catalogSections[get('from')]) ? get('from') : 'Umrah Packages';
 $sectionFilters = $filters;
 if ($catalogSection !== null && $catalogSection[1] !== null) $sectionFilters['category'] = $catalogSection[1];
-if ($db && ($page === 'Home' || $catalogSection !== null || ($admin && $page === 'Admin'))) {
-    $packages = livePackages($catalogSection === null ? [] : $sectionFilters, $page === 'Home' ? 12 : null);
-}
 if ($catalogSection !== null) {
-    $demoResults = array_filter(demoPackages(), fn(array $package) => packageMatches($package, $sectionFilters, $catalogSection[2]));
-    $sampleCount = count($demoResults);
-    $packages = array_merge($packages, array_values($demoResults));
-    if (isset($filters['sort'])) {
-        $direction = $filters['sort'] === 'price-asc' ? 1 : -1;
-        usort($packages, fn(array $a, array $b) => $direction * ((float)$a['price'] <=> (float)$b['price']));
-    }
-    $resultCount = count($packages);
     $pageSize = 8;
-    $pageCount = max(1,(int)ceil($resultCount / $pageSize));
-    $currentPage = min($pageCount, max(1,(int)get('pg')));
-    $packages = array_slice($packages, ($currentPage - 1) * $pageSize, $pageSize);
+    [$packages,$sampleCount,$resultCount,$pageCount,$currentPage] = catalogPage(
+        $sectionFilters,$catalogSection[2],$pageSize,(int)get('pg')
+    );
+} elseif ($db && ($page === 'Home' || ($admin && $page === 'Admin'))) {
+    $packages = livePackages([], $page === 'Home' ? 12 : null);
 }
 if ($page === 'Home' && !$packages) {
     $samples = demoPackages();

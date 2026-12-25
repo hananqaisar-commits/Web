@@ -10,6 +10,12 @@ return [
     'whatsapp' => '', // Alternatively, an international number with country code.
     'phone' => '',
     'email' => '',
+    // Optional staff notifications. Apply upgrade.sql before enabling.
+    'notification_email' => '', // Private staff inbox. Blank disables queueing.
+    'mail_from' => '', // Verified sender.
+    'smtp_url' => '', // smtps://host:465 or smtp://host:587 with mandatory STARTTLS.
+    'smtp_user' => '',
+    'smtp_password' => '', // Keep in private runtime configuration only.
     'address' => '',
     'maps_url' => '',
     'office_hours' => '',

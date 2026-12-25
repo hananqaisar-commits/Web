@@ -12,11 +12,9 @@ $value = fn($key) => post($key, (string)($defaults[$key]??''));
 <?php elseif (isset($filters['category'])): ?>
     <h2><?=h($filters['category']==='Umrah and Holiday' ? $filters['category'] : $filters['category'].' Umrah')?></h2>
 <?php endif ?>
-<p>Send an enquiry to request availability and a personalised price. This won’t reserve your place.</p>
+<p>Ask for availability and a personalised price at no charge. Sending an enquiry does not make a booking.</p>
 <form class="panel stack quote" method="post">
-    <?php csrf() ?>
-    <input type="hidden" name="request" value="<?=h(post('request',bin2hex(random_bytes(16))))?>">
-    <input type="hidden" name="action" value="enquiry">
+    <?php enquiryFields('enquiry') ?>
     <input type="hidden" name="package" value="<?=h($package['id']??'')?>">
     <input type="hidden" name="category" value="<?=h($filters['category']??'')?>">
     <h2>Contact details</h2>

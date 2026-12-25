@@ -1,7 +1,9 @@
 # Two PHP workers and both TLS listeners share a private network with the database.
 # Loopback is the safe default. Expose through an approved ingress in staging.
 x-edge: &edge
-  image: haproxy:3.2-alpine
+  build:
+    context: .
+    dockerfile: edge.Dockerfile
   read_only: true
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
@@ -32,12 +34,29 @@ services:
     environment:
       UMRAH_CONFIG: /run/secrets/site.php
       UMRAH_HTTPS: "1"
+      UMRAH_DB_POOL: "1"
+      UMRAH_TRUST_EDGE: "1"
     secrets:
       - source: site
         target: site.php
     volumes:
       - sessions:/var/lib/umrah/sessions
     stop_grace_period: 35s
+  mail-worker:
+    profiles: ["mail"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["php", "/var/www/html/app/mail-worker.php"]
+    user: www-data
+    read_only: true
+    restart: unless-stopped
+    networks: [origin]
+    environment:
+      UMRAH_CONFIG: /run/secrets/site.php
+    secrets:
+      - source: site
+        target: site.php
   edge-a:
     <<: *edge
     ports: ["127.0.0.1:${EDGE_A_PORT:-8443}:8443"]

@@ -11,6 +11,9 @@ if (!empty($cfg['dsn'])) {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
             PDO::ATTR_TIMEOUT => 2,
+            // One persistent connection per Apache prefork worker and DSN.
+            PDO::ATTR_PERSISTENT => PHP_SAPI === 'apache2handler'
+                && ($cfg['persistent_connections'] ?? (getenv('UMRAH_DB_POOL') === '1')),
         ]);
         // Existing installations can still receive quotes before the additive migration.
         $db->query('SELECT r.published_at, a.bucket FROM reviews r, login_attempts a LIMIT 0');

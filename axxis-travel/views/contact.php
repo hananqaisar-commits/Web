@@ -1,7 +1,3 @@
-<?php
-$requestToken = $error ? post('request') : '';
-if (!preg_match('/^[a-f0-9]{32}$/D', $requestToken)) $requestToken = bin2hex(random_bytes(16));
-?>
 <section class="contact-hero" aria-labelledby="contact-title">
     <div class="wrap">
         <p class="eyebrow">Contact us</p>
@@ -17,11 +13,11 @@ if (!preg_match('/^[a-f0-9]{32}$/D', $requestToken)) $requestToken = bin2hex(ran
             <ul class="contact-methods">
                 <?php foreach ($contactMethods as $icon => [$label,$value,$url,$hours]): ?>
                     <li>
-                        <span class="contact-icon"><?php icon($icon) ?></span>
+                        <span class="contact-icon"><?php icon($icon === 'whatsapp' ? 'chat' : $icon) ?></span>
                         <div>
                             <h3><?=h($label)?></h3>
                             <?php if ($icon === 'whatsapp' && $url): ?>
-                                <a class="btn whatsapp-button" href="<?=h($url)?>"><?=h($value)?> <?php icon('arrow') ?></a>
+                                <a class="btn whatsapp-button whatsapp-action" href="<?=h($url)?>"><?php whatsappGlyph() ?><?=h($value)?> <?php icon('arrow') ?></a>
                             <?php elseif ($url): ?><a href="<?=h($url)?>"><?=h($value)?></a>
                             <?php else: ?><p><?=h($value)?></p><?php endif ?>
                             <?php if ($hours): ?><p class="contact-hours"><?=h($hours)?></p><?php endif ?>
@@ -39,9 +35,7 @@ if (!preg_match('/^[a-f0-9]{32}$/D', $requestToken)) $requestToken = bin2hex(ran
     </section>
 
     <form id="contact-message" class="contact-form panel stack" action="<?=h(linkpage('Contact Us'))?>#contact-message" method="post" aria-labelledby="message-title">
-        <?php csrf() ?>
-        <input type="hidden" name="action" value="contact">
-        <input type="hidden" name="request" value="<?=h($requestToken)?>">
+        <?php enquiryFields('contact') ?>
         <div>
             <h2 id="message-title">Send a message</h2>
             <p>Share what you need help with and how to reach you.</p>

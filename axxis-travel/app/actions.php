@@ -13,20 +13,21 @@ function checkLimit(string $key): void {
         [$bucket,$now,$now-600,$now-600,$now]);
     if (query('SELECT attempts FROM login_attempts WHERE bucket=?',[$bucket])->fetchColumn() > 12) {
         http_response_code(429);
+        header('Retry-After: 600');
         throw new InvalidArgumentException('Too many attempts. Please wait ten minutes and try again.');
     }
     if (random_int(1,100) === 1) query('DELETE FROM login_attempts WHERE started < ?',[$now-600]);
 }
 
 function saveEnquiry(bool $contact): never {
-    global $airports, $destinations, $choices, $categories, $page;
+    global $airports, $destinations, $choices, $categories, $page, $db, $cfg;
     $name = post('name');
     $email = post('email');
     $phone = post('phone');
     $nonce = post('request');
     if (!preg_match('/^[a-f0-9]{32}$/D', $nonce) || !$name || strlen($name)>255 ||
         !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email)>254 ||
-        ((!$contact || $phone !== '') && !preg_match('/^[+()0-9 .-]{6,40}$/D', $phone)) || !post('consent')) {
+        ((!$contact || $phone !== '') && !preg_match('/^[+()0-9 .-]{6,40}$/D', $phone)) || post('consent') !== '1') {
         throw new InvalidArgumentException('Enter your contact details and confirm how they will be used.');
     }
     if ($contact) {
@@ -40,10 +41,17 @@ function saveEnquiry(bool $contact): never {
     }
     // The existing UNIQUE ref makes retries of one form safe across both proxies.
     $ref = substr(hash_hmac('sha256', $nonce, $_SESSION['csrf']), 0, 20);
+    $notify = !empty($cfg['notification_email']);
+    if ($notify) $db->beginTransaction();
     try {
         query('INSERT INTO leads (ref,name,email,phone,details) VALUES (?,?,?,?,?)',
             [$ref,$name,$email,$phone,json_encode($data,JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
+        if ($notify) {
+            query('INSERT INTO enquiry_outbox (lead_id) VALUES (?)',[(int)$db->lastInsertId()]);
+            $db->commit();
+        }
     } catch (PDOException $e) {
+        if ($db->inTransaction()) $db->rollBack();
         if (($e->errorInfo[1] ?? null) !== 1062 || !query('SELECT id FROM leads WHERE ref=?',[$ref])->fetch()) throw $e;
     }
     $confirmation = $contact ? 'Message received.' : 'Enquiry received.';
@@ -67,7 +75,7 @@ function travelEnquiryDetails(array $airports, array $destinations, array $choic
         $data[$key] = post($key);
     }
     if ((post('date') && !validDate(post('date'))) || (post('budget') !== '' && !isMoney(post('budget'))) ||
-        strlen(post('message')) > 8000) throw new InvalidArgumentException('Check your date, budget and message.');
+        !preg_match('/^.{0,2000}$/usD',post('message'))) throw new InvalidArgumentException('Check your date, budget and message.');
     foreach (['date','budget','message'] as $key) $data[$key] = post($key);
     if (in_array(post('category'),$categories,true)) $data['category'] = post('category');
     if (post('package') !== '') {
@@ -107,7 +115,7 @@ try {
     }
     if ($action === 'login' && $page === 'Admin') {
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        if ($upgraded) checkLimit('admin:'.($_SERVER['REMOTE_ADDR'] ?? ''));
+        if ($upgraded) checkLimit('admin:'.clientAddress());
         if (!empty($cfg['admin_hash']) && password_verify($password,$cfg['admin_hash'])) {
             session_regenerate_id(true);
             $_SESSION = ['admin'=>true,'csrf'=>bin2hex(random_bytes(32)),'started_at'=>time(),'last_seen'=>time()];
@@ -118,6 +126,7 @@ try {
     $contact = $action === 'contact' && $page === 'Contact Us';
     if ($contact || ($action === 'enquiry' && in_array($page,['Home','Get a Quote','B2B Travel Agents'],true))) {
         if (!$db) throw new InvalidArgumentException('Online requests are currently unavailable. Please try again later.');
+        verifyEnquiry($action);
         saveEnquiry($contact);
     }
     if (!$admin || $page !== 'Admin') {
