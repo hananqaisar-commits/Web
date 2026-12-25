@@ -202,6 +202,11 @@ async function run() {
         await checkCarousel(b,1);
         const p=await newPage(b,{hasTouch:true});
         await goto(p,'Home');
+        const menu = p.getByRole('button',{name:'Menu'});
+        await menu.press('Enter');
+        await p.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Contact',exact:true}).focus();
+        await p.keyboard.press('Tab');
+        assert.equal(await menu.getAttribute('aria-expanded'),'false');
         await p.locator('.menu-switch').tap();
         await p.locator('.navigation summary').first().tap();
         await p.locator('.navigation details a').first().tap();
@@ -507,6 +512,34 @@ async function run() {
         await desktop.waitForFunction(()=>document.querySelector('[name=sort]').value==='');
         await desktop.waitForTimeout(450);
         await desktop.screenshot({path:out+'phase1-catalog.png'});
+
+        const search = desktop.getByRole('searchbox');
+        await search.fill('Economy');
+        await search.press('Enter');
+        await desktop.waitForURL(url=>url.searchParams.get('q')==='Economy');
+        const economyTitles = await desktop.locator('.results .package-card strong').allTextContents();
+        let releaseBackRequest;
+        const holdBackRequest = new Promise(resolve=>{ releaseBackRequest = resolve; });
+        let markBackStarted;
+        const backStarted = new Promise(resolve=>{ markBackStarted = resolve; });
+        await desktop.route(pageURL('Umrah Packages'), async route=>{
+            markBackStarted();
+            await holdBackRequest;
+            await route.continue().catch(()=>{});
+        });
+        await desktop.evaluate(()=>history.back());
+        try {
+            await Promise.race([
+                backStarted,
+                desktop.waitForTimeout(5000).then(()=>{throw new Error('Expected a catalogue fetch after Back');})
+            ]);
+            await desktop.evaluate(()=>history.forward());
+            await desktop.waitForURL(url=>url.searchParams.get('q')==='Economy');
+        } finally {
+            releaseBackRequest();
+        }
+        await desktop.waitForFunction(()=>!document.querySelector('.catalog-results-content').hasAttribute('aria-busy'));
+        assert.deepEqual(await desktop.locator('.results .package-card strong').allTextContents(),economyTitles);
         await desktop.close();
         await goto(catalog,'Home');
         assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) a.package-whatsapp').count(),4);
@@ -623,6 +656,12 @@ async function run() {
         assert.deepEqual(numericPrices,[...numericPrices].sort((a,b)=>b-a));
         await goto(catalog,'Umrah Packages',{min_price:900,budget:600});
         assert.match(await catalog.locator('#package-results').innerText(),/Enter a minimum price/);
+        const trip = {date:chosenTravelDate,destination:'Madinah',adults:'3'};
+        await goto(catalog,'Umrah Packages',{...trip,q:'no such package'});
+        await catalog.getByRole('link',{name:'Clear filters',exact:true}).tap();
+        await catalog.waitForURL(url=>!url.searchParams.has('q'));
+        for (const [key,value] of Object.entries(trip)) assert.equal(new URL(catalog.url()).searchParams.get(key),value);
+        assert.match(await catalog.locator('.catalog-preferences').innerText(),/Madinah.*3 pilgrims/);
         await goto(catalog,'Umrah By Airport');
         await catalog.locator('.catalog-airports').getByRole('link',{name:'Manchester'}).tap();
         await catalog.waitForURL('**airport=Manchester#package-results');

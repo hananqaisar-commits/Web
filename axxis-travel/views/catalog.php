@@ -13,14 +13,17 @@
 <?php endif ?>
 
 <?php
-$filterCount = count(array_intersect_key($filters, array_flip(['q','airport','category','min_price','budget','stars','nights','party','sort'])));
+$tripPreferences = array_intersect_key($filters, array_flip(['date','adults','destination']));
+$searchFilters = array_intersect_key($filters, array_flip(['q','airport','category','min_price','budget','stars','nights','party']));
+$filterCount = count($searchFilters) + (int)isset($filters['sort']);
+$clearFiltersUrl = linkpage($page, $tripPreferences).'#package-results';
 $chipGroups = [
     'stars'=>['Hotel class', [3=>'3-star',4=>'4-star',5=>'5-star']],
     'nights'=>['Stay length', [7=>'7 nights',10=>'10 nights',14=>'14 nights']],
     'party'=>['Travellers', array_combine(range(2,7),array_map('partyLabel',range(2,7)))],
 ];
 ?>
-<?php if (array_intersect_key($filters,array_flip(['date','adults','destination']))): ?>
+<?php if ($tripPreferences): ?>
     <p class="catalog-preferences">Your request · <?=h(implode(' · ',array_filter([$filters['destination']??'', $filters['date']??'',
         isset($filters['adults']) ? $filters['adults'].($filters['adults']==1?' pilgrim':' pilgrims') : ''])))?>.
         We’ll confirm dates, itinerary and availability when you request a quote.</p>
@@ -31,9 +34,9 @@ $chipGroups = [
     <h2 class="catalog-sidebar-title">Refine your search</h2>
     <form method="get" class="package-search-form" action="#package-results">
         <input type="hidden" name="page" value="<?=h($page)?>">
-        <?php foreach (['destination','date','adults'] as $key) if (isset($filters[$key])): ?>
-            <input type="hidden" name="<?=$key?>" value="<?=h($filters[$key])?>">
-        <?php endif ?>
+        <?php foreach ($tripPreferences as $key => $value): ?>
+            <input type="hidden" name="<?=$key?>" value="<?=h($value)?>">
+        <?php endforeach ?>
         <div class="catalog-search-fields">
             <div class="package-search-bar">
                 <label for="package-name">Search by package name</label>
@@ -86,12 +89,12 @@ $chipGroups = [
             <button class="raised-action" type="submit">
                 <span class="raised-action__top"><span class="apply-label">Apply filters</span><span class="search-label">Search packages</span><?php icon('arrow') ?></span>
             </button>
-            <a href="<?=h(linkpage($page))?>">Clear all</a>
+            <a href="<?=h($clearFiltersUrl)?>" data-clear-filters>Clear all</a>
         </div>
     </form>
 </div>
 
-<section id="package-results" aria-label="Package results">
+<section id="package-results" aria-label="Package results" tabindex="-1">
     <div class="catalog-results-toolbar">
         <button type="button" class="catalog-dialog-trigger" aria-haspopup="dialog" aria-controls="catalog-search-dialog" hidden>
             <?php icon('filter') ?><span>Search &amp; filters</span>
@@ -118,12 +121,12 @@ $chipGroups = [
         <?php endif ?>
     <?php else: ?>
         <div class="panel">
-            <h2><?=$filters?'No matching packages':'Plan a tailor-made journey'?></h2>
-            <?php if ($filters): ?>
+            <h2><?=$searchFilters?'No matching packages':'Plan a tailor-made journey'?></h2>
+            <?php if ($searchFilters): ?>
                 <p><?=isset($filters['min_price'],$filters['budget']) && (float)$filters['min_price'] > (float)$filters['budget']
                     ? 'Enter a minimum price below or equal to the maximum price.'
                     : 'Try a different name, price range or group size.'?>
-                    <a href="<?=h(linkpage($page))?>">Clear filters</a>
+                    <a href="<?=h($clearFiltersUrl)?>" data-clear-filters>Clear filters</a>
                 </p>
             <?php endif ?>
             <p>Request a personalised quote for your preferred dates, hotels and departure airport.</p>

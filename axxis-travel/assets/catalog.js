@@ -80,9 +80,16 @@
         if (cards.length) gsap.set(cards,{clearProps:'transform,opacity'});
     }
 
-    async function loadResults(url, addHistory) {
+    function cancelResultsUpdate() {
         request?.abort();
+        request = null;
         stopTransition();
+        output.removeAttribute('aria-busy');
+        status.textContent = '';
+    }
+
+    async function loadResults(url, addHistory) {
+        cancelResultsUpdate();
         const controller = new AbortController();
         request = controller;
         output.setAttribute('aria-busy','true');
@@ -99,8 +106,10 @@
 
             function render() {
                 if (controller.signal.aborted) return;
+                request = null;
                 const focused = document.activeElement;
                 const restoreFormFocus = form.contains(focused);
+                const focusedClearLink = focused.matches('[data-clear-filters]');
                 reveals?.revert();
                 const animate = gsap && !reduced.matches;
                 const previous = new Map();
@@ -122,7 +131,10 @@
                 status.textContent = count?.textContent.trim() || output.querySelector('h2').textContent;
                 if (restoreFormFocus) {
                     const control = form.elements.namedItem(focused.name);
-                    (control?.focus ? control : form.querySelector('.catalog-search-actions button')).focus({preventScroll:true});
+                    const target = focusedClearLink ? form.querySelector('[data-clear-filters]') : control;
+                    (target?.focus ? target : form.querySelector('.catalog-search-actions button')).focus({preventScroll:true});
+                } else if (focusedClearLink) {
+                    results.focus({preventScroll:true});
                 }
                 if (addHistory && url.href !== location.href) history.pushState(null,'',url);
                 displayedQuery = url.search;
@@ -175,19 +187,20 @@
         loadResults(new URL(link.href),true);
     }
     form.addEventListener('click',followFilter);
+    output.addEventListener('click',event => {
+        if (event.target.closest('[data-clear-filters]')) followFilter(event);
+    });
     document.querySelector('.catalog-airports')?.addEventListener('click',followFilter);
     window.addEventListener('popstate', () => {
         if (location.search !== displayedQuery) loadResults(new URL(location.href),false);
+        else if (request) cancelResultsUpdate();
     });
     reduced.addEventListener('change', () => {
         if (reduced.matches) transition?.progress(1);
         watchCards(true);
     });
     window.addEventListener('pagehide', () => {
-        request?.abort();
-        stopTransition();
-        output.removeAttribute('aria-busy');
-        status.textContent = '';
+        cancelResultsUpdate();
         reveals?.revert();
     });
     window.addEventListener('pageshow', event => {

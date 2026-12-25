@@ -68,9 +68,6 @@
         tab.addEventListener('focus', () => highlightTab(tab));
     }
     nav.addEventListener('pointerleave', restoreTab);
-    nav.addEventListener('focusout', event => {
-        if (!nav.contains(event.relatedTarget)) restoreTab();
-    });
     const navSize = new ResizeObserver(() => highlightTab(highlightedTab || currentTab));
     navSize.observe(nav);
     tabs.forEach(tab => navSize.observe(tab));
@@ -81,6 +78,11 @@
         menu.setAttribute('aria-expanded', 'false');
         restoreTab();
     };
+    nav.addEventListener('focusout', event => {
+        if (!event.relatedTarget || nav.contains(event.relatedTarget)) return;
+        if (event.relatedTarget === menu) restoreTab();
+        else closeMenu();
+    });
     nav.setAttribute('data-lenis-prevent','');
     menu.addEventListener('click', () => {
         if (nav.classList.contains('is-open')) closeMenu();
