@@ -60,26 +60,101 @@
     });
     matchMedia('(max-width:999px)').addEventListener('change', closeMenu);
 
-    // Some touch browsers defer :active until the tap ends.
+    // Keep tap feedback visible long enough to paint before a link changes pages.
+    const tapFeedbackMs = 180;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let pressedControl = null;
+    let pressTimer;
+    let navigationTimer;
     function clearTouchPress() {
+        clearTimeout(pressTimer);
         pressedControl?.classList.remove('touch-pressed');
         pressedControl = null;
     }
     document.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.pointerType !== 'touch') return;
+        clearTimeout(navigationTimer);
         clearTouchPress();
         pressedControl = event.target.closest(
-            '.btn, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action'
+            '.btn, .hero-explore, .destination-learn, .package-card, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action'
         );
         pressedControl?.classList.add('touch-pressed');
     }, {passive:true});
-    for (const type of ['pointerup','pointercancel']) {
-        window.addEventListener(type, event => {
-            if (event.isPrimary && event.pointerType === 'touch') clearTouchPress();
-        }, {passive:true});
+    window.addEventListener('pointerup', event => {
+        if (event.isPrimary && event.pointerType === 'touch' && pressedControl) {
+            pressTimer = setTimeout(clearTouchPress, tapFeedbackMs);
+        }
+    }, {passive:true});
+    window.addEventListener('pointercancel', event => {
+        if (event.isPrimary && event.pointerType === 'touch') clearTouchPress();
+    }, {passive:true});
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a.hero-explore, a.destination-learn, a.raised-action');
+        const touch = event.pointerType ? event.pointerType === 'touch' : link === pressedControl;
+        if (!link || !touch || !event.detail || reducedMotion.matches || event.defaultPrevented || event.button ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+        event.preventDefault();
+        clearTimeout(navigationTimer);
+        if (pressedControl !== link) clearTouchPress();
+        pressedControl = link;
+        link.classList.add('touch-pressed');
+        clearTimeout(pressTimer);
+        navigationTimer = setTimeout(() => location.assign(link.href), tapFeedbackMs);
+    });
+    window.addEventListener('pagehide', () => {
+        clearTimeout(navigationTimer);
+        clearTouchPress();
+    });
+
+    const packageArea = document.querySelector('.carousel, #package-results, .package-detail-actions');
+    if (packageArea) {
+        const likeSelector = '[data-package-like]';
+        const likePrefix = 'axxis-package-like:';
+        const temporaryLikes = new Map();
+        function syncPackageLikes() {
+            for (const button of packageArea.querySelectorAll(likeSelector)) {
+                const key = likePrefix + button.dataset.packageLike;
+                let liked = temporaryLikes.get(key) ?? false;
+                try { liked = localStorage.getItem(key) === '1'; } catch {}
+                button.setAttribute('aria-pressed', String(liked));
+                button.hidden = false;
+            }
+        }
+        packageArea.addEventListener('click', event => {
+            const button = event.target.closest(likeSelector);
+            if (!button || event.defaultPrevented) return;
+            const key = likePrefix + button.dataset.packageLike;
+            const liked = button.getAttribute('aria-pressed') !== 'true';
+            temporaryLikes.set(key, liked);
+            try {
+                if (liked) localStorage.setItem(key, '1');
+                else localStorage.removeItem(key);
+            } catch {}
+            syncPackageLikes();
+            button.classList.toggle('is-celebrating', liked && !reducedMotion.matches);
+        });
+        packageArea.addEventListener('animationend', event => {
+            if (event.animationName === 'package-like-fill') event.target.closest(likeSelector)?.classList.remove('is-celebrating');
+        });
+        new MutationObserver(syncPackageLikes).observe(packageArea, { childList: true, subtree: true });
+        window.addEventListener('storage', event => {
+            if (!event.key || event.key.startsWith(likePrefix)) syncPackageLikes();
+        });
+        window.addEventListener('pageshow', syncPackageLikes);
+        syncPackageLikes();
     }
-    window.addEventListener('pagehide',clearTouchPress);
+
+    const contactForm = document.querySelector('#contact-message');
+    if (contactForm) {
+        const send = contactForm.querySelector('.contact-send');
+        contactForm.addEventListener('input', () => send.removeAttribute('data-sent'));
+        contactForm.addEventListener('submit', () => {
+            send.removeAttribute('data-sent');
+            send.setAttribute('data-sending', '');
+        });
+        window.addEventListener('pageshow', () => send.removeAttribute('data-sending'));
+    }
 
     const hero = document.querySelector('.hero');
     if (!hero) return;
@@ -113,7 +188,7 @@
         if (sticky === bar.classList.contains('sticky')) return;
         bar.classList.toggle('sticky',sticky);
         toggle.setAttribute('aria-expanded',String(sticky && bar.contains(document.activeElement)));
-        if (sticky && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        if (sticky && !reducedMotion.matches) {
             bar.animate([{ opacity: .3, translate:'0 -8px' },{ opacity:1, translate:'0 0' }],
                 { duration:200, easing:'cubic-bezier(.23,1,.32,1)' });
         }

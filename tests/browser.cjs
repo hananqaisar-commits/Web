@@ -34,7 +34,11 @@ async function layout(p) {
         if (scrollWidth > clientWidth+1) errors.push('width '+scrollWidth);
         for (const el of document.querySelectorAll('button,input,select,textarea,.header-inner,.panel,.detail,.brand,h1,.trust,.hero-actions')) {
             const r = el.getBoundingClientRect();
-            if (r.width && (r.left < -1 || r.right > clientWidth+1)) errors.push(el.outerHTML.slice(0,65));
+            const carousel = el.closest('.carousel .window')?.getBoundingClientRect();
+            // Carousel controls inside cards can be partially or fully clipped by the carousel itself.
+            const left = carousel ? Math.max(r.left, carousel.left) : r.left;
+            const right = carousel ? Math.min(r.right, carousel.right) : r.right;
+            if (right > left && (left < -1 || right > clientWidth+1)) errors.push(el.outerHTML.slice(0,65));
             if (r.width && el.matches('button,.panel,.header-inner') && el.scrollWidth>el.clientWidth+2) errors.push('clipping in '+el.className);
         }
         if (document.querySelector('.hero')) {
@@ -396,13 +400,7 @@ async function run() {
         }));
         assert(layers[2][0]<0 && layers[0][1]>0 && layers[1][1]>layers[0][1]);
         assert(layers.every(layer=>layer[2]===1&&layer[3]===1));
-        await motion.evaluate(()=>window.scrollTo(0,0));
-        await motion.waitForTimeout(200);
-        await motion.click('.hero-actions .btn');
-        await motion.waitForFunction(()=>{
-            const rect=document.querySelector('.carousel').getBoundingClientRect();
-            return rect.top>=0 && rect.bottom<=innerHeight;
-        });
+        await motion.locator('.carousel').scrollIntoViewIfNeeded();
         await motion.mouse.move(5,5);
         const x=()=>motion.locator('.track').evaluate(el=>el.style.transform);
         const stationary=await x();
@@ -420,6 +418,16 @@ async function run() {
         assert.equal(await x(),rest);
         await motion.emulateMedia({reducedMotion:'no-preference'});
         await motion.waitForFunction(()=>document.documentElement.classList.contains('lenis'));
+        const explore = motion.getByRole('link',{name:'Explore Packages',exact:true});
+        await explore.hover();
+        await motion.waitForFunction(()=>{
+            const arrow = document.querySelector('.hero-explore__arrow--copy');
+            return new DOMMatrixReadOnly(getComputedStyle(arrow).transform).isIdentity;
+        });
+        await explore.click();
+        await motion.waitForURL('**page=Umrah+Packages');
+        assert(await motion.getByRole('heading',{name:'Umrah Packages',exact:true}).isVisible());
+        await goto(motion,'Home');
         await motion.setViewportSize({width:390,height:844});
         await motion.waitForFunction(()=>!document.documentElement.classList.contains('lenis'));
         console.log('Layered motion, manual carousel, live reduced-motion and breakpoint changes passed');
@@ -436,6 +444,10 @@ async function run() {
         await homeContact.getByRole('link',{name:'Contact Us'}).tap();
         await catalog.waitForURL('**page=Contact+Us');
         assert(await catalog.locator('#contact-message').isVisible());
+        await goto(catalog,'Home');
+        await catalog.getByRole('link',{name:'Explore Packages',exact:true}).tap();
+        await catalog.waitForURL('**page=Umrah+Packages');
+        assert(await catalog.getByRole('heading',{name:'Umrah Packages',exact:true}).isVisible());
         await goto(catalog,'Home');
         assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) .sample-badge').count(),4);
         assert.equal(await catalog.locator('.track > .package-tile:not([aria-hidden]) .package-whatsapp.is-unavailable').count(),4);

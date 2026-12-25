@@ -24,8 +24,9 @@ if ($catalogSection !== null): ?>
             <p class="catalog-note">Cover image is illustrative.<?php if (!empty($package['sample'])): ?> Request a quote for actual prices, dates and inclusions.<?php endif ?></p>
             <p><?=nl2br(h($package['details']))?></p>
             <div class="package-detail-actions">
-                <?php buttonLink(linkpage('Get a Quote',['package'=>$package['id']]+$filters),empty($package['sample'])?'Enquire now':'Request a tailored quote') ?>
+                <?php quoteLink(empty($package['sample'])?'Enquire now':'Request a tailored quote', ['package'=>$package['id']]+$filters) ?>
                 <?php packageWhatsapp() ?>
+                <?php packageLike($package) ?>
             </div>
         </div>
     </article>
@@ -48,5 +49,5 @@ if ($catalogSection !== null): ?>
     <h1><?=h($page === 'Get a Quote' ? 'Plan your journey' : $page)?></h1>
     <?php if (isset($copy[$page])): ?><p class="intro"><?=h($copy[$page])?></p><?php endif ?>
     <?php if (in_array($page,['Get a Quote','B2B Travel Agents'],true)) require __DIR__.'/quote.php';
-    else buttonLink(linkpage('Get a Quote'),'Get a quote'); ?>
+    else quoteLink('Get a quote'); ?>
 <?php endif ?>

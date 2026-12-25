@@ -39,5 +39,18 @@ $value = fn($key) => post($key, (string)($defaults[$key]??''));
     <label class="consent"><input type="checkbox" required name="consent" value="1">
         <span>I understand that Axxis Travel will use my details to respond to my request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
     </label>
-    <button>Submit enquiry<?php icon('arrow')?></button>
+    <!--
+    From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/smart-moth-68
+    MIT License, Copyright (c) adamgiebl (Adam Giebl)
+    -->
+    <button class="enquiry-send" type="submit">
+        <span class="enquiry-send__flight" aria-hidden="true">
+            <span class="enquiry-send__bob">
+                <svg class="enquiry-send__plane" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"/>
+                </svg>
+            </span>
+        </span>
+        <span class="enquiry-send__label">Submit enquiry</span>
+    </button>
 </form>

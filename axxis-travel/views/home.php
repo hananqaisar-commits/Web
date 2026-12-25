@@ -14,7 +14,21 @@
         <h1 id="hero-heading"><span>Your Umrah</span><em>Our Priority</em></h1>
         <p class="intro">Travel with faith, comfort and complete peace of mind. <br>Let us be part of your spiritual journey.</p>
         <div class="hero-actions">
-            <?php buttonLink('#packages','Explore Packages') ?>
+            <!--
+            From Uiverse.io by Creatlydev - https://uiverse.io/Creatlydev/silly-cat-86
+            MIT License, Copyright (c) Creatlydev (Samir Yangua Ruiz)
+            -->
+            <a class="hero-explore" href="<?=h(linkpage('Umrah Packages'))?>">
+                <span class="hero-explore__icon" aria-hidden="true">
+                    <?php foreach (['',' hero-explore__arrow--copy'] as $modifier): ?>
+                        <svg class="hero-explore__arrow<?=$modifier?>" viewBox="0 0 14 15" width="10" height="11"
+                             fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13.376 11.552l-.264-10.44-10.44-.24.024 2.28 6.96-.048L.2 12.56l1.488 1.488 9.432-9.432-.048 6.912 2.304.024z" fill="currentColor"/>
+                        </svg>
+                    <?php endforeach ?>
+                </span>
+                Explore Packages
+            </a>
             <div class="hero-contact-actions">
                 <a class="btn hero-contact" href="<?=h(linkpage('Contact Us'))?>"><?php icon('mail') ?>Contact Us</a>
                 <?php if ($whatsappUrl): ?>
@@ -56,7 +70,7 @@
                         <?php icon('people')?><span><span>Pilgrims</span><strong>1 person</strong></span><?php icon('down')?>
                     </button>
                 </div>
-                <button>Find Your Package<?php icon('arrow')?></button>
+                <button class="raised-action" type="submit"><?php raisedActionLabel('Find Your Package') ?></button>
             </form>
         </div>
     </div>
@@ -125,7 +139,16 @@
         <h2>Makkah &amp; Madinah</h2>
         <p class="subhead">Two Holy Cities, One Blessed Journey</p>
         <p>Experience the spiritual serenity of Makkah and the peaceful charm of Madinah.</p>
-        <?php buttonLink(linkpage('Blogs & Umrah Guide'),'Learn More') ?>
+        <!--
+        From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/massive-mayfly-74
+        MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+        -->
+        <a class="destination-learn" href="<?=h(linkpage('Blogs & Umrah Guide'))?>">
+            <span class="destination-learn__circle" aria-hidden="true">
+                <span class="destination-learn__arrow"></span>
+            </span>
+            <span class="destination-learn__label">Learn More</span>
+        </a>
     </div>
 </section>
 <section id="journey" class="journey wrap">

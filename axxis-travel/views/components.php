@@ -36,6 +36,13 @@ function brand(): void { ?>
 function buttonLink(string $href, string $text, string $class=''): void { ?>
     <a class="btn <?=h($class)?>" href="<?=h($href)?>"><?=h($text)?><?php icon('arrow')?></a>
 <?php }
+function raisedActionLabel(string $text): void { ?>
+    <!-- From Uiverse.io by 0xnihilism -->
+    <span class="raised-action__top"><?=h($text)?><?php icon('arrow')?></span>
+<?php }
+function quoteLink(string $text, array $params = [], string $class = ''): void { ?>
+    <a class="btn raised-action <?=h($class)?>" href="<?=h(linkpage('Get a Quote',$params))?>"><?php raisedActionLabel($text) ?></a>
+<?php }
 function pageLink(string $name, string $label=''): void {
     global $page;
     echo '<a href="'.h(linkpage($name)).'"'.($page===$name?' aria-current="page"':'').'>'.h($label ?: $name).'</a>';
@@ -112,6 +119,23 @@ function packageWhatsapp(bool $iconOnly = false): void {
         </span>
     <?php endif;
 }
+function packageLike(array $package): void { ?>
+    <button class="package-like" type="button" data-package-like="<?=h($package['id'])?>"
+            aria-label="Like <?=h($package['title'])?>" aria-pressed="false" hidden>
+        <span class="package-like__hearts" aria-hidden="true">
+            <svg class="package-like__outline" viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.5,1.917a6.4,6.4,0,0,0-5.5,3.3,6.4,6.4,0,0,0-5.5-3.3A6.8,6.8,0,0,0,0,8.967c0,4.547,4.786,9.513,8.8,12.88a4.974,4.974,0,0,0,6.4,0C19.214,18.48,24,13.514,24,8.967A6.8,6.8,0,0,0,17.5,1.917Zm-3.585,18.4a2.973,2.973,0,0,1-3.83,0C4.947,16.006,2,11.87,2,8.967a4.8,4.8,0,0,1,4.5-5.05A4.8,4.8,0,0,1,11,8.967a1,1,0,0,0,2,0,4.8,4.8,0,0,1,4.5-5.05A4.8,4.8,0,0,1,22,8.967C22,11.87,19.053,16.006,13.915,20.313Z"/>
+            </svg>
+            <svg class="package-like__filled" viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.5,1.917a6.4,6.4,0,0,0-5.5,3.3,6.4,6.4,0,0,0-5.5-3.3A6.8,6.8,0,0,0,0,8.967c0,4.547,4.786,9.513,8.8,12.88a4.974,4.974,0,0,0,6.4,0C19.214,18.48,24,13.514,24,8.967A6.8,6.8,0,0,0,17.5,1.917Z"/>
+            </svg>
+            <svg class="package-like__burst" viewBox="0 0 100 100" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 10l10 10M10 50h10M20 80l10-10M90 10l-10 10M90 50H80M80 80L70 70"/>
+            </svg>
+        </span>
+        <span>Like</span>
+    </button>
+<?php }
 function card(array $p): void {
     global $filters,$catalogSection,$page,$currentPage;
     $listed = isset($p['id']);
@@ -134,6 +158,7 @@ function card(array $p): void {
         </span>
     </a>
     <?php packageWhatsapp(true) ?>
+    <?php if ($listed) packageLike($p) ?>
     </article>
 <?php }
 function packageNavigation(bool $includeAll = true): void {

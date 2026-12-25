@@ -2,7 +2,7 @@
     <header class="legal-heading">
         <p class="eyebrow">Axxis Travel</p>
         <h1 id="cookie-policy-title">Cookie Policy</h1>
-        <p><strong>Draft for client review.</strong> How this website uses browser storage to keep forms working and remember your cookie notice choice.</p>
+        <p><strong>Draft for client review.</strong> How this website uses browser storage for forms, the cookie notice and package likes.</p>
     </header>
 
     <section aria-labelledby="essential-cookies">
@@ -14,6 +14,11 @@
     <section aria-labelledby="notice-storage">
         <h2 id="notice-storage">Remembering the cookie notice</h2>
         <p>When you select <strong>Got it</strong>, this site saves a timestamp in local storage under <code>axxis-cookie-notice-v1</code>. It honours the choice for 180 days. The stored value can remain on your device until you clear it or make a new choice. The acknowledgement contains no enquiry details and applies only to this browser and website address.</p>
+    </section>
+
+    <section aria-labelledby="package-like-storage">
+        <h2 id="package-like-storage">Remembering package likes</h2>
+        <p>When you like a package, we save its identifier in this browser’s local storage. Likes stay in this browser until you unlike the package or clear the site data. The website does not send them to a server or show a public count.</p>
     </section>
 
     <section aria-labelledby="optional-cookies">

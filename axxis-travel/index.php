@@ -49,7 +49,7 @@ function assetVersion(string $file): string {
             </details>
             <?php pageLink('About Us'); pageLink('Contact Us','Contact') ?>
         </nav>
-        <a class="btn booking-link" href="<?=linkpage('Get a Quote')?>">Get a Quote<?php icon('arrow')?></a>
+        <?php quoteLink('Get a Quote', [], 'booking-link') ?>
         <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu');icon('close')?></button>
     </div>
 </header>

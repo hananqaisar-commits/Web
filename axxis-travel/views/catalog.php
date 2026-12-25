@@ -38,7 +38,12 @@ $chipGroups = [
             <div class="package-search-bar">
                 <label for="package-name">Search by package name</label>
                 <div class="package-search-row">
-                    <input id="package-name" name="q" type="search" maxlength="100" enterkeyhint="search"
+                    <!--
+                    From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/tame-sloth-39
+                    MIT License, Copyright (c) Praashoo7 (Prashant)
+                    -->
+                    <input id="package-name" class="package-search-input" name="q" type="search" maxlength="100"
+                        autocomplete="off" enterkeyhint="search"
                         placeholder="e.g. Family Comfort" value="<?=h($filters['q']??'')?>">
                     <button aria-label="Search packages">Search <?php icon('arrow') ?></button>
                 </div>
@@ -78,7 +83,9 @@ $chipGroups = [
             </details>
         </div>
         <div class="filter-actions catalog-search-actions">
-            <button><span class="apply-label">Apply filters</span><span class="search-label">Search packages</span><?php icon('arrow') ?></button>
+            <button class="raised-action" type="submit">
+                <span class="raised-action__top"><span class="apply-label">Apply filters</span><span class="search-label">Search packages</span><?php icon('arrow') ?></span>
+            </button>
             <a href="<?=h(linkpage($page))?>">Clear all</a>
         </div>
     </form>
@@ -120,7 +127,7 @@ $chipGroups = [
                 </p>
             <?php endif ?>
             <p>Request a personalised quote for your preferred dates, hotels and departure airport.</p>
-            <?php buttonLink(linkpage('Get a Quote',$sectionFilters),'Request a quote') ?>
+            <?php quoteLink('Request a quote', $sectionFilters) ?>
         </div>
     <?php endif ?>
     </div>
