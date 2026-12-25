@@ -16,6 +16,7 @@ function assetVersion(string $file): string {
     <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | Axxis Travel</title>
     <meta name="description" content="<?=$page === 'Contact Us' ? 'Contact Axxis Travel with questions about your Umrah journey, travel dates, visas or accommodation.' : 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.'?>">
     <link rel="icon" href="assets/mark.svg">
+    <script defer src="<?=assetVersion('assets/motion-preference.js')?>"></script>
     <link rel="preload" href="assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
     <?php if ($home): ?>
     <link rel="preload" href="assets/fonts/newsreader-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>

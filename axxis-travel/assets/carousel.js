@@ -5,7 +5,7 @@ window.mountPackages = function mountPackages(root) {
     const viewport = root.querySelector('.window');
     const cards = Array.from(track.children);
     const controls = root.querySelector('.carousel-controls');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = window.siteMotion;
     const controller = new AbortController();
     const on = (node, event, listener, options = {}) =>
         node.addEventListener(event, listener, { ...options, signal: controller.signal });

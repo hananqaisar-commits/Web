@@ -1,5 +1,13 @@
 (() => {
     document.documentElement.classList.add('js');
+    const reducedMotion = window.siteMotion;
+    const animationSettings = document.querySelector('.animation-settings');
+    if (animationSettings) {
+        const select = animationSettings.querySelector('select');
+        select.value = reducedMotion.choice;
+        select.addEventListener('change', () => reducedMotion.setChoice(select.value));
+        animationSettings.hidden = false;
+    }
     const cookieNotice = document.querySelector('.cookie-notice');
     const cookieSettings = document.querySelector('.cookie-settings');
     if (cookieNotice && cookieSettings) {
@@ -62,7 +70,6 @@
 
     // Keep tap feedback visible long enough to paint before a link changes pages.
     const tapFeedbackMs = 180;
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let pressedControl = null;
     let pressTimer;
     let navigationTimer;

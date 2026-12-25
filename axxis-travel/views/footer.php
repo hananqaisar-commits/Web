@@ -46,6 +46,14 @@
                     <a href="<?=h(linkpage('Cookie Policy'))?>">Cookie Policy</a>
                     <button type="button" class="cookie-settings" aria-controls="cookie-notice" aria-expanded="false" hidden>Cookie settings</button>
                 </nav>
+                <div class="animation-settings" id="animation-settings" hidden>
+                    <label for="animation-preference">Animations</label>
+                    <select id="animation-preference" name="animation-preference">
+                        <option value="on" selected>On</option>
+                        <option value="system">Follow device</option>
+                        <option value="off">Off</option>
+                    </select>
+                </div>
             </div>
         </div>
     </div>

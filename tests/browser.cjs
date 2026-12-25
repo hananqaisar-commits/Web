@@ -69,10 +69,13 @@ async function submit(p,selector) {
     }
 }
 async function newPage(browser, opts={}) {
-    const { showCookieNotice = false, ...contextOptions } = opts;
+    const { showCookieNotice = false, defaultAnimationPreference = false, ...contextOptions } = opts;
     const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',...contextOptions});
     if (!showCookieNotice) {
         await p.addInitScript(()=>localStorage.setItem('axxis-cookie-notice-v1',String(Date.now())));
+    }
+    if (!defaultAnimationPreference) {
+        await p.addInitScript(()=>localStorage.setItem('axxis-animation-preference','system'));
     }
     watch(p);
     return p;
@@ -386,6 +389,16 @@ async function run() {
             if(n===2||n===7) await checkCarousel(b,n);
         }
         await Promise.all([staff.close(),p.close(),guest.close(),plain.close()]);
+        const fresh = await newPage(b,{defaultAnimationPreference:true});
+        await goto(fresh,'Home');
+        const savedMotion = fresh.getByLabel('Animations', {exact:true});
+        assert.equal(await savedMotion.inputValue(),'on');
+        assert.equal(await fresh.locator('html').getAttribute('data-motion'),'on');
+        await savedMotion.selectOption('system');
+        await fresh.reload();
+        assert.equal(await savedMotion.inputValue(),'system');
+        assert.equal(await fresh.locator('html').getAttribute('data-motion'),'off');
+        await fresh.close();
         const motion=await newPage(b,{reducedMotion:'no-preference',viewport:{width:1440,height:920}});
         await goto(motion,'Home');
         await motion.waitForFunction(()=>document.documentElement.classList.contains('lenis'));
@@ -416,6 +429,14 @@ async function run() {
         const rest=await x();
         await motion.waitForTimeout(200);
         assert.equal(await x(),rest);
+        const animationPreference = motion.getByLabel('Animations', {exact:true});
+        await animationPreference.selectOption('on');
+        await motion.waitForFunction(()=>document.documentElement.dataset.motion==='on' &&
+            document.documentElement.classList.contains('lenis'));
+        await animationPreference.selectOption('off');
+        await motion.waitForFunction(()=>document.documentElement.dataset.motion==='off' &&
+            !document.documentElement.classList.contains('lenis'));
+        await animationPreference.selectOption('system');
         await motion.emulateMedia({reducedMotion:'no-preference'});
         await motion.waitForFunction(()=>document.documentElement.classList.contains('lenis'));
         const explore = motion.getByRole('link',{name:'Explore Packages',exact:true});

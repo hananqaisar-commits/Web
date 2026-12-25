@@ -21,6 +21,11 @@
         <p>When you like a package, we save its identifier in this browser’s local storage. Likes stay in this browser until you unlike the package or clear the site data. The website does not send them to a server or show a public count.</p>
     </section>
 
+    <section aria-labelledby="animation-storage">
+        <h2 id="animation-storage">Remembering your animation preference</h2>
+        <p>Animations are on by default. If you change the setting in the footer, this site saves your choice in this browser. Choose Follow device to use your device’s motion setting, or Off to disable animations.</p>
+    </section>
+
     <section aria-labelledby="optional-cookies">
         <h2 id="optional-cookies">Analytics and advertising</h2>
         <p>The Axxis Travel application currently loads no optional analytics or advertising cookies. External services, such as WhatsApp or maps, open only when you follow their links. Each service applies its own cookie policy on its website.</p>

@@ -8,7 +8,7 @@
     const slot = document.querySelector('.catalog-search-slot');
     const form = slot.querySelector('form');
     const compact = matchMedia('(width < 1000px)');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = window.siteMotion;
     const { gsap, ScrollTrigger } = window;
     const seenCards = new Set();
     let reveals, request, transition;
@@ -46,8 +46,8 @@
             });
         }
         reveals?.revert();
-        reveals = gsap.matchMedia();
-        reveals.add('(prefers-reduced-motion: no-preference)', context => {
+        if (reduced.matches) return;
+        reveals = gsap.context(context => {
             let mounted = true;
             const candidates = cards.filter(card => !seenCards.has(card.dataset.packageId));
             if (candidates.length) ScrollTrigger.batch(candidates, {
@@ -181,6 +181,7 @@
     });
     reduced.addEventListener('change', () => {
         if (reduced.matches) transition?.progress(1);
+        watchCards(true);
     });
     window.addEventListener('pagehide', () => {
         request?.abort();
