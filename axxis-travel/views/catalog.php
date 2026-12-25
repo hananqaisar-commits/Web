@@ -20,7 +20,15 @@ $chipGroups = [
     'party'=>['Travellers', array_combine(range(2,7),array_map('partyLabel',range(2,7)))],
 ];
 ?>
-<div class="catalog-search-slot">
+<?php if (array_intersect_key($filters,array_flip(['date','adults','destination']))): ?>
+    <p class="catalog-preferences">Your request · <?=h(implode(' · ',array_filter([$filters['destination']??'', $filters['date']??'',
+        isset($filters['adults']) ? $filters['adults'].($filters['adults']==1?' pilgrim':' pilgrims') : ''])))?>.
+        We’ll confirm dates, itinerary and availability when you request a quote.</p>
+<?php endif ?>
+
+<div class="catalog-layout">
+<div class="catalog-search-slot" role="search" aria-label="Find Umrah packages">
+    <h2 class="catalog-sidebar-title">Refine your search</h2>
     <form method="get" class="package-search-form" action="#package-results">
         <input type="hidden" name="page" value="<?=h($page)?>">
         <?php foreach (['destination','date','adults'] as $key) if (isset($filters[$key])): ?>
@@ -75,11 +83,6 @@ $chipGroups = [
         </div>
     </form>
 </div>
-<?php if (array_intersect_key($filters,array_flip(['date','adults','destination']))): ?>
-    <p>Your request · <?=h(implode(' · ',array_filter([$filters['destination']??'', $filters['date']??'',
-        isset($filters['adults']) ? $filters['adults'].($filters['adults']==1?' pilgrim':' pilgrims') : ''])))?>.
-        We’ll confirm dates, itinerary and availability when you request a quote.</p>
-<?php endif ?>
 
 <section id="package-results" aria-label="Package results">
     <div class="catalog-results-toolbar">
@@ -92,9 +95,11 @@ $chipGroups = [
             <p class="catalog-count"><span class="catalog-count-prefix">Showing </span><?=$first?>–<?=($first + count($packages) - 1)?> of <?=$resultCount?> packages</p>
         <?php endif ?>
     </div>
+    <p class="catalog-results-status" role="status"></p>
+    <div class="catalog-results-content">
     <?php if ($packages): ?>
         <?php if ($sampleCount): ?>
-            <p class="catalog-note">Cards marked Sample show example itineraries and prices. Ask us for a current quote.</p>
+            <p class="catalog-note">Sample itineraries and prices are examples. Cover images are illustrative.</p>
         <?php endif ?>
         <div class="results"><?php foreach ($packages as $packageResult) card($packageResult)?></div>
         <?php if ($pageCount > 1): ?>
@@ -118,7 +123,9 @@ $chipGroups = [
             <?php buttonLink(linkpage('Get a Quote',$sectionFilters),'Request a quote') ?>
         </div>
     <?php endif ?>
+    </div>
 </section>
+</div>
 <dialog id="catalog-search-dialog" class="catalog-search-dialog" aria-labelledby="catalog-search-title">
     <div class="catalog-dialog-header">
         <h2 id="catalog-search-title">Search &amp; filters</h2>

@@ -1,17 +1,28 @@
 <section class="hero" aria-labelledby="hero-heading">
-    <picture class="scenery">
-        <source media="(max-width: 759px)" srcset="assets/images/makkah-portrait.webp">
-        <img alt="The Kaaba in Makkah at sunset" width="1774" height="887" fetchpriority="high"
-             srcset="assets/images/makkah-sm.webp 1152w, assets/images/makkah.webp 1774w"
-             sizes="100vw" src="assets/images/makkah.webp">
-    </picture>
+    <div class="scenery">
+        <div class="hero-sky" aria-hidden="true"></div>
+        <picture>
+            <source media="(max-width: 759px)" srcset="assets/images/makkah-portrait.webp">
+            <img alt="The Kaaba in Makkah at sunset" width="1774" height="887" fetchpriority="high"
+                 srcset="assets/images/hero-haram-sm.webp 1152w, assets/images/hero-haram.webp 1774w"
+                 sizes="100vw" src="assets/images/hero-haram.webp">
+        </picture>
+        <div class="hero-arch" aria-hidden="true"></div>
+    </div>
     <div class="hero-copy">
         <p class="eyebrow">A blessed journey</p>
         <h1 id="hero-heading"><span>Your Umrah</span><em>Our Priority</em></h1>
         <p class="intro">Travel with faith, comfort and complete peace of mind. <br>Let us be part of your spiritual journey.</p>
         <div class="hero-actions">
             <?php buttonLink('#packages','Explore Packages') ?>
-            <a class="watch" href="#journey"><span><?php icon('play')?></span>Watch Journey</a>
+            <div class="hero-contact-actions">
+                <a class="btn hero-contact" href="<?=h(linkpage('Contact Us'))?>"><?php icon('mail') ?>Contact Us</a>
+                <?php if ($whatsappUrl): ?>
+                    <a class="btn hero-whatsapp whatsapp-action" href="<?=h($whatsappUrl)?>" aria-label="Chat on WhatsApp"><?php whatsappGlyph() ?>WhatsApp</a>
+                <?php else: ?>
+                    <span class="btn hero-whatsapp" role="link" aria-disabled="true" aria-label="WhatsApp unavailable"><?php whatsappGlyph(false) ?>WhatsApp</span>
+                <?php endif ?>
+            </div>
         </div>
     </div>
     <div class="booking-space">
@@ -77,7 +88,6 @@
         </div>
         <div class="carousel-controls" hidden>
             <button class="circle previous" aria-label="Previous package"><?php icon('arrow')?></button>
-            <button class="circle playback" aria-label="Pause carousel"><?php icon('pause')?></button>
             <button class="circle next" aria-label="Next package"><?php icon('arrow')?></button>
         </div>
     </div>
@@ -146,10 +156,3 @@
     </div>
     <?php endif ?>
 </section>
-<dialog id="tour" aria-labelledby="tour-title" data-lenis-prevent>
-    <button type="button" class="circle close" aria-label="Close journey"><?php icon('close')?></button>
-    <?php foreach (['makkah'=>'Makkah · The Holy Kaaba','madinah'=>'Madinah · The Prophet’s Mosque','evening'=>'The Grand Mosque at dusk'] as $photo=>$caption): ?>
-        <figure <?=$photo==='makkah'?'':'hidden'?>><img loading="lazy" src="assets/images/<?=$photo?>.webp" alt="<?=h($caption)?>"><figcaption><?=h($caption)?></figcaption></figure>
-    <?php endforeach ?>
-    <div class="row"><h2 id="tour-title">Your journey</h2><button class="circle previous" aria-label="Previous photograph"><?php icon('arrow')?></button><button class="circle next" aria-label="Next photograph"><?php icon('arrow')?></button></div>
-</dialog>

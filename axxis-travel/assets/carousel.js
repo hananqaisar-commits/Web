@@ -5,9 +5,7 @@ window.mountPackages = function mountPackages(root) {
     const viewport = root.querySelector('.window');
     const cards = Array.from(track.children);
     const controls = root.querySelector('.carousel-controls');
-    const playback = root.querySelector('.playback');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
     const controller = new AbortController();
     const on = (node, event, listener, options = {}) =>
         node.addEventListener(event, listener, { ...options, signal: controller.signal });
@@ -16,8 +14,6 @@ window.mountPackages = function mountPackages(root) {
     const setX = gsap.quickSetter(track, 'x', 'px');
     const state = { x: 0 };
     let step = 0, width = 0, tween, pointer, suppressClick = false;
-    let paused = false, hovered = false, focused = false, visible = false;
-    let resumeAt = 0;
     function draw() {
         // Keep the position in one cycle, including while dragging backwards.
         setX(-gsap.utils.wrap(0, width, state.x));
@@ -41,15 +37,8 @@ window.mountPackages = function mountPackages(root) {
         state.x = fraction * step;
         draw();
     }
-    function advance(_, elapsed) {
-        if (!visible || !width || paused || hovered || focused || pointer || reduced.matches ||
-            document.hidden || tween?.isActive() || performance.now() < resumeAt) return;
-        state.x = (state.x + Math.min(elapsed, 50) * (mouse.matches ? .026 : .017)) % width;
-        draw();
-    }
     function go(index, instant = false) {
         tween?.kill();
-        resumeAt = performance.now() + 1800;
         const x = index * step;
         if (instant || reduced.matches) {
             state.x = x;
@@ -63,7 +52,6 @@ window.mountPackages = function mountPackages(root) {
         go(dir > 0 ? Math.floor(at + .03) + 1 : Math.ceil(at - .03) - 1);
     }
     function updateMotion() {
-        playback.hidden = reduced.matches;
         if (reduced.matches) go(Math.round(state.x / step), true);
     }
     root.classList.add('enhanced');
@@ -74,29 +62,14 @@ window.mountPackages = function mountPackages(root) {
     const sizes = new ResizeObserver(resize);
     sizes.observe(viewport);
     sizes.observe(cards[0]);
-    const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    visibility.observe(root);
-    gsap.ticker.add(advance);
     on(reduced, 'change', updateMotion);
-    on(root, 'pointerenter', e => { hovered = mouse.matches && e.pointerType === 'mouse'; });
-    on(root, 'pointerleave', () => { hovered = false; });
-    // A dialog or a layout change can move the carousel out from under a stationary pointer.
-    on(window, 'pointermove', e => {
-        if (e.pointerType === 'mouse' && mouse.matches) hovered = root.contains(e.target);
-    }, { passive:true });
     on(root, 'focusin', e => {
-        focused = e.target.matches(':focus-visible');
+        const focused = e.target.matches(':focus-visible');
         const index = cards.indexOf(e.target.closest('.package-tile'));
         if (focused && index >= 0) go(index, true);
     });
-    on(root, 'focusout', () => { focused = false; });
     on(root.querySelector('.previous'), 'click', () => move(-1));
     on(root.querySelector('.next'), 'click', () => move(1));
-    on(playback, 'click', () => {
-        paused = !paused;
-        playback.setAttribute('aria-label', paused ? 'Play carousel' : 'Pause carousel');
-        playback.querySelector('path').setAttribute('d', paused ? 'M7 4v16l13-8Z' : 'M8 5v14m8-14v14');
-    });
     on(viewport, 'pointerdown', e => {
         if (!e.isPrimary || e.button !== 0) return;
         tween?.kill();
@@ -133,9 +106,7 @@ window.mountPackages = function mountPackages(root) {
     return () => {
         controller.abort();
         sizes.disconnect();
-        visibility.disconnect();
         tween?.kill();
-        gsap.ticker.remove(advance);
         track.querySelectorAll('[aria-hidden="true"].package-tile').forEach(copy => copy.remove());
         gsap.set(track, { clearProps: 'transform' });
         controls.hidden = true;

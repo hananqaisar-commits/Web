@@ -20,6 +20,23 @@ $packagePhotos = [
     'hotels'=>'Hotel district',
 ];
 
+const UMRAH_COVER_COUNT = 58;
+
+function packageCoverKey(int $number): string {
+    return sprintf('cover-%02d',$number);
+}
+
+foreach ([
+    ['Makkah and Madinah travel cover',1,20],
+    ['Ramadan evening city cover',21,36],
+    ['Family hotel and city cover',37,UMRAH_COVER_COUNT],
+    ['Holiday city cover',59,77],
+] as [$label,$firstCover,$lastCover]) {
+    for ($number = $firstCover; $number <= $lastCover; $number++) {
+        $packagePhotos[packageCoverKey($number)] = $label.' '.$number;
+    }
+}
+
 function partyLabel(int $size): string {
     return $size === 2 ? 'Couple' : $size.' people';
 }
@@ -38,12 +55,6 @@ function demoPackages(): array {
         'holiday'=>[19, 1029, 'Umrah and Holiday', ['Istanbul','Dubai','Doha','Amman','Cairo'], 'Umrah and '],
     ];
 
-    $photos = [
-        'airport'=>['kaaba-day','airport-dawn','kaaba-detail','tower','kaaba-evening','madinah-arches','madinah-dawn','courtyard'],
-        'ramadan'=>['kaaba-evening','kaaba-detail','madinah-dawn','kaaba-day','madinah-arches'],
-        'family'=>['madinah-dawn','courtyard','kaaba-day','madinah-arches','kaaba-detail','hotels'],
-        'holiday'=>['airport-dawn','hotels','madinah-arches','kaaba-evening','madinah-dawn'],
-    ];
     $packages = [];
     $sampleIndex = 0;
     foreach ($groups as $group => [$count,$basePrice,$category,$variants,$prefix]) {
@@ -67,7 +78,7 @@ function demoPackages(): array {
                 'category'=>$group === 'airport' && $variantIndex !== 0 ? $hotelStars.'-Star' : $category,
                 'hotel_stars'=>$hotelStars,
                 'party_size'=>$partySize,
-                'photo'=>$photos[$group][$i % count($photos[$group])],
+                'photo'=>packageCoverKey($sampleIndex),
                 'airport'=>$airport,
                 'price'=>$basePrice + ($i * 24) + ($nights - 7) * 35,
                 'nights'=>$nights,
@@ -92,7 +103,7 @@ function livePackageSelect(bool $details = false): string {
         .' FROM packages p'.($packageOptionsAvailable ? ' LEFT JOIN package_options o ON o.package_id = p.id' : '');
 }
 
-function livePackages(array $filters = [], ?int $limit = null): array {
+function liveCatalogQuery(array $filters): array {
     $conditions = [
         'q'=>'LOCATE(LOWER(?),LOWER(title)) > 0',
         'airport'=>'airport = ?', 'category'=>'category = ?',
@@ -106,9 +117,46 @@ function livePackages(array $filters = [], ?int $limit = null): array {
         $where[] = $condition;
         $params[] = $filters[$key];
     }
-    return query('SELECT * FROM ('.livePackageSelect().') AS catalog'
-        .($where ? ' WHERE '.implode(' AND ', $where) : '').' ORDER BY id DESC'
-        .($limit === null ? '' : ' LIMIT '.$limit), $params)->fetchAll();
+    return [' FROM ('.livePackageSelect().') AS catalog'
+        .($where ? ' WHERE '.implode(' AND ', $where) : ''), $params];
+}
+
+function livePackages(array $filters = [], ?int $limit = null, int $offset = 0): array {
+    [$from, $params] = liveCatalogQuery($filters);
+    $order = match ($filters['sort'] ?? '') {
+        'price-asc' => 'price ASC, id DESC',
+        'price-desc' => 'price DESC, id DESC',
+        default => 'id DESC',
+    };
+    $window = $limit === null ? '' : ' LIMIT '.max(0,$limit).' OFFSET '.max(0,$offset);
+    return query('SELECT *'.$from.' ORDER BY '.$order.$window, $params)->fetchAll();
+}
+
+function catalogPage(array $filters, ?string $group, int $pageSize, int $requestedPage): array {
+    global $db;
+    $samples = array_values(array_filter(demoPackages(), fn($p) => packageMatches($p,$filters,$group)));
+    $sampleCount = count($samples);
+    [$from,$params] = liveCatalogQuery($filters);
+    $liveCount = $db ? (int)query('SELECT COUNT(*)'.$from,$params)->fetchColumn() : 0;
+    $total = $liveCount + $sampleCount;
+    $pages = max(1,(int)ceil($total / $pageSize));
+    $page = min($pages,max(1,$requestedPage));
+    $offset = ($page - 1) * $pageSize;
+
+    // Only a price-ordered preview can interleave samples with live rows.
+    // Read at most one extra sample window so the merge stays correctly ranked.
+    $overlap = isset($filters['sort']) ? $sampleCount : 0;
+    $start = min($liveCount,max(0,$offset - $overlap));
+    $rows = $start < $liveCount ? livePackages($filters,$pageSize + $overlap,$start) : [];
+    if ($sampleCount) {
+        $rows = array_merge($rows,$samples);
+        if ($overlap) {
+            $direction = $filters['sort'] === 'price-asc' ? 1 : -1;
+            usort($rows, fn($a,$b) => $direction * ((float)$a['price'] <=> (float)$b['price']));
+        }
+        $rows = array_slice($rows,$offset - $start,$pageSize);
+    }
+    return [$rows,$sampleCount,$total,$pages,$page];
 }
 
 function findPackage(string $id): ?array {

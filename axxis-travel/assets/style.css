@@ -17,7 +17,7 @@ a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit;min-width:0;max-width:100%}
 button,select,summary{cursor:pointer}
 button{border:0;padding:0;background:none}
-button,.btn,summary,.watch,.navigation a{touch-action:manipulation}
+button,.btn,summary,.navigation a{touch-action:manipulation}
 a,button,summary,input,textarea,select{outline-offset:4px}
 :focus-visible{outline:3px solid #934c20}
 .skip{position:fixed;z-index:100;top:12px;left:12px;background:var(--cream);padding:10px}
@@ -43,7 +43,7 @@ em{color:var(--wine);font-weight:530}
 .eyebrow:after,.hero .eyebrow:before{content:"";height:1px;background:var(--gold);width:2em}
 .site-header{position:relative;z-index:10;border-bottom:1px solid var(--line)}
 .home .site-header{position:absolute;inset:0 0 auto;border:none}
-.header-inner,.brand,.navigation,.navigation summary,.hero-actions,.watch,.row{display:flex;align-items:center}
+.header-inner,.brand,.navigation,.navigation summary,.hero-actions,.row{display:flex;align-items:center}
 .header-inner{width:min(82%,1700px);margin:auto;padding-block:clamp(20px,1.96vw,38px);gap:clamp(25px,3vw,58px)}
 .brand{gap:.45em;font-size:clamp(30px,2.35vw,46px);letter-spacing:-.04em;white-space:nowrap;color:#241006}
 .brand img{width:1.8em}
@@ -65,8 +65,11 @@ details[open] summary .icon-down{transform:rotate(180deg)}
 /* The native height of the panoramic plate aligns the courtyard and booking controls. */
 .hero{position:relative;z-index:5;isolation:isolate;display:flow-root}
 .scenery{position:absolute;inset:0 0 auto;height:50vw;z-index:-1;overflow:hidden;background:#f8dac3}
+.scenery picture{position:absolute;inset:0}
 .scenery img{height:100%;object-position:50% 0}
 @media(min-width:760px){
+  .hero-sky{position:absolute;inset:-3% 0 0;background:url(images/hero-sky.webp) 48% top/cover no-repeat}
+  .hero-arch{position:absolute;inset:0 auto 0 0;width:20%;background:url(images/hero-arch.webp) left center/auto 100% no-repeat}
   /* A feathered exposure adjustment behind the live copy keeps it readable over the arcade. */
   .scenery img{mask-image:radial-gradient(ellipse 31% 25% at 29% 60%,#0002 0%,#0004 32%,#000 87%)}
 }
@@ -77,11 +80,14 @@ details[open] summary .icon-down{transform:rotate(180deg)}
 .hero-copy h1>*{display:block}
 .hero-copy h1 em{font-size:1.065em;letter-spacing:-.032em}
 .intro{font-size:clamp(15px,1.12vw,22px);line-height:1.52;font-weight:500}
-.hero-actions{gap:2.15vw;margin-top:1.35vw}
+.hero-actions{flex-wrap:wrap;gap:8px clamp(14px,1.4vw,24px);margin-top:1.35vw}
+.hero-contact-actions{display:flex;align-items:center;gap:clamp(8px,1.25vw,20px)}
 .hero-actions .btn{font-size:clamp(16px,1.13vw,24px)}
-.watch{font-weight:600;font-size:clamp(14px,.98vw,21px);gap:.85em;min-height:44px}
-.watch span{display:grid;place-items:center;border:1.6px solid var(--wine);color:var(--wine);border-radius:50%;width:2.46em;height:2.46em}
-.watch svg{width:1em}
+.hero-actions :is(.hero-contact,.hero-whatsapp){
+  min-height:44px;gap:7px;padding:8px 12px;box-shadow:none;
+  font:650 clamp(13px,.86vw,16px)/1.15 "DM Sans",Arial,sans-serif;
+}
+.hero-actions .hero-contact{border:1px solid #b47b60;background:var(--cream);color:var(--wine)}
 .booking-space{width:min(79.5%,1640px);margin:auto;position:relative;z-index:5}
 .booking{padding:clamp(12px,1vw,22px);background:#fff0deef;box-shadow:0 12px 26px #68300732,0 2px 5px #5a2a1312;border:1px solid #fff5e5;border-radius:clamp(20px,1.5vw,32px)}
 .booking form{display:grid;grid-template-columns:1.11fr 1fr 1.07fr 1.02fr .95fr;align-items:center}
@@ -139,20 +145,18 @@ details[open] summary .icon-down{transform:rotate(180deg)}
 .package-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:clamp(13px,1.1vw,22px);background:#ffedda;box-shadow:var(--shadow);border:1px solid #fffbefb0}
 .package-card:focus-visible{outline-offset:-4px}
 .card-photo{overflow:hidden;display:block}
-.card-photo img{aspect-ratio:2/1;height:auto;transition:transform 320ms var(--ease-out)}
+.card-photo img{aspect-ratio:2/1;height:auto;transition:transform 460ms var(--ease-out)}
 .card-copy{flex:1;display:flex;flex-direction:column;padding:clamp(14px,1.05vw,22px);padding-bottom:.75em;font-size:clamp(13px,.86vw,16px);overflow-wrap:anywhere}
 .card-copy strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.16;font-size:clamp(20px,1.38vw,30px);margin-bottom:.25em;font-weight:550;letter-spacing:-.03em}
 .card-copy .package-summary{margin-bottom:.75em}
 .card-bottom{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-top:auto;border-top:1px solid var(--line);padding-top:.72em;color:var(--wine);font-weight:580}
 .card-bottom b{font:560 1.32em var(--serif);margin-left:.25em}
-.round{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--wine);color:white;flex:none}
+.round{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;border:1px solid var(--wine);background:var(--cream);color:var(--wine);flex:none}
 .carousel-controls{display:flex;align-items:center;justify-content:center;gap:6px}
 .carousel-controls .circle{width:44px;height:44px;border:0;background:none}
-.carousel-controls .playback .icon{width:16px;stroke-width:3}
 .carousel-controls .previous,.carousel-controls .next{position:absolute;top:calc(50% - 48px);border:1px solid var(--line);background:var(--cream);box-shadow:var(--shadow)}
 .carousel-controls .previous{left:-22px}
 .carousel-controls .next{right:-22px}
-.carousel-controls .playback{margin-block:-15px -6px}
 .destination{overflow:clip;display:grid;grid-template-columns:58% 1fr;align-items:center;border-block:1px solid #fff8ef;gap:2vw;background:#fae2cc}
 .city{align-self:stretch;min-height:300px;height:24vw;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
 .city img{height:100%;object-position:55% center}
@@ -173,10 +177,6 @@ details[open] summary .icon-down{transform:rotate(180deg)}
 .review-list .review+.review{margin-top:16px}
 dialog{padding:0;border:0;background:var(--cream);color:var(--ink);width:min(90%,900px);border-radius:20px;max-height:90dvh}
 dialog::backdrop{background:#210a08b5}
-dialog img{aspect-ratio:2/1}
-dialog .close{position:absolute;right:16px;top:16px;background:var(--cream);z-index:1}
-dialog figcaption{padding:1em 1.5em 0}
-dialog .row{padding:1.2em 1.5em}
 dialog h2{font-size:1.6em}
 .row{gap:12px;flex-wrap:wrap;justify-content:space-between}
 .row>:first-child{margin-right:auto}
@@ -216,7 +216,7 @@ dt{font-weight:bold}
 .detail h1{font-size:clamp(36px,4vw,72px)}
 .back{display:inline-flex;align-items:center;min-height:44px}
 @media(hover:hover) and (pointer:fine){
-  .navigation a:hover,.navigation summary:hover,.watch:hover{color:var(--wine)}
+  .navigation a:hover,.navigation summary:hover{color:var(--wine)}
 }
 @media(min-width:1900px){
   .hero-copy{margin-left:11.7vw}
@@ -241,6 +241,8 @@ dt{font-weight:bold}
   .hero-copy .intro{font-size:14px}
   .hero-copy h1{margin:1.4vw 0 .55vw}
   .hero-actions .btn{font-size:15px;padding:.8em 1.25em}
+  .hero-actions{max-width:45vw}
+  .hero-copy{padding-bottom:24px}
   .booking-space,.booking.sticky{width:92%}
   .booking form{grid-template-columns:1.13fr 1fr 1fr .92fr auto}
   .booking form>button{margin-left:1vw}
@@ -275,7 +277,6 @@ dt{font-weight:bold}
   .hero-copy .intro br{display:none}
   .scenery{height:max(53vw,458px)}
   .scenery img{object-position:48% top}
-  .watch{font-size:13px}
   .booking label>.icon:first-child{display:none}
   .booking label{grid-template-columns:0 minmax(0,1fr) auto;column-gap:.6vw}
   .booking label>span:first-of-type{grid-area:1/2/2/4}
@@ -286,6 +287,7 @@ dt{font-weight:bold}
   .trust>div{padding-inline:2.4vw}
   .trust .icon{font-size:1.88em}
   .carousel{--shown:2}
+  .carousel-controls .previous,.carousel-controls .next{top:22%}
   .featured{grid-template-columns:34% minmax(0,1fr);gap:4vw}
   .featured h2{font-size:3.4vw}
   .destination{grid-template-columns:51% 1fr}
@@ -306,12 +308,13 @@ dt{font-weight:bold}
   .hero-copy h1{font-size:clamp(46px,12.25vw,76px);margin:16px 0 10px}
   .hero-copy .eyebrow{justify-content:center;font-size:11px}
   .hero-copy .intro{font-size:clamp(13px,3.35vw,16px);margin:auto;max-width:32em;text-wrap:balance}
-  .hero-actions{justify-content:center;gap:4vw;margin-top:16px}
+  .hero-actions{max-width:none;justify-content:center;flex-direction:column;margin-top:16px}
   .hero-actions .btn{font-size:15px;gap:.5em}
-  .scenery{height:calc(var(--copy-height,330px) + min(62vw,425px));background:#fee3cd}
+  .hero{--tower-gap:clamp(32px,calc(205px - 35vw),100px)}
+  .scenery{height:calc(var(--copy-height,375px) + min(62vw,425px) + var(--tower-gap));background:#fee3cd}
   .scenery img{object-position:53% bottom}
   .scenery:after{inset:91% 0 0}
-  .booking-space{margin-top:min(54vw,365px);width:91%}
+  .booking-space{margin-top:calc(min(54vw,365px) + var(--tower-gap));width:91%}
   .booking{border-radius:18px;padding:15px;background:#fff1de}
   .booking form{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0}
   .booking label,.booking label:first-of-type{padding:2px 10px;column-gap:7px;min-height:46px}
@@ -340,7 +343,6 @@ dt{font-weight:bold}
   .carousel{--gap:14px}
   .carousel-controls{gap:14px}
   .carousel-controls .previous,.carousel-controls .next{position:static;box-shadow:none}
-  .carousel-controls .playback{margin:0}
   .card-copy{padding:16px}
   .card-copy strong{font-size:22px}
   .city{height:46vw;min-height:0;clip-path:none}
@@ -376,16 +378,12 @@ dt{font-weight:bold}
   .booking-link .icon-person{display:none}
   .hero-copy h1{font-size:13vw}
   .hero-copy .intro br{display:none}
-  .booking-space{margin-top:calc(54vw + 18px)}
-  .scenery{height:calc(var(--copy-height,315px) + 62vw + 18px)}
   .hero-actions .btn{padding-inline:12px;font-size:14px}
-  .watch{gap:6px;font-size:12px}
   .booking{padding:12px 10px}
   .booking label,.booking label:first-of-type{column-gap:3px;padding-right:5px;padding-left:5px}
   .trust>div{gap:10px;padding-left:3.5vw}
   .trust{font-size:13px}
   .review .icon{display:none}
-  dialog .row{padding:12px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
@@ -602,38 +600,69 @@ dt{font-weight:bold}
 }
 .catalog-search-dialog .catalog-search-actions button{flex:1}
 .catalog-search-dialog .catalog-search-actions a{white-space:nowrap}
+.catalog-results-status{
+  position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.catalog-results-content{overflow-anchor:none}
+.catalog-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.catalog-sidebar-title{display:none}
+@media(min-width:1000px){
+  .catalog-layout{
+    grid-template-columns:clamp(220px,20vw,268px) minmax(0,1fr);
+    align-items:start;gap:clamp(16px,1.7vw,28px);
+  }
+  .catalog-search-slot{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .catalog-sidebar-title{display:block;font-size:clamp(23px,1.8vw,29px);margin-bottom:14px}
+  .catalog-search-slot .package-search-row button{display:none}
+  .catalog-search-slot .catalog-filters{padding:14px 0;border:0;border-radius:0;border-top:1px solid var(--line)}
+  .catalog-search-slot .catalog-chip-groups{display:grid;gap:14px}
+  .catalog-search-slot .catalog-chips,
+  .catalog-search-slot .catalog-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-search-slot .catalog-chips span{display:flex;min-width:0;padding-inline:6px;text-align:center}
+  .catalog-search-slot .catalog-filter-fields{gap:10px 8px}
+  .catalog-search-slot .catalog-filter-fields label:has(select){grid-column:1/-1}
+  .catalog-search-slot .catalog-search-actions{padding:0;border:0;background:none;gap:8px}
+  .catalog-search-slot .catalog-search-actions button{min-height:44px;padding-inline:12px}
+  .catalog-page .results{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,1.65vw,28px)}
+  .catalog-page .card-copy{font-size:clamp(14px,1vw,17px);padding:clamp(16px,1.45vw,24px)}
+  .catalog-page .card-copy strong{font-size:clamp(23px,1.65vw,30px)}
+}
 @media(max-width:759px){
   .catalog-page{padding-top:26px}
-  .catalog-page>h1,.catalog-page>h1+p,.catalog-page>.catalog-nav,.catalog-page #package-results{margin-top:12px}
+  .catalog-page>h1,.catalog-page>h1+p,.catalog-page>.catalog-nav,.catalog-page>.catalog-layout{margin-top:12px}
   .catalog-results-toolbar{justify-content:space-between;column-gap:8px}
   .catalog-count{font-size:.83rem}
   .catalog-results-toolbar:has(.catalog-dialog-trigger:not([hidden])) .catalog-count-prefix{display:none}
 }
 
 /* Press feedback works on touch. Hover motion is reserved for fine pointers. */
-:is(.btn,form button,.circle,.booking-toggle,.catalog-dialog-trigger,.catalog-pagination a,.footer-whatsapp){
+:is(.btn,form button,.circle,.booking-toggle,.catalog-dialog-trigger,.catalog-pagination a){
   -webkit-tap-highlight-color:#71091a26;
 }
-:is(.catalog-dialog-trigger,.catalog-pagination a,.footer-whatsapp){
+:is(.catalog-dialog-trigger,.catalog-pagination a){
   transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,scale 130ms var(--ease-out);
 }
 :is(.btn,form button,.circle,.package-card,.catalog-pagination a) .icon-arrow{
   transition:translate 160ms var(--ease-out);
 }
-.round{transition:background-color 160ms ease,scale 130ms var(--ease-out)}
-.package-card{transition:border-color 160ms ease}
+.round{transition:background-color 180ms ease,color 180ms ease,scale 130ms var(--ease-out),translate 180ms var(--ease-out)}
+.package-card{transition:border-color 160ms ease,box-shadow 220ms ease,translate 220ms var(--ease-out)}
+.package-card:focus-visible .round{background:var(--wine);color:white}
 .contact-methods .whatsapp-button{
-  min-height:44px;margin-top:6px;padding:9px 14px;color:#fff9ed;font-size:1rem;
+  min-height:44px;margin-top:6px;padding:9px 14px;font-size:1rem;box-shadow:none;
+}
+.hero-actions .hero-whatsapp[aria-disabled]{
+  color:#534b44;background:var(--cream);border:1px solid #c3afa2;pointer-events:none;
 }
 .footer-links .footer-whatsapp{
-  min-height:44px;border-radius:99px;padding:6px 10px;border:1px solid #f0c6a364;
-  touch-action:manipulation;
+  min-height:44px;border-radius:99px;padding:6px 10px;
 }
 
 @media(hover:hover) and (pointer:fine){
   .btn:hover,form button:hover,.circle:hover,.carousel-controls .circle:hover{
     background:var(--dark);color:#fff7eb;
   }
+  .hero-actions a.hero-contact:hover{background:var(--dark);color:#fff7eb}
   .btn.light:hover{background:#f2d4ba;color:var(--ink)}
   .contact-methods a:not(.btn):hover,.footer-links a:not(.footer-whatsapp):hover,.footer-bottom a:hover{
     text-decoration:underline;text-underline-offset:4px;
@@ -641,23 +670,24 @@ dt{font-weight:bold}
   .catalog-pagination a:hover,.catalog-dialog-trigger:hover{
     background:#f3dcc4;color:var(--dark);border-color:#a87760;
   }
-  .footer-whatsapp:hover,.footer-whatsapp:active{background:#f0c6a32e;border-color:#f0c6a3}
-  .package-card:hover{border-color:#bd8d6e}
-  .package-card:hover .round{background:var(--dark)}
+  .package-card:hover{border-color:#bd8d6e;box-shadow:0 12px 24px #743c202b,0 3px 6px #60280b14}
+  .package-card:hover .round{background:var(--wine);color:white}
 }
 :is(.btn,form button,.circle,.booking-toggle):is(:active,.touch-pressed),
 .carousel-controls .circle:is(:active,.touch-pressed){
   background:#440910;color:#fff9ed;
 }
+.hero-actions a.hero-contact:is(:active,.touch-pressed){background:#440910;color:#fff9ed}
 .btn.light:is(:active,.touch-pressed){background:#ebcaac;color:var(--ink)}
-.package-card:active .round{background:#440910}
-.footer-whatsapp:is(:active,.touch-pressed){background:#f0c6a32e}
+.package-card:active .round{background:#440910;color:white}
 :is(.catalog-dialog-trigger,.catalog-pagination a).touch-pressed{background:#f3d7bd;color:var(--wine)}
 @media(prefers-reduced-motion:no-preference){
-  :is(.btn,form button,.circle,.booking-toggle,.catalog-dialog-trigger,.catalog-pagination a,.footer-whatsapp):is(:active,.touch-pressed){scale:.97}
+  :is(.btn,form button,.circle,.booking-toggle,.catalog-dialog-trigger,.catalog-pagination a):is(:active,.touch-pressed){scale:.97}
   .package-card:active .round{scale:.91}
   @media(hover:hover) and (pointer:fine){
-    .package-card:hover .card-photo img{transform:scale(1.055)}
+    .package-card:hover{translate:0 -4px}
+    .package-card:hover .round{translate:3px 0}
+    .package-card:hover .card-photo img{transform:scale(1.10)}
     :is(.btn,form button,.circle,.package-card,.catalog-pagination a):hover .icon-arrow{translate:var(--arrow-nudge,3px) 0}
   }
 }
@@ -796,8 +826,17 @@ dt{font-weight:bold}
   .booking-choice-list button:not([aria-pressed="true"]):hover{background:#f4dfc9}
 }
 .booking-choice-list button:active{background:var(--dark);color:var(--cream)}
-.calendar-month{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:8px;text-align:center}
-.calendar-month-label{color:var(--wine)}
+.calendar-month{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:6px;margin-bottom:12px}
+.calendar-period{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px}
+.calendar-period>div{min-width:0}
+.calendar-period label{display:block;min-width:0;color:var(--wine);font-size:.8rem;font-weight:650}
+.calendar-period select{
+  display:block;width:100%;min-height:44px;margin-top:3px;padding:6px;
+  border:1px solid #bf957b;border-radius:10px;background:#fffdf9;color:var(--wine);font-size:16px;
+}
+.calendar-month-label{
+  position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
 .calendar-grid,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .calendar-days{grid-column:1/-1}
 .calendar-weekday{text-align:center;color:#633b2d;font-size:.75rem;font-weight:700}
@@ -807,6 +846,7 @@ dt{font-weight:bold}
   color:var(--wine);background:#fffdf9;font-size:1rem;font-weight:650;
 }
 .calendar-days button[aria-pressed="true"],.pilgrim-options button[aria-pressed="true"]{background:var(--wine);color:var(--cream)}
+.calendar-days button[aria-current="date"]{border-color:var(--gold)}
 .booking-choice button:disabled,.booking-choice button:disabled:hover{opacity:.44;cursor:default;background:none;color:#633b2d}
 .calendar-clear{color:var(--wine);min-height:44px;margin-top:8px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
 @media(hover:hover) and (pointer:fine){
@@ -833,22 +873,38 @@ dt{font-weight:bold}
 .package-whatsapp{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   padding:7px 14px;min-height:44px;border:1px solid #1c5942;border-radius:99px;
-  background:#edfaf2;color:#174b38;font-size:.92rem;font-weight:650;white-space:nowrap;
+  background:var(--cream);color:#174b38;font-size:.92rem;font-weight:650;white-space:nowrap;
 }
-.package-whatsapp .icon{width:22px;height:22px}
 .package-whatsapp-icon{position:absolute;z-index:1;top:10px;right:10px;width:44px;padding:0}
 .inner a.package-whatsapp{text-decoration:none;color:#174b38}
-a.package-whatsapp{
-  touch-action:manipulation;transition:background-color 160ms ease,color 160ms ease,scale 130ms var(--ease-out);
-}
-.package-whatsapp.is-unavailable{color:#534b44;background:#fff8ed;border-color:#c3afa2;cursor:default}
+.package-whatsapp.is-unavailable{color:#534b44;border-color:#c3afa2;cursor:default}
 .package-whatsapp-icon.is-unavailable{pointer-events:none}
-@media(hover:hover) and (pointer:fine){
-  a.package-whatsapp:hover,.inner a.package-whatsapp:hover{background:#174b38;color:#fff}
+
+.whatsapp-glyph{display:inline-grid;flex:none;width:22px;height:22px}
+.whatsapp-glyph img{grid-area:1/1;width:100%;height:100%;object-fit:contain}
+.whatsapp-glyph-default{visibility:var(--whatsapp-default-glyph,visible)}
+.whatsapp-glyph-white{visibility:var(--whatsapp-white-glyph,hidden)}
+a.whatsapp-action{
+  background:var(--cream);color:#174b38;border:1px solid #4e7665;
+  touch-action:manipulation;-webkit-tap-highlight-color:#17624733;
+  transition:scale 160ms var(--ease-out),background-color 160ms ease,border-color 160ms ease,color 160ms ease;
 }
-a.package-whatsapp:is(:active,.touch-pressed),.inner a.package-whatsapp:is(:active,.touch-pressed){
-  background:#12392b;color:#fff;
+a.whatsapp-action:is(:focus-visible,:active,.touch-pressed){
+  background:#176247;border-color:#176247;color:white;
+  --whatsapp-default-glyph:hidden;--whatsapp-white-glyph:visible;
+}
+@media(hover:hover) and (pointer:fine){
+  a.whatsapp-action:hover{
+    background:#176247;border-color:#176247;color:white;
+    --whatsapp-default-glyph:hidden;--whatsapp-white-glyph:visible;
+  }
+}
+a.whatsapp-action:is(:active,.touch-pressed){
+  background:#12392b;border-color:#12392b;color:white;
 }
 @media(prefers-reduced-motion:no-preference){
-  a.package-whatsapp:is(:active,.touch-pressed){scale:.96}
+  @media(hover:hover) and (pointer:fine){
+    a.whatsapp-action:hover{scale:1.045}
+  }
+  a.whatsapp-action:is(:active,.touch-pressed){scale:.97}
 }

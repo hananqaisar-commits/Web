@@ -70,7 +70,7 @@
         if (!event.isPrimary || event.pointerType !== 'touch') return;
         clearTouchPress();
         pressedControl = event.target.closest(
-            '.btn, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .footer-whatsapp, a.package-whatsapp'
+            '.btn, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action'
         );
         pressedControl?.classList.add('touch-pressed');
     }, {passive:true});
@@ -80,37 +80,6 @@
         }, {passive:true});
     }
     window.addEventListener('pagehide',clearTouchPress);
-
-    const catalogDialog = document.querySelector('#catalog-search-dialog');
-    if (catalogDialog?.showModal) {
-        const form = document.querySelector('.package-search-form');
-        const slot = form.parentElement;
-        const trigger = document.querySelector('.catalog-dialog-trigger');
-        const content = catalogDialog.querySelector('.catalog-dialog-content');
-        const search = form.querySelector('[type=search]');
-        const compact = matchMedia('(max-width:759px)');
-        const matchLayout = () => {
-            if (compact.matches) {
-                content.append(form);
-                slot.hidden = true;
-                trigger.hidden = false;
-            } else {
-                const wasOpen = catalogDialog.open;
-                if (wasOpen) catalogDialog.close();
-                slot.append(form);
-                slot.hidden = false;
-                trigger.hidden = true;
-                if (wasOpen) search.focus({preventScroll:true});
-            }
-        };
-        trigger.addEventListener('click', () => {
-            closeMenu();
-            catalogDialog.showModal();
-        });
-        catalogDialog.querySelector('.catalog-dialog-dismiss').addEventListener('click', () => catalogDialog.close());
-        matchLayout();
-        compact.addEventListener('change', matchLayout);
-    }
 
     const hero = document.querySelector('.hero');
     if (!hero) return;
@@ -140,7 +109,7 @@
         }
     });
     new IntersectionObserver(([entry]) => {
-        const sticky = entry.boundingClientRect.bottom < 0;
+        const sticky = entry.boundingClientRect.bottom <= 0;
         if (sticky === bar.classList.contains('sticky')) return;
         bar.classList.toggle('sticky',sticky);
         toggle.setAttribute('aria-expanded',String(sticky && bar.contains(document.activeElement)));
@@ -148,7 +117,7 @@
             bar.animate([{ opacity: .3, translate:'0 -8px' },{ opacity:1, translate:'0 0' }],
                 { duration:200, easing:'cubic-bezier(.23,1,.32,1)' });
         }
-    }).observe(space);
+    }).observe(hero);
     // Measure the natural bar in its slot again after a breakpoint change.
     mobile.addEventListener('change', () => {
         const sticky = bar.classList.contains('sticky');
@@ -157,32 +126,4 @@
         bar.classList.toggle('sticky',sticky);
         collapse();
     });
-
-    const tour = document.querySelector('#tour');
-    const slides = [...tour.querySelectorAll('figure')];
-    let index = 0, timer;
-    function show(i) {
-        index = (i + slides.length) % slides.length;
-        slides.forEach((slide, n) => { slide.hidden = index !== n; });
-    }
-    document.querySelector('.watch').addEventListener('click', e => {
-        if (!tour.showModal) return;
-        e.preventDefault();
-        // The fallback href is for non-dialog browsers only. Do not let Lenis
-        // also navigate to #journey behind the open photo viewer.
-        e.stopPropagation();
-        closeMenu();
-        show(0);
-        tour.showModal();
-        if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
-            timer = setInterval(() => {
-                show(index+1);
-                if (index === slides.length-1) clearInterval(timer);
-            }, 3700);
-        }
-    });
-    tour.querySelector('.close').onclick = () => tour.close();
-    tour.querySelector('.next').onclick = () => { clearInterval(timer); show(index+1); };
-    tour.querySelector('.previous').onclick = () => { clearInterval(timer); show(index-1); };
-    tour.addEventListener('close', () => clearInterval(timer));
 })();

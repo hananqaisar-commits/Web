@@ -50,22 +50,40 @@
     const dateLabel = new Intl.DateTimeFormat('en-GB', {...withUTC, day:'numeric', month:'short', year:'numeric'});
     const fullDate = new Intl.DateTimeFormat('en-GB', {...withUTC, dateStyle:'full'});
     const monthLabel = new Intl.DateTimeFormat('en-GB', {...withUTC, month:'long', year:'numeric'});
+    const shortMonth = new Intl.DateTimeFormat('en-GB', {...withUTC, month:'short'});
     const parse = value => new Date(value + 'T00:00:00Z');
     const firstOfMonth = value => new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), 1));
     const earliest = parse(date.min);
     const minMonth = firstOfMonth(earliest);
+    const maxMonth = new Date(Date.UTC(9999,11,1));
+    const firstYear = minMonth.getUTCFullYear();
     const days = calendar.querySelector('.calendar-days');
     const heading = calendar.querySelector('.calendar-month-label');
+    const monthSelect = calendar.querySelector('#calendar-month-select');
+    const yearSelect = calendar.querySelector('#calendar-year-select');
     const previous = calendar.querySelector('.calendar-previous');
     const next = calendar.querySelector('.calendar-next');
     const clear = calendar.querySelector('.calendar-clear');
     let month = minMonth;
+    let nextYear = firstYear;
+
+    for (let index = 0; index < 12; index++) {
+        monthSelect.add(new Option(shortMonth.format(new Date(Date.UTC(firstYear,index,1))), index));
+    }
 
     function renderMonth(focusDate = '') {
-        heading.textContent = monthLabel.format(month);
+        heading.textContent = 'Dates in ' + monthLabel.format(month);
         previous.disabled = month <= minMonth;
+        next.disabled = month >= maxMonth;
         const year = month.getUTCFullYear();
         const index = month.getUTCMonth();
+        const lastYear = Math.min(9999,year + 9);
+        for (; nextYear <= lastYear; nextYear++) yearSelect.add(new Option(nextYear,nextYear));
+        yearSelect.value = year;
+        monthSelect.value = index;
+        for (const option of monthSelect.options) {
+            option.disabled = year === firstYear && Number(option.value) < minMonth.getUTCMonth();
+        }
         const length = new Date(Date.UTC(year,index+1,0)).getUTCDate();
         const offset = (month.getUTCDay()+6)%7;
         const cells = document.createDocumentFragment();
@@ -103,14 +121,22 @@
             renderMonth();
         }
     });
-    previous.addEventListener('click', () => {
-        month = new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()-1,1));
+
+    function showMonth(year, index) {
+        const target = new Date(Date.UTC(year,index,1));
+        month = target < minMonth ? minMonth : target > maxMonth ? maxMonth : target;
         renderMonth();
+    }
+    const selectMonth = () => showMonth(Number(yearSelect.value),Number(monthSelect.value));
+    monthSelect.addEventListener('change',selectMonth);
+    yearSelect.addEventListener('change',selectMonth);
+    previous.addEventListener('click', () => {
+        showMonth(month.getUTCFullYear(),month.getUTCMonth()-1);
         if (previous.disabled) next.focus();
     });
     next.addEventListener('click', () => {
-        month = new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,1));
-        renderMonth();
+        showMonth(month.getUTCFullYear(),month.getUTCMonth()+1);
+        if (next.disabled) previous.focus();
     });
     days.addEventListener('click', event => {
         const button = event.target.closest('button[data-date]');
@@ -123,7 +149,7 @@
         event.preventDefault();
         const current = parse(event.target.dataset.date);
         current.setUTCDate(current.getUTCDate()+offset);
-        if (current < earliest) return;
+        if (current < earliest || firstOfMonth(current) > maxMonth) return;
         month = firstOfMonth(current);
         renderMonth(current.toISOString().slice(0,10));
     });

@@ -1,10 +1,11 @@
 (() => {
     if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
+    let featuredCardsRevealed = false, heroShown = false;
 
     function mount() {
         const root = document.querySelector('main');
-        const disposeCarousel = window.mountPackages(root.querySelector('.carousel'));
+        const disposeCarousel = window.mountPackages?.(root.querySelector('.carousel'));
         const media = gsap.matchMedia();
         media.add({
             desktop: '(min-width:1000px) and (hover:hover) and (pointer:fine)',
@@ -13,7 +14,11 @@
             all: 'all'
         }, context => {
             const { reduced, desktop, mobile } = context.conditions;
-            if (reduced) return;
+            if (reduced) {
+                heroShown = true;
+                featuredCardsRevealed = true;
+                return;
+            }
             let lenis, frame;
             if (desktop && window.Lenis) {
                 lenis = new Lenis({
@@ -27,32 +32,39 @@
                 gsap.ticker.lagSmoothing(0);
             }
 
-            const rise = { y:mobile ? 6 : 14, opacity:0, duration:mobile ? .36 : .66, ease:'power3.out' };
-            const reveal = trigger => gsap.timeline({
-                scrollTrigger:{ trigger, start:'top 92%', once:true }
-            });
-            if (scrollY < 25) {
-                gsap.timeline().from('.hero-copy .eyebrow, .hero-copy h1 > *, .intro, .hero-actions',
-                    { ...rise, stagger:mobile ? .045 : .075, clearProps:'transform,opacity' });
+            if (!heroShown && scrollY < 25) {
+                gsap.timeline().from('.hero-copy .eyebrow, .hero-copy h1 > *, .intro, .hero-actions', {
+                    y:mobile ? 6 : 12, opacity:0, duration:mobile ? .32 : .48,
+                    ease:'power3.out', stagger:mobile ? .04 : .065, clearProps:'transform,opacity'
+                });
             }
-            reveal('.booking-space').from('.booking form', { ...rise, clearProps:'transform,opacity' });
-            reveal('.trust').from('.trust > div', { ...rise, stagger:.055, clearProps:'transform,opacity' });
+            heroShown = true;
             if (desktop) {
+                // Keep the skyline fixed in scale. The near arch just clears the left edge.
                 gsap.timeline({
-                    scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true }
-                }).to('.scenery img', { yPercent:2.5, ease:'none' },0)
-                  .to('.hero-copy', { y:-12,opacity:.55,ease:'none' },.1);
+                    defaults:{ease:'none', duration:1},
+                    scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}
+                }).to('.hero-sky',{y:3},0)
+                  .to('.scenery picture',{y:9},0)
+                  .to('.hero-arch',{x:-18},0);
             }
-            const packages = reveal('.featured');
-            packages.from('.featured .section-copy',rise)
-                .from('.package-tile:nth-child(-n+4) .card-copy',{...rise,stagger:.065,clearProps:'transform,opacity'},.07);
-            if (!mobile) packages.from('.package-tile:nth-child(-n+4) .card-photo',{
-                clipPath:'inset(0 0 45% 0)',duration:.65,stagger:.065,ease:'power2.out',clearProps:'clipPath'
-            },.04);
-            const cities = reveal('.destination');
-            cities.from('.city img',mobile ? { ...rise } : {
-                x:-14,clipPath:'inset(0 12% 0 0)',duration:.85,ease:'power3.out',clearProps:'transform,clipPath'
-            }).from('.destination .section-copy',{ ...rise, x:mobile?0:15, y:mobile?6:0, clearProps:'transform,opacity' },.08);
+            if (!featuredCardsRevealed) {
+                const viewport = root.querySelector('.carousel .window');
+                ScrollTrigger.create({
+                    trigger:viewport, start:'top 96%', once:true,
+                    onEnter: () => {
+                        featuredCardsRevealed = true;
+                        const windowBounds = viewport.getBoundingClientRect();
+                        const cards = [...viewport.querySelectorAll('.package-tile')].filter(card => {
+                            const { left, right } = card.getBoundingClientRect();
+                            return right > windowBounds.left + 12 && left < windowBounds.right - 12;
+                        });
+                        context.add(() => gsap.from(cards,{
+                            opacity:0, ease:'power3.out', y:mobile ? 8 : 20, duration:.5, stagger:.07, clearProps:'transform,opacity'
+                        }));
+                    }
+                });
+            }
             return () => {
                 if (lenis) {
                     gsap.ticker.remove(frame);
@@ -65,7 +77,7 @@
         document.fonts.ready.then(() => ScrollTrigger.refresh());
         window.addEventListener('pagehide', () => {
             media.revert();
-            disposeCarousel();
+            disposeCarousel?.();
         },{ once:true });
     }
     mount();

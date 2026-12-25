@@ -4,6 +4,17 @@ The built-in image generation tool used t1.png and t2.png as visual references. 
 
 ## Generation prompts
 
+### Illustrative catalogue photos
+
+`package-covers/cover-01.webp` through `cover-77.webp` are individual crops from seven original ImageGen contact sheets, with separate 420-pixel exports for smaller screens. The prompts requested different architectural views, city streets, and unbranded hotel exteriors and interiors. No competitor screenshots or third-party photographs were supplied to these generations.
+
+- Covers 01–20 show Makkah and Madinah travel scenes.
+- Covers 21–36 show evening and pre-dawn city scenes for Ramadan packages.
+- Covers 37–58 show city views and unbranded accommodation for family packages.
+- Covers 59–77 show illustrative views of Istanbul, Dubai, Doha, Amman and Cairo for holiday add-ons.
+
+These are generated editorial illustrations. They do not identify a specific hotel, confirm that it is included or document its current appearance.
+
 ### Makkah panorama
 
 Edit reference t1.png to extract a pristine full-bleed landscape photographic background plate ONLY. Remove EVERY bit of website interface, text, logo, heading, navigation, icons, search box, all panels and cards, lines, and overlays. Fill behind them naturally. Reproduce this same photograph at a very wide 2:1 landscape aspect ratio, highest resolution. Preserve the dramatic golden peach dusk, architectural arch and out of focus foliage tightly hugging the far left, the gorgeous black and gold Kaaba directly in front of the clock tower with pilgrims encircling it and reflective marble courtyard below. Keep the clock spire at x=78%, y=6%, the Kaaba centered x=67%, from y=33% to y=67%, pilgrims at y=67–74%, and a broad, nearly empty glowing soft ivory-peach polished marble floor that gets lighter down to the bottom edge. Keep the left half of the sky light warm creamy peach and luminous with plenty of space, no objects in left half except the leftmost edge, for separate HTML copy later. Preserve ornate arabesque trim at extreme lower left. Faithful dimensional, lifelike, beautifully detailed cinematic travel photography. No text or interface anywhere whatsoever.
@@ -31,3 +42,19 @@ Create original photorealistic editorial travel artwork for Axxis Travel's Umrah
 `madinah-dawn.webp`, `madinah-arches.webp` and `airport-dawn.webp`
 
 Create original photorealistic editorial travel artwork for Axxis Travel's Umrah package cards. Output one portrait 2:3 contact sheet consisting of exactly THREE different horizontal 2:1 photos stacked edge to edge. Each occupies one third of the total height with a hard cut, no dividers, border or text. TOP: the Prophet's Mosque in Madinah from the edge of the plaza after a soft sunrise, Green Dome clearly visible well inside frame, tall minarets receding behind cream courtyard paving, natural warm light and distant visitors only. MIDDLE: a wide view of elegant covered pedestrian colonnades and multiple stone arches in a Madinah mosque courtyard, striped shade and warm ivory stone at late afternoon, architecture as subject, no crowd. BOTTOM: original wide scene of an unbranded passenger jet seen through contemporary terminal windows at dawn, neutral airport architecture, gentle steel-blue sky with orange haze, no readable markings. These are illustrative scenes for a travel catalog. Use different compositions and positions of focal subjects, natural color, no UI, labels, logos, text or watermarks.
+
+### Layered desktop hero
+
+ImageGen created three original layers from the existing generated `makkah-sm.webp` reference. The sky and transparent foreground are decorative. The architecture plate has a smaller responsive export. Small screens use the existing static portrait. These illustrations require client approval for commercial use and architectural accuracy.
+
+#### `hero-haram.webp`
+
+Create a photorealistic TRANSPARENT foreground architecture plate for a website hero, based on the supplied existing Axxis Travel panorama. Extremely wide aspect, 2:1. Preserve the exact positions of the Kaaba centred at x=67%, y=50% with top at 34% bottom at 66%, Clock Tower spire at x78% y5%, surrounding Makkah towers, minarets, long arcades rising at right, crowd of tiny pilgrims, and the entire warm ivory pale polished marble floor extending to bottom and both side edges. Keep its warm sunset light and authentic architectural details, beautiful amber reflections. Leave the left half above the crowd clear. Completely REMOVE all of the sky (including the sun) to actual alpha above the skyline. Remove foreground framing arch, pillar, ornamental rail and all leaves from left edge and corners, continuing floor and distant people to the very edge instead. Everything from the distant crowd line down to bottom edge is fully opaque floor. No new objects, no type, no UI. This is a real transparent PNG overlay for a separately rendered peach sky. No grey fill, no checkerboard pattern, no outline.
+
+#### `hero-sky.webp`
+
+Make a full bleed very wide 2:1 photorealistic SUNSET SKY background plate matching the exact soft sundown sky and direction of light in the reference, for use behind the architecture. Only the sky. A soft golden low sun at 49% from left, 52% down, a subtle glint, honey coloured haze, a few delicate rosy peach cloud streaks high at right against pale lavender blue, very pale smooth ivory-apricot open sky across entire left side, an almost invisible distant soft silhouette of warm hazy mountains at 63% on the left. Below that let the warm haze extend to bottom. Remove ALL buildings, people, lights, minarets, floor, trees, arch and objects. No lettering, no graphics, no border. Understated and photographic.
+
+#### `hero-arch.webp`
+
+Generate a very tall narrow transparent overlay using ONLY the left-hand foreground details of the supplied Makkah photograph as reference. Portrait format. Real alpha transparency. Reproduce a single richly carved warm sandstone Islamic arch edge entering from upper left, its slim vertical pillar flush to the LEFT border, a delicate cluster of softly out-of-focus olive green leaves rising from the LEFT border at mid height in front of the pillar, and a little curved ornate gilded stone railing emerging from the bottom LEFT corner. All these are a single edge treatment for a premium architectural photo, lit in low warm sunset light from the right. Tall and slim foreground strip. The arch curves off the top foreground edge. It does not cross the top of the entire image. Right side stays transparent. No other elements, no base platform, no right-hand arch, no complete archway, no sky, no floor, no background scenery, no city, no mosque, no people, no graphic or text. All negative space including between leaves must be true transparency.

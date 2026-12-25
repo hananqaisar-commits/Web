@@ -24,10 +24,20 @@
     <div class="booking-choice-body">
         <div class="calendar-month">
             <button type="button" class="circle calendar-previous" aria-label="Previous month"><?php icon('arrow')?></button>
-            <strong class="calendar-month-label" aria-live="polite"></strong>
+            <div class="calendar-period">
+                <div>
+                    <label for="calendar-month-select">Month</label>
+                    <select id="calendar-month-select"></select>
+                </div>
+                <div>
+                    <label for="calendar-year-select">Year</label>
+                    <select id="calendar-year-select"></select>
+                </div>
+            </div>
             <button type="button" class="circle calendar-next" aria-label="Next month"><?php icon('arrow')?></button>
         </div>
-        <div class="calendar-grid" role="group" aria-label="Dates this month">
+        <p class="calendar-month-label" aria-live="polite" id="calendar-month-label"></p>
+        <div class="calendar-grid" role="group" aria-labelledby="calendar-month-label">
             <?php foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $day): ?>
                 <span class="calendar-weekday" aria-hidden="true"><?=$day?></span>
             <?php endforeach ?>

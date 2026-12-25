@@ -2,6 +2,10 @@
 require __DIR__.'/app/bootstrap.php';
 require __DIR__.'/views/components.php';
 require __DIR__.'/views/contact-links.php';
+function assetVersion(string $file): string {
+    $path = __DIR__.'/'.$file;
+    return is_file($path) ? $file.'?v='.substr(hash_file('sha256',$path),0,12) : $file;
+}
 ?>
 <!doctype html>
 <html lang="en-GB">
@@ -16,15 +20,22 @@ require __DIR__.'/views/contact-links.php';
     <?php if ($home): ?>
     <link rel="preload" href="assets/fonts/newsreader-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/vendor/lenis.css">
+    <?php endif ?>
+    <?php if ($home || $catalogSection !== null): ?>
     <script defer src="assets/vendor/gsap.min.js"></script>
     <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
-    <script defer src="assets/vendor/lenis.min.js"></script>
-    <script defer src="assets/carousel.js"></script>
-    <script defer src="assets/motion.js"></script>
-    <script defer src="assets/booking-pickers.js"></script>
     <?php endif ?>
-    <link rel="stylesheet" href="assets/style.css">
-    <script defer src="assets/site.js"></script>
+    <?php if ($home): ?>
+    <script defer src="assets/vendor/lenis.min.js"></script>
+    <script defer src="<?=assetVersion('assets/carousel.js')?>"></script>
+    <script defer src="<?=assetVersion('assets/motion.js')?>"></script>
+    <script defer src="<?=assetVersion('assets/booking-pickers.js')?>"></script>
+    <?php endif ?>
+    <link rel="stylesheet" href="<?=assetVersion('assets/style.css')?>">
+    <script defer src="<?=assetVersion('assets/site.js')?>"></script>
+    <?php if ($catalogSection !== null): ?>
+    <script defer src="<?=assetVersion('assets/catalog.js')?>"></script>
+    <?php endif ?>
 </head>
 <body class="<?=$home?'home':'inside'?>">
 <a class="skip" href="#content">Skip to content</a>
