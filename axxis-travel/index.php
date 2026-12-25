@@ -42,16 +42,25 @@ function assetVersion(string $file): string {
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
     <div class="header-inner">
-        <?php brand() ?>
+        <a class="header-brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travel home">
+            <img src="assets/mark.svg" width="64" height="60" alt="">
+            <span>Axxis <small>Travel</small></span>
+        </a>
         <nav class="navigation" id="navigation" aria-label="Main navigation">
+            <span class="navigation__glider" aria-hidden="true"></span>
             <?php pageLink('Home') ?>
-            <details><summary>Packages<?php icon('down')?></summary>
-                <div><?php foreach (array_keys($catalogSections) as $p) pageLink($p) ?></div>
+            <details>
+                <summary<?=$catalogSection !== null || $page === 'Package' ? ' data-current' : ''?>>Packages<?php icon('down') ?></summary>
+                <div class="navigation__dropdown">
+                    <?php foreach (array_keys($catalogSections) as $sectionName) pageLink($sectionName) ?>
+                </div>
             </details>
-            <?php pageLink('About Us'); pageLink('Contact Us','Contact') ?>
+            <?php pageLink('About Us','About'); pageLink('Contact Us','Contact') ?>
         </nav>
-        <?php quoteLink('Get a Quote', [], 'booking-link') ?>
-        <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu');icon('close')?></button>
+        <a class="booking-link" href="<?=h(linkpage('Get a Quote'))?>"<?=$page === 'Get a Quote' ? ' aria-current="page"' : ''?>>
+            Plan my Umrah <span class="booking-link__arrow" aria-hidden="true"><?php icon('arrow') ?></span>
+        </a>
+        <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu'); icon('close') ?></button>
     </div>
 </header>
 <main id="content">

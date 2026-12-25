@@ -40,10 +40,46 @@
     const nav = document.querySelector('.navigation');
     const menu = document.querySelector('.menu-switch');
     const groups = [...nav.querySelectorAll('details')];
+    const tabs = [...nav.querySelectorAll(':scope > a, :scope > details > summary')];
+    const currentTab = tabs.find(tab => tab.matches('[aria-current="page"], [data-current]'));
+    let highlightedTab;
+    function highlightTab(tab) {
+        highlightedTab?.removeAttribute('data-highlighted');
+        highlightedTab = tab;
+        if (!tab || !nav.clientWidth) {
+            nav.removeAttribute('data-glider');
+            return;
+        }
+        const bounds = tab.getBoundingClientRect();
+        const parent = nav.getBoundingClientRect();
+        nav.style.setProperty('--glider-x', `${bounds.left - parent.left - nav.clientLeft + nav.scrollLeft}px`);
+        nav.style.setProperty('--glider-y', `${bounds.top - parent.top - nav.clientTop + nav.scrollTop}px`);
+        nav.style.setProperty('--glider-width', `${bounds.width}px`);
+        tab.setAttribute('data-highlighted', '');
+        nav.setAttribute('data-glider', '');
+    }
+    function restoreTab() {
+        highlightTab(nav.querySelector('details[open] > summary') || currentTab);
+    }
+    for (const tab of tabs) {
+        tab.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'mouse') highlightTab(tab);
+        });
+        tab.addEventListener('focus', () => highlightTab(tab));
+    }
+    nav.addEventListener('pointerleave', restoreTab);
+    nav.addEventListener('focusout', event => {
+        if (!nav.contains(event.relatedTarget)) restoreTab();
+    });
+    const navSize = new ResizeObserver(() => highlightTab(highlightedTab || currentTab));
+    navSize.observe(nav);
+    tabs.forEach(tab => navSize.observe(tab));
+    restoreTab();
     const closeMenu = () => {
         groups.forEach(group => { group.open = false; });
         nav.classList.remove('is-open');
         menu.setAttribute('aria-expanded', 'false');
+        restoreTab();
     };
     nav.setAttribute('data-lenis-prevent','');
     menu.addEventListener('click', () => {
@@ -51,11 +87,12 @@
         else {
             nav.classList.add('is-open');
             menu.setAttribute('aria-expanded', 'true');
-            nav.querySelector('a').focus({preventScroll:true});
+            (currentTab || tabs[0]).focus({preventScroll:true});
         }
     });
     groups.forEach(group => group.addEventListener('toggle', () => {
         if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
+        restoreTab();
     }));
     document.addEventListener('click', e => {
         if (!menu.contains(e.target) && !nav.contains(e.target)) closeMenu();
@@ -83,7 +120,7 @@
         clearTimeout(navigationTimer);
         clearTouchPress();
         pressedControl = event.target.closest(
-            '.btn, .hero-explore, .destination-learn, .package-card, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action'
+            '.btn, .booking-link, .menu-switch, .hero-explore, .destination-learn, .package-card, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action'
         );
         pressedControl?.classList.add('touch-pressed');
     }, {passive:true});
@@ -96,23 +133,27 @@
         if (event.isPrimary && event.pointerType === 'touch') clearTouchPress();
     }, {passive:true});
     document.addEventListener('click', event => {
-        const link = event.target.closest('a.hero-explore, a.destination-learn, a.raised-action');
+        const link = event.target.closest('a.hero-explore, a.destination-learn, a.raised-action, a.booking-link, .navigation > a');
         const touch = event.pointerType ? event.pointerType === 'touch' : link === pressedControl;
-        if (!link || !touch || !event.detail || reducedMotion.matches || event.defaultPrevented || event.button ||
+        const navTab = link?.parentElement === nav;
+        const headerAction = navTab || link?.matches('.booking-link');
+        if (!link || (!touch && !headerAction) || !event.detail || reducedMotion.matches || event.defaultPrevented || event.button ||
             event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+        if (navTab) highlightTab(link);
         event.preventDefault();
         clearTimeout(navigationTimer);
         if (pressedControl !== link) clearTouchPress();
         pressedControl = link;
         link.classList.add('touch-pressed');
         clearTimeout(pressTimer);
-        navigationTimer = setTimeout(() => location.assign(link.href), tapFeedbackMs);
+        navigationTimer = setTimeout(() => location.assign(link.href), navTab ? 260 : tapFeedbackMs);
     });
     window.addEventListener('pagehide', () => {
         clearTimeout(navigationTimer);
         clearTouchPress();
     });
+    window.addEventListener('pageshow', restoreTab);
 
     const packageArea = document.querySelector('.carousel, #package-results, .package-detail-actions');
     if (packageArea) {
