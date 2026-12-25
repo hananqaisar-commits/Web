@@ -608,10 +608,10 @@ dt{font-weight:bold}
 .catalog-sidebar-title{display:none}
 @media(min-width:1000px){
   .catalog-layout{
-    grid-template-columns:clamp(220px,20vw,268px) minmax(0,1fr);
+    grid-template-columns:clamp(256px,22vw,302px) minmax(0,1fr);
     align-items:start;gap:clamp(16px,1.7vw,28px);
   }
-  .catalog-search-slot{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .catalog-search-slot{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px 18px 10px}
   .catalog-sidebar-title{display:block;font-size:clamp(23px,1.8vw,29px);margin-bottom:14px}
   .catalog-search-slot .package-search-row button{display:none}
   .catalog-search-slot .catalog-filters{padding:14px 0;border:0;border-radius:0;border-top:1px solid var(--line)}
@@ -619,10 +619,17 @@ dt{font-weight:bold}
   .catalog-search-slot .catalog-chips,
   .catalog-search-slot .catalog-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .catalog-search-slot .catalog-chips span{display:flex;min-width:0;padding-inline:6px;text-align:center}
-  .catalog-search-slot .catalog-filter-fields{gap:10px 8px}
+  .catalog-search-slot .catalog-filter-fields{gap:14px 12px;align-items:end;margin-top:0}
+  .catalog-search-slot .catalog-filter-fields label{text-wrap:balance}
   .catalog-search-slot .catalog-filter-fields label:has(select){grid-column:1/-1}
-  .catalog-search-slot .catalog-search-actions{padding:0;border:0;background:none;gap:8px}
-  .catalog-search-slot .catalog-search-actions button{min-height:44px;padding-inline:12px}
+  .catalog-search-slot .catalog-search-actions{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
+    padding:6px 0 0;border:0;background:none;
+  }
+  .catalog-search-slot .catalog-search-actions button{
+    width:100%;min-height:52px;padding:14px 20px;gap:14px;font-size:1.125rem;
+  }
+  .catalog-search-slot .catalog-search-actions a{justify-self:center;padding-inline:16px;font-size:.9rem}
   .catalog-page .results{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,1.65vw,28px)}
   .catalog-page .card-copy{font-size:clamp(14px,1vw,17px);padding:clamp(16px,1.45vw,24px)}
   .catalog-page .card-copy strong{font-size:clamp(23px,1.65vw,30px)}
