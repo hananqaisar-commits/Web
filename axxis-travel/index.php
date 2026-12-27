@@ -19,7 +19,7 @@ function assetVersion(string $file): string {
     <meta name="theme-color" content="#fbe9d7">
     <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | Axxis Travel</title>
     <meta name="description" content="<?=$page === 'Contact Us' ? 'Contact Axxis Travel with questions about your Umrah journey, travel dates, visas or accommodation.' : 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.'?>">
-    <link rel="icon" href="assets/mark.svg">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/brand/axxis-travels-burgundy.svg">
     <script defer src="<?=assetVersion('assets/motion-preference.js')?>"></script>
     <link rel="preload" href="assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
     <?php if ($home): ?>
@@ -47,8 +47,7 @@ function assetVersion(string $file): string {
 <header class="site-header">
     <div class="header-inner">
         <a class="header-brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travel home">
-            <img src="assets/mark.svg" width="64" height="60" alt="">
-            <span>Axxis <small>Travel</small></span>
+            <img src="assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
         </a>
         <nav class="navigation" id="navigation" aria-label="Main navigation">
             <span class="navigation__glider" aria-hidden="true"></span>

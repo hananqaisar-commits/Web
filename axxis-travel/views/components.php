@@ -29,8 +29,7 @@ function icon(string $id): void {
 }
 function brand(): void { ?>
     <a class="brand" href="?page=Home" aria-label="Axxis Travel home">
-        <img src="assets/mark.svg" width="64" height="60" alt="">
-        <span>Axxis Travel<small>Travel • Worship • Return</small></span>
+        <img src="assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
     </a>
 <?php }
 function buttonLink(string $href, string $text, string $class=''): void { ?>
