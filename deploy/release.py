@@ -56,8 +56,6 @@ def check_catalogue():
     expected = {item["id"] for item in packages if item["sample"] is False}
     published = {page.parent.name for page in DIST.glob("package/*/index.html")}
     require(published == expected, "Production output must contain exactly the catalogue entries marked as live.")
-    guide = read_json(DIST / "assets/travel-guide.json")
-    require({offer["id"] for offer in guide["offers"]} == expected, "Chat catalogue is out of sync.")
     require('class="sample-badge"' not in (DIST / "index.html").read_text(), "Homepage contains sample packages.")
     print(f"Verified production catalogue with {len(published)} live packages.")
 
@@ -110,17 +108,12 @@ def check_target():
         "Disable automatic production builds on this Git-integrated Pages project to keep releases manual.",
     )
     mail_enabled = os.environ.get("PUBLIC_TURNSTILE_SITE_KEY")
-    chat_enabled = os.environ.get("PUBLIC_CHAT_SITE_KEY")
-    if mail_enabled or chat_enabled:
+    if mail_enabled:
         bindings = info["deployment_configs"]["production"].get("env_vars") or {}
-        required = {"ALLOWED_HOSTS", "TURNSTILE_SECRET"}
-        if mail_enabled:
-            required.update({"MAIL_FROM", "MAIL_TO", "RESEND_API_KEY"})
-        if chat_enabled:
-            required.add("OPENROUTER_API_KEY")
+        required = {"ALLOWED_HOSTS", "TURNSTILE_SECRET", "MAIL_FROM", "MAIL_TO", "RESEND_API_KEY"}
         missing = required - {name for name, value in bindings.items() if value}
         require(not missing, "Missing Pages production bindings: " + ", ".join(sorted(missing)))
-        for name in required & {"TURNSTILE_SECRET", "RESEND_API_KEY", "OPENROUTER_API_KEY"}:
+        for name in required & {"TURNSTILE_SECRET", "RESEND_API_KEY"}:
             require(bindings[name].get("type") == "secret_text", f"Store {name} as a Pages secret.")
         hosts = bindings["ALLOWED_HOSTS"].get("value", "").split(",")
         require(host in {item.strip().lower() for item in hosts}, "Add the .com hostname to ALLOWED_HOSTS.")
@@ -199,8 +192,6 @@ def smoke():
     headers, body = read_url(origin, "/api/enquiry", 405)
     require(json.loads(body) == {"accepted": False}, "The Pages enquiry function did not respond as expected.")
     require("no-store" in headers.get("Cache-Control", ""), "Enquiry response is missing Cache-Control: no-store.")
-    headers, body = read_url(origin, "/api/chat", 405)
-    require(json.loads(body) == {} and "no-store" in headers.get("Cache-Control", ""), "Check the chat endpoint.")
     print(f"Verified release {expected['commit']} on {origin}. No enquiries sent.")
 
 

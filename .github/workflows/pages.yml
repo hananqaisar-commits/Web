@@ -33,7 +33,6 @@ jobs:
           node tests/static-mail.mjs
           node tests/operations.mjs
           python3 tests/recovery.py
-          node tests/travel-chat.mjs
       - name: Validate launch build with live catalogue data
         env:
           SHOW_SAMPLES: '0'
@@ -56,7 +55,6 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18910/ --output /dev/null
           node tests/static-catalogue.cjs
-          node tests/travel-chat-browser.cjs
       - name: Test navigation, booking and enquiries with demo fixtures
         env:
           SHOW_SAMPLES: '1'
@@ -97,7 +95,6 @@ jobs:
       PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
       PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
       SHOW_SAMPLES: '0'
-      PUBLIC_CHAT_SITE_KEY: ${{ vars.PUBLIC_CHAT_SITE_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

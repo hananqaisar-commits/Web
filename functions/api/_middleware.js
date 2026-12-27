@@ -1,19 +1,18 @@
-// Pages runs this only for the two API routes. Never log the request body,
+// Pages runs this only for the enquiry API route. Never log the request body,
 // query string, headers, IP address, credentials or provider response.
 export async function onRequest({ request, next, env }) {
     const started = Date.now();
-    const route = new URL(request.url).pathname === '/api/enquiry' ? 'enquiry' : 'chat';
     let response;
     try {
         response = await next();
     } catch {
-        response = Response.json(route === 'enquiry' ? { accepted: false } : {}, {
+        response = Response.json({ accepted: false }, {
             status: 500, headers: { 'Cache-Control': 'no-store' },
         });
     }
     const status = response.status;
     if (status >= 500 || status === 429) {
-        console.error(JSON.stringify({ route, status, elapsedMs: Date.now() - started }));
+        console.error(JSON.stringify({ route: 'enquiry', status, elapsedMs: Date.now() - started }));
     }
     if (status >= 500 && request.headers.get('Accept')?.includes('text/html') && env.ASSETS) {
         // API clients keep JSON. For document requests use the self-contained error page.

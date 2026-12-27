@@ -44,15 +44,6 @@ Create a Turnstile widget for the .com hostname and verify the sender domain in 
 
 Configure and test direct delivery in a separate staging environment first if it is part of launch. After publishing, send one test enquiry from the custom domain and confirm the inbox receives it. The release check verifies the Function is available without sending mail. [Turnstile](https://developers.cloudflare.com/turnstile/get-started/) · [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
 
-### Optional OpenRouter search for tawk.to
-
-1. Set the encrypted **Pages runtime secrets** `OPENROUTER_API_KEY` and `TURNSTILE_SECRET`. Use a dedicated OpenRouter key. Set `ALLOWED_HOSTS` to the comma-separated public hostnames that can use the chat.
-2. Set `PUBLIC_CHAT_SITE_KEY` in the GitHub production environment to the public Turnstile site key matching that secret. If direct email is enabled, use the same widget for both public keys. The two flows use separate tokens and actions.
-3. Configure Cloudflare rate limiting for POST requests to `/api/chat` across the zone. The Function also limits requests per IP to eight per minute within each running instance. Keep `CHAT_LOCAL_PREVIEW` exclusive to the local development command.
-4. Test in staging with an ordinary travel question. Check that the POST to `/api/chat` returns 200 with search preferences, then follow the offered package link. The Function tries `liquid/lfm-3-1.7b:free` followed by `openrouter/free`, filters providers by data policy and accepts only structured search fields and short translated interface strings. Package links and prices come from the build. A timeout, unavailable provider or exhausted quota falls back to on-device search. Review the chat privacy notice and provider settings with the client.
-
-Leave the public chat key unset to run just the catalogue and FAQ assistant. The public static build contains published offers and service information. A new build and deployment refreshes the guide. [OpenRouter free router](https://openrouter.ai/docs/guides/routing/routers/free-router) · [Turnstile verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
-
 ## Run and verify a release
 
 1. Review approved offers in `content/packages.json` with `sample: false`, business details, images and legal drafts before publishing. [Launch checklist](launch-review.md)

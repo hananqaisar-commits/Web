@@ -24,10 +24,8 @@ const { chromium } = require('playwright');
         await page.goto('http://127.0.0.1:18931/');
         await page.waitForTimeout(1500);
         await page.locator('.cookie-notice-dismiss').click();
-        await page.locator('.travel-launch').click();
-        await page.locator('.travel-suggestions [data-topic="airports"]').click();
-        await page.locator('.travel-reply').waitFor();
-        await page.locator('.travel-close').click();
+        await page.locator('.carousel .next').click();
+        await page.locator('.carousel .previous').click();
         await page.waitForTimeout(250);
         const m = await cdp.send('Performance.getMetrics');
         console.log(width, Object.fromEntries(m.metrics.filter(i=>['LayoutDuration','RecalcStyleDuration','ScriptDuration','Nodes'].includes(i.name)).map(i=>[i.name,i.value])),

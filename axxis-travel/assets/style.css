@@ -1013,7 +1013,7 @@ html[data-motion="off"] .dot-spinner__dot::before{animation:none}
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-:is(.package-search-row, .travel-entry) input.package-search-input {
+.package-search-row input.package-search-input {
   flex: 1 1 0;
   border: 0;
   border-radius: 15px;
@@ -1022,7 +1022,7 @@ html[data-motion="off"] .dot-spinner__dot::before{animation:none}
   box-shadow: inset 2px 5px 10px #78412240;
   transition: background-color 300ms ease-in-out, box-shadow 300ms ease-in-out, transform 300ms ease-in-out;
 }
-:is(.package-search-row, .travel-entry) .package-search-input:focus {
+.package-search-row .package-search-input:focus {
   background-color: var(--cream);
   box-shadow: 13px 13px 100px #a9765366, -13px -13px 100px #fffaf0aa;
 }

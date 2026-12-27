@@ -24,35 +24,5 @@ function prepareOutput(): void {
         }
     }
     publish('/_headers', file_get_contents(dirname(__DIR__, 2).'/deploy/headers'));
-    publish('/_routes.json', json_encode(['version' => 1, 'include' => ['/api/enquiry', '/api/chat'], 'exclude' => []]));
-}
-
-// Only public, published fields. Build from the same inventory and URLs as the cards.
-function publishTravelGuide(array $inventory, array $services, array $airports): string {
-    $offers = [];
-    foreach ($inventory as $item) {
-        if ($item['sample']) continue;
-        $fields = ['id', 'title', 'airport', 'month', 'nights', 'hotel_stars', 'party_size',
-            'makkah', 'madinah', 'stopover', 'group', 'price', 'departures'];
-        $offers[] = array_intersect_key($item, array_flip($fields)) + [
-            'url' => linkpage('Package', ['id' => $item['id']]),
-            'priceLabel' => packagePrice($item),
-            'image' => coverPath($item['photo']).'.webp',
-            'included' => array_map(fn($key) => PACKAGE_INCLUSIONS[$key], $item['inclusions'] ?? []),
-        ];
-    }
-    $topics = [];
-    foreach ($services as $name => $service) {
-        $topics[$service['hero']] = [
-            'title' => $name, 'url' => linkpage($name), 'intro' => $service['intro'],
-            'items' => array_column($service['items'], 'title'),
-        ];
-    }
-    $data = json_encode([
-        'offers' => $offers, 'services' => $topics, 'airports' => $airports,
-        'months' => TRAVEL_MONTHS, 'stopovers' => HOLIDAY_STOPOVERS,
-    ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $path = '/assets/travel-guide.json';
-    publish($path, $data);
-    return $path.'?v='.substr(hash('sha256', $data), 0, 12);
+    publish('/_routes.json', json_encode(['version' => 1, 'include' => ['/api/enquiry'], 'exclude' => []]));
 }

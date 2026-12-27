@@ -36,8 +36,6 @@ $pageStyles = match (true) {
     <meta name="description" content="<?=h($description)?>">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/brand/axxis-travels-burgundy.svg">
     <link rel="stylesheet" href="<?=assetUrl('style.css')?>">
-    <link rel="stylesheet" href="<?=assetUrl('travel-chat.css')?>">
-    <script type="module" src="<?=assetUrl('travel-chat.js')?>"></script>
     <?php if ($pageStyles): ?>
     <link rel="stylesheet" href="<?=assetUrl($pageStyles)?>">
     <?php endif ?>
@@ -127,7 +125,6 @@ $pageStyles = match (true) {
 </main>
 <?php require __DIR__.'/footer.php' ?>
 <?php require __DIR__.'/cookie-notice.php' ?>
-<?php require __DIR__.'/travel-chat.php' ?>
 <?php if ($hasEnquiry) enquiryToast(); ?>
 </body>
 </html>

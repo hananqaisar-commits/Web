@@ -30,8 +30,6 @@ require SOURCE.'/app/contact-links.php';
 
 prepareOutput();
 publishAssets($inventory);
-$guideUrl = publishTravelGuide($inventory, $travelServices, $airports);
-$chatSiteKey = getenv('PUBLIC_CHAT_SITE_KEY') ?: '';
 
 [$origin, $production, $verification] = searchSettings();
 $agency = array_filter([

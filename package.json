@@ -2,10 +2,6 @@
   "name": "axxis-travel-tooling",
   "private": true,
   "type": "module",
-  "scripts": {
-    "chat:connect": "python3 deploy/connect_chat.py && npm run chat:dev",
-    "chat:dev": "php build.php && wrangler pages dev dist --ip 127.0.0.1 --port 8788 --compatibility-date 2026-12-17 --binding CHAT_LOCAL_PREVIEW=1"
-  },
   "engines": {
     "node": ">=22.19.0"
   },

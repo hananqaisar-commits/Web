@@ -22,7 +22,6 @@ def probe(origin):
         ("/umrah-packages/", 200, b"package-results"),
         ("/contact-us/", 200, b"contact-message"),
         ("/sitemap.xml", 200, b"<urlset"),
-        ("/api/chat", 405, b"{}"),
         ("/api/enquiry", 405, b'"accepted":false'),
     ]:
         start = time.monotonic()

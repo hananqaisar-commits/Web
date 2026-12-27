@@ -3,7 +3,7 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 const vus = Number(__ENV.USERS || 100);
 const paths = ['/', '/umrah-packages/', '/package/airport-london-3star-7n/', '/contact-us/',
-    '/about-us/', '/assets/travel-guide.json', '/assets/style.css', '/hotels/'];
+    '/about-us/', '/assets/images/makkah-portrait.webp', '/assets/style.css', '/hotels/'];
 export const options = {
     discardResponseBodies: true,
     scenarios: { visitors: { executor: 'per-vu-iterations', vus, iterations: 6, maxDuration: '1m' } },

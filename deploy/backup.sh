@@ -15,5 +15,4 @@ SHOW_SAMPLES=0 php build.php
 python3 tests/static-links.py
 python3 tests/seo.py
 python3 deploy/release.py check-catalogue
-node tests/travel-chat.mjs
 node tests/static-mail.mjs
