@@ -51,6 +51,7 @@ jobs:
 
   verify:
     name: Production ZIP, Apache and catalogue
+    needs: security
     if: inputs.operation != 'preflight' && inputs.operation != 'rollback'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

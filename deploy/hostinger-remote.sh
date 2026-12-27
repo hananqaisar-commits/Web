@@ -28,7 +28,8 @@ previous=empty
 if [[ -f "$state/active" ]]; then
     read -r current previous saved_root < "$state/active"
     [[ "$saved_root" == "$root" ]] || fail 'The managed web root has changed.'
-    valid_id "$current" && [[ -s "$state/$current/release.json" ]] || fail 'Current snapshot is missing.'
+    valid_id "$current" || fail 'Invalid active release ID.'
+    [[ -s "$state/$current/release.json" ]] || fail 'Current snapshot is missing.'
     [[ "$previous" == empty ]] || valid_id "$previous" || fail 'Invalid snapshot ID.'
 fi
 
