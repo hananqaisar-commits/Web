@@ -102,8 +102,8 @@
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
         const open = groups.find(group => group.open);
-        if (open) { open.open = false; open.querySelector('summary').focus(); }
-        else if (nav.classList.contains('is-open')) { closeMenu(); menu.focus(); }
+        if (open) { open.open = false; open.querySelector('summary').focus({preventScroll:true}); }
+        else if (nav.classList.contains('is-open')) { closeMenu(); menu.focus({preventScroll:true}); }
     });
     matchMedia('(max-width:1099px)').addEventListener('change', closeMenu);
 
@@ -122,7 +122,7 @@
         clearTimeout(navigationTimer);
         clearTouchPress();
         pressedControl = event.target.closest(
-            '.btn, .booking-link, .menu-switch, .hero-explore, .destination-learn, .package-card, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action'
+            '.btn, .booking-link, .menu-switch, .hero-explore, .destination-learn, .package-card, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action, .navigation__dropdown a'
         );
         pressedControl?.classList.add('touch-pressed');
     }, {passive:true});
@@ -135,7 +135,7 @@
         if (event.isPrimary && event.pointerType === 'touch') clearTouchPress();
     }, {passive:true});
     document.addEventListener('click', event => {
-        const link = event.target.closest('a.hero-explore, a.destination-learn, a.raised-action, a.booking-link, .navigation > a');
+        const link = event.target.closest('a.hero-explore, a.destination-learn, a.raised-action, a.booking-link, .navigation > a, .navigation__dropdown a');
         const touch = event.pointerType ? event.pointerType === 'touch' : link === pressedControl;
         const navTab = link?.parentElement === nav;
         const headerAction = navTab || link?.matches('.booking-link');

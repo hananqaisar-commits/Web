@@ -54,8 +54,11 @@
             <?php pageLink('Home') ?>
             <details>
                 <summary<?=$catalogSection !== null || $page === 'Package' ? ' data-current' : ''?>>Packages<?php icon('down') ?></summary>
+                <!-- From Uiverse.io by FH638 -->
                 <div class="navigation__dropdown">
-                    <?php foreach (array_keys($catalogSections) as $sectionName) pageLink($sectionName) ?>
+                    <?php foreach ($catalogSections as $sectionName => $section): ?>
+                        <a href="<?=h(linkpage($sectionName))?>"<?=$page === $sectionName ? ' aria-current="page"' : ''?>><span class="navigation__package-label"><?php icon($section['icon']) ?><?=h($sectionName)?></span></a>
+                    <?php endforeach ?>
                 </div>
             </details>
             <?php foreach (['International Tours','Visa Assistance','Hotels'] as $service) pageLink($service); ?>

@@ -100,6 +100,13 @@ function build(env) {
                 delayedScript = null;
             }
             await page.waitForLoadState('load');
+            await loader.waitFor({ state: 'hidden' });
+
+            // A cached or otherwise fast refresh must still show feedback without blocking the page.
+            await page.reload();
+            assert.equal(await loader.isVisible(), true);
+            assert.equal(await loader.evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+            await loader.waitFor({ state: 'hidden' });
             assert.equal(await loader.isVisible(), false);
         }
         build({ PUBLIC_TURNSTILE_SITE_KEY: 'fixture' });
