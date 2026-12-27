@@ -34,7 +34,7 @@
             <label class="consent"><input required name="consent" type="checkbox" value="1">
                 <span>I understand that Axxis Travel will use my details to respond to this request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
             </label>
-            <?php deliveryOptions(); enquirySubmitButton() ?>
+            <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
         </form>
     </section>
 </div>

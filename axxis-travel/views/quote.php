@@ -18,7 +18,7 @@ if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
     <?php if ($sample): ?><p class="catalog-note">Sample itinerary. We’ll use this as a guide when preparing your actual quote.</p><?php endif ?>
 <?php endif ?>
 <p>Ask for availability and a personalised price at no charge. Sending an enquiry does not make a booking.</p>
-<form class="panel stack quote" method="post" action="/api/enquiry">
+<form id="quote-form" class="panel stack quote" method="post" action="/api/enquiry" aria-label="Request a quote" tabindex="-1">
     <?php enquiryFields() ?>
     <input type="hidden" name="package" value="<?=h($package['id']??'')?>">
     <input type="hidden" name="category" value="<?=h($package['category'] ?? '')?>">
@@ -44,5 +44,5 @@ if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
     <label class="consent"><input type="checkbox" required name="consent" value="1">
         <span>I understand that Axxis Travel will use my details to respond to my request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
     </label>
-    <?php deliveryOptions(); enquirySubmitButton() ?>
+    <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
 </form>

@@ -142,6 +142,8 @@
         if (!link || (!touch && !headerAction) || !event.detail || reducedMotion.matches || event.defaultPrevented || event.button ||
             event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (link.origin !== location.origin || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+        // Form shortcuts use the browser's native fragment navigation and focus.
+        if (link.hash) return;
         if (navTab) highlightTab(link);
         event.preventDefault();
         clearTimeout(navigationTimer);

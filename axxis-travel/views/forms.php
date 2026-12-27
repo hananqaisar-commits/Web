@@ -37,8 +37,17 @@ function deliveryOptions(): void {
             </a>
             <p>WhatsApp opens with the enquiry topic only. Add your details in the chat.</p>
         <?php endif ?>
-        <p role="status" aria-live="polite"></p>
-        <textarea aria-label="Enquiry draft" readonly hidden rows="6"></textarea>
     </div>
     <?php
 }
+
+function enquiryFeedback(): void { ?>
+    <div class="enquiry-feedback">
+        <div class="enquiry-progress">
+            <span class="enquiry-loader" hidden><?php loadingDots() ?></span>
+            <p class="enquiry-status" role="status"></p>
+        </div>
+        <button class="enquiry-correct" type="button" hidden>Go to field</button>
+        <textarea aria-label="Enquiry draft" readonly hidden rows="6"></textarea>
+    </div>
+<?php }

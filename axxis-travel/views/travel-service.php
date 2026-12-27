@@ -17,7 +17,7 @@
     <section class="travel-service-quote" aria-labelledby="service-quote-title">
         <h2 id="service-quote-title">Plan your trip with us</h2>
         <p>Tell us what you need and we’ll follow up with a personalised quote.</p>
-        <a class="btn raised-action" href="<?=h(linkpage('Get a Quote',['service'=>$page]))?>#personal-enquiry">
+        <a class="btn raised-action" href="<?=h(quoteUrl(['service'=>$page]))?>">
             <?php raisedActionLabel('Request a quotation') ?>
         </a>
     </section>

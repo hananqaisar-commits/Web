@@ -7,6 +7,7 @@
     <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | Axxis Travel</title>
     <meta name="description" content="<?=$page === 'Contact Us' ? 'Contact Axxis Travel with questions about your Umrah journey, travel dates, visas or accommodation.' : 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.'?>">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/brand/axxis-travels-burgundy.svg">
+    <script defer src="<?=assetUrl('page-loading.js')?>"></script>
     <script defer src="<?=assetUrl('motion-preference.js')?>"></script>
     <link rel="preload" href="/assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
     <?php if ($home): ?>
@@ -34,6 +35,9 @@
 </head>
 <body class="<?=$home?'home':'inside'?>">
 <a class="skip" href="#content">Skip to content</a>
+<div class="page-loading" role="status" hidden>
+    <?php loadingDots() ?> <span>Loading page…</span>
+</div>
 <header class="site-header">
     <div class="header-inner">
         <!-- Knock out the white matte at render time, keeping the footer artwork intact. -->
@@ -57,7 +61,7 @@
             <?php foreach (['International Tours','Visa Assistance','Hotels'] as $service) pageLink($service); ?>
             <?php pageLink('About Us','About'); pageLink('Contact Us','Contact','contact-message') ?>
         </nav>
-        <a class="booking-link" href="<?=h(linkpage('Get a Quote'))?>"<?=$page === 'Get a Quote' ? ' aria-current="page"' : ''?>>
+        <a class="booking-link" href="<?=h(quoteUrl())?>"<?=$page === 'Get a Quote' ? ' aria-current="page"' : ''?>>
             Plan my Umrah <span class="booking-link__arrow" aria-hidden="true"><?php icon('arrow') ?></span>
         </a>
         <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu'); icon('close') ?></button>

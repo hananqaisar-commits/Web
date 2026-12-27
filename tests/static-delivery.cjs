@@ -8,6 +8,12 @@ const assert = require('node:assert/strict');
 const tmp = mkdtempSync(join(tmpdir(), 'axxis-static-'));
 const origin = 'https://preview.example.invalid';
 const settings = { PUBLIC_EMAIL: 'inbox@example.invalid', PUBLIC_WHATSAPP: '447700900123' };
+function gate() {
+    let release;
+    const ready = new Promise((resolve) => { release = resolve; });
+    return { ready, release };
+}
+
 function build(env) {
     execFileSync('php', ['build.php'], { cwd: tmp, env: { PATH: process.env.PATH, ...settings, ...env } });
 }
@@ -36,6 +42,8 @@ function build(env) {
         await page.addInitScript(() => localStorage.setItem('axxis-cookie-notice-v1', Date.now()));
         page.setDefaultTimeout(5000);
         let sent = 0;
+        let delayedScript;
+        let delayedResponse;
         await page.route('**/*', async (route) => {
             const url = new URL(route.request().url());
             if (url.host === 'challenges.cloudflare.com')
@@ -49,8 +57,10 @@ function build(env) {
                 assert.equal(payload.email, 'qa@example.invalid');
                 assert.equal(payload.topic, 'Contact Us');
                 sent++;
+                if (delayedResponse) await delayedResponse.ready;
                 return route.fulfill({ status: sent === 1 ? 502 : 202, json: { accepted: sent > 1 } });
             }
+            if (delayedScript && url.pathname === '/assets/site.js') await delayedScript.ready;
             const file = join(tmp, 'dist', url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
             if (!existsSync(file)) return route.fulfill({ status: 404, body: 'Missing' });
             return route.fulfill({ path: file });
@@ -70,20 +80,53 @@ function build(env) {
             await page.locator('footer a[href^="mailto:"]').getAttribute('href'),
             'mailto:' + settings.PUBLIC_EMAIL
         );
+        // Hold a real page resource to exercise the loader during refresh.
+        for (const width of [390, 1366]) {
+            await page.setViewportSize({ width, height: 844 });
+            await page.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
+            delayedScript = gate();
+            await page.reload({ waitUntil: 'commit' });
+            const loader = page.locator('.page-loading');
+            try {
+                await loader.waitFor({ state: 'visible' });
+                assert.equal(await loader.locator('.dot-spinner__dot').count(), 8);
+                const animation = await loader.locator('.dot-spinner__dot').first().evaluate(
+                    (dot) => getComputedStyle(dot, '::before').animationName
+                );
+                assert.equal(animation, width === 390 ? 'none' : 'dot-spinner-pulse');
+                assert(await page.getByRole('heading', { name: 'Your personalised enquiry' }).isVisible());
+            } finally {
+                delayedScript.release();
+                delayedScript = null;
+            }
+            await page.waitForLoadState('load');
+            assert.equal(await loader.isVisible(), false);
+        }
         build({ PUBLIC_TURNSTILE_SITE_KEY: 'fixture' });
         await page.goto(origin + '/contact-us/');
         await page.fill('[name=name]', 'QA');
         await page.fill('[name=email]', 'qa@example.invalid');
         await page.fill('[name=message]', 'Test message');
         await page.check('[name=consent]');
+        delayedResponse = gate();
         await page.locator('.contact-send').tap();
+        const sending = page.locator('.enquiry-loader');
+        try {
+            await sending.waitFor({ state: 'visible' });
+            assert.equal(await sending.locator('.dot-spinner__dot').count(), 8);
+        } finally {
+            delayedResponse.release();
+            delayedResponse = null;
+        }
         await page.getByText(/could not confirm delivery/).waitFor();
+        assert.equal(await sending.isVisible(), false);
         assert.equal(await page.locator('[data-sent]').count(), 0);
         await page.locator('.contact-send').tap();
         await page.locator('.contact-send[data-sent]').waitFor();
+        assert.equal(await sending.isVisible(), false);
         assert.equal(sent, 2);
         console.log(
-            'Static sample suppression, WhatsApp, email link, mocked delivery failure and retry passed.'
+            'Static delivery, delayed refresh, reduced motion, mocked delivery failure and retry passed.'
         );
     } finally {
         await browser?.close();

@@ -32,6 +32,10 @@ function linkpage(string $name, array $params = []): string {
     return $params ? $path.'?'.http_build_query($params) : $path;
 }
 
+function quoteUrl(array $params = []): string {
+    return linkpage('Get a Quote', $params).(isset($params['service']) ? '#personal-enquiry' : '#quote-form');
+}
+
 function siteRoutes(array $inventory): Generator {
     global $pages, $policies, $travelServices;
 

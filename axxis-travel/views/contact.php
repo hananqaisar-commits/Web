@@ -77,5 +77,6 @@
                 </span>
             </span>
         </button>
+        <?php enquiryFeedback() ?>
     </form>
 </div>

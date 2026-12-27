@@ -39,7 +39,13 @@ function raisedActionLabel(string $text): void { ?>
     <span class="raised-action__top"><?=h($text)?><?php icon('arrow')?></span>
 <?php }
 function quoteLink(string $text, array $params = [], string $class = ''): void { ?>
-    <a class="btn raised-action <?=h($class)?>" href="<?=h(linkpage('Get a Quote',$params))?>"><?php raisedActionLabel($text) ?></a>
+    <a class="btn raised-action <?=h($class)?>" href="<?=h(quoteUrl($params))?>"><?php raisedActionLabel($text) ?></a>
+<?php }
+function loadingDots(): void { ?>
+    <!-- From Uiverse.io by javierBarroso -->
+    <span class="dot-spinner" aria-hidden="true">
+        <?php for ($dot = 0; $dot < 8; $dot++): ?><span class="dot-spinner__dot"></span><?php endfor ?>
+    </span>
 <?php }
 function enquirySubmitButton(): void { ?>
     <!--
@@ -146,7 +152,7 @@ function card(array $p): void {
     $return = $catalogSection === null ? [] : ['from' => $page];
     $url = $listed
         ? linkpage('Package', ['id' => $p['id']] + $return)
-        : linkpage('Get a Quote', ['category' => $p['category']]);
+        : quoteUrl(['category' => $p['category']]);
     ?>
     <article class="package-tile" <?php if ($listed && $catalogSection !== null): ?>
         data-airport="<?=h($p['airport'])?>" data-category="<?=h($p['category'])?>" data-price="<?=h($p['price'])?>"

@@ -37,8 +37,11 @@
     if (!options) return;
     const form = options.closest('form');
     const button = form.querySelector('button[type=submit]');
-    const status = options.querySelector('[role=status]');
-    const draft = options.querySelector('textarea');
+    const feedback = form.querySelector('.enquiry-feedback');
+    const spinner = feedback.querySelector('.enquiry-loader');
+    const status = feedback.querySelector('[role=status]');
+    const correction = feedback.querySelector('.enquiry-correct');
+    const draft = feedback.querySelector('textarea');
     const direct = options.dataset.direct === '1';
     const mail = options.dataset.email;
     const fields = form.elements;
@@ -55,9 +58,32 @@
         }
     }
     let pending = false;
-    button.disabled = false;
-    form.addEventListener('input', () => {
+    let invalidField;
+
+    function showValidation() {
+        invalidField = null;
+        for (const field of fields) {
+            if (!field.willValidate) continue;
+            if (field.validity.valid) {
+                field.removeAttribute('aria-invalid');
+            } else {
+                field.setAttribute('aria-invalid', 'true');
+                invalidField ??= field;
+            }
+        }
+        correction.hidden = !invalidField;
+        if (!invalidField) return false;
+        const label = invalidField.labels?.[0];
+        const fieldName = label?.firstChild.textContent.trim().replace(/\s*\*$/, '');
+        status.textContent = (fieldName ? fieldName + ': ' : '') + invalidField.validationMessage;
+        return true;
+    }
+
+    correction.addEventListener('click', () => invalidField?.focus());
+    form.addEventListener('input', (event) => {
+        if (event.target === draft) return;
         if (pending) return;
+        if (invalidField && showValidation()) return;
         button.removeAttribute('data-sent');
         button.disabled = false;
         status.textContent = '';
@@ -67,18 +93,36 @@
     function showDraft(body) {
         draft.value = body;
         draft.hidden = false;
-        draft.focus();
-        draft.select();
-        status.textContent = 'Your draft is ready. Copy it and send it from your preferred app.';
+        status.textContent = 'Your draft is ready below. Copy it and send it from your preferred app.';
     }
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (pending || button.disabled) return;
+        if (showValidation()) return;
         const data = Object.fromEntries(new FormData(form));
         if (data.company_website || data.consent !== '1') return;
-        if (direct) await submitEnquiry(data);
-        else await prepareDraft(data);
+        if (direct && !data['cf-turnstile-response']) {
+            status.textContent = 'Please complete the security check before sending.';
+            return;
+        }
+        pending = true;
+        status.textContent = direct ? 'Sending your enquiry…' : '';
+        const reveal = setTimeout(() => {
+            if (!direct) status.textContent = 'Preparing your enquiry…';
+            spinner.hidden = false;
+        }, 160);
+        try {
+            if (direct) await submitEnquiry(data);
+            else await prepareDraft(data);
+        } finally {
+            clearTimeout(reveal);
+            spinner.hidden = true;
+            pending = false;
+        }
     });
+    // Check the native constraints without moving focus away from the submit button.
+    form.noValidate = true;
+    button.disabled = false;
 
     async function prepareDraft(data) {
         const subject = 'Axxis Travel enquiry – ' + data.topic;
@@ -114,13 +158,8 @@
     }
 
     async function submitEnquiry(data) {
-        if (!data['cf-turnstile-response']) {
-            status.textContent = 'Please complete the security check before sending.';
-            return;
-        }
-        pending = button.disabled = true;
+        button.disabled = true;
         button.setAttribute('data-sending', '');
-        status.textContent = 'Sending your enquiry…';
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
@@ -138,7 +177,6 @@
             status.textContent =
                 'We could not confirm delivery. Please check your details or use another contact method.';
         } finally {
-            pending = false;
             button.removeAttribute('data-sending');
             window.turnstile?.reset();
         }

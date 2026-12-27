@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const site = 'http://127.0.0.1:18910';
+const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
 (async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN || undefined });
     const errors = [];
@@ -57,7 +57,7 @@ const site = 'http://127.0.0.1:18910';
                 assert.match(await p.locator('.catalog-preferences').innerText(), /Madinah.*3 pilgrims/);
                 await p.locator('.package-card').first().click();
                 await p.locator('.package-detail-actions .raised-action').click();
-                await p.waitForSelector('.quote');
+                await p.waitForFunction(() => document.querySelector('.quote')?.noValidate);
                 for (const [key, value] of Object.entries({
                     adults: '3',
                     destination: 'Madinah',
@@ -68,6 +68,7 @@ const site = 'http://127.0.0.1:18910';
             }
             await p.goto(site + '/umrah-packages/');
             await check();
+            await p.waitForFunction(() => document.querySelector('.results')?.children.length === 8);
             assert.equal(await p.locator('.results .package-card').count(), 8);
             await p.locator('.catalog-pagination .next').click();
             assert.match(await p.locator('.catalog-count').innerText(), /9–16 of 77/);
@@ -94,10 +95,9 @@ const site = 'http://127.0.0.1:18910';
             await check();
             assert.equal(await p.locator('.detail .package-like').getAttribute('aria-pressed'), 'true');
             await p.locator('a.back').click();
-            await p.waitForSelector('#package-results');
-            assert.equal(await p.inputValue('#package-name'), 'Family Comfort');
+            await p.waitForFunction(() => document.querySelector('#package-name')?.value === 'Family Comfort');
             await p.goto(site + '/umrah-packages/?stars=5&nights=7&party=2');
-            assert(await p.locator('.results article').count());
+            await p.waitForFunction(() => document.querySelector('[name=stars]:checked')?.value === '5');
             assert.equal(
                 await p
                     .locator('.results article:not([data-stars="5"][data-nights="7"][data-party="2"])')
@@ -118,20 +118,50 @@ const site = 'http://127.0.0.1:18910';
             ]) {
                 await p.goto(site + '/' + path + '/');
                 await check();
+                await p.waitForFunction(() => document.querySelector('.enquiry-feedback')?.closest('form').noValidate);
                 assert.equal(await p.locator('form button[type=submit]').isEnabled(), true);
             }
-            if (width === 390) {
-                await p.goto(site + '/contact-us/');
+            if (width === 390 || width === 1366) {
+                await p.goto(site + '/');
+                await p.locator('.hero-contact').click();
+                await p.waitForURL('**/contact-us/#contact-message');
+                await p.waitForFunction(() => document.querySelector('#contact-message')?.noValidate);
+                assert(await p.evaluate(() => scrollY > 0));
+                const submit = p.locator('.contact-send');
+                const feedback = p.locator('.enquiry-feedback');
+                await p.evaluate(() => {
+                    Object.defineProperty(navigator, 'clipboard', {
+                        value: { writeText: () => Promise.reject(new Error('Clipboard unavailable')) },
+                    });
+                });
+                const activate = () => width === 390 ? submit.tap() : submit.click();
+                const scrollPosition = () => p.evaluate(() => scrollY);
+                await submit.scrollIntoViewIfNeeded();
+                const invalidScroll = await scrollPosition();
+                await activate();
+                assert.match(await feedback.getByRole('status').innerText(), /full name/i);
+                assert.equal(await scrollPosition(), invalidScroll);
+                assert.equal(await p.locator('[name=name]').getAttribute('aria-invalid'), 'true');
+                await feedback.getByRole('button', { name: 'Go to field' }).click();
+                assert.equal(await p.evaluate(() => document.activeElement.name), 'name');
                 await p.fill('[name=name]', 'QA');
                 await p.fill('[name=email]', 'test@example.invalid');
                 await p.fill('[name=message]', 'Test message');
                 await p.check('[name=consent]');
-                await p.locator('.contact-send').tap();
-                await p.waitForFunction(
-                    () => document.querySelector('.delivery-options [role=status]').textContent.length
-                );
-                assert.match(await p.locator('.delivery-options [role=status]').innerText(), /copied|draft/i);
-                assert.equal(p.url(), site + '/contact-us/');
+                await submit.scrollIntoViewIfNeeded();
+                const draftScroll = await scrollPosition();
+                await activate();
+                await feedback.getByRole('textbox', { name: 'Enquiry draft' }).waitFor();
+                assert.equal(await scrollPosition(), draftScroll);
+                assert.equal(p.url(), site + '/contact-us/#contact-message');
+                await p.locator('.contact-quote-link').click();
+                await p.waitForURL('**/get-a-quote/#quote-form');
+                const quoteSubmit = p.locator('#quote-form button[type=submit]');
+                await quoteSubmit.scrollIntoViewIfNeeded();
+                const quoteScroll = await scrollPosition();
+                await quoteSubmit.click();
+                assert.match(await p.getByRole('status').innerText(), /name/i);
+                assert.equal(await scrollPosition(), quoteScroll);
             }
             console.log('Static layout, package navigation, filters, likes and forms passed at', width);
             await p.close();
