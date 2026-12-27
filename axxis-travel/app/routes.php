@@ -18,6 +18,7 @@ function slug(string $name): string {
 function linkpage(string $name, array $params = []): string {
     $path = match ($name) {
         'Home' => '/',
+        'Contact Us' => '/contact/',
         'Package' => '/package/'.$params['id'].'/',
         'Get a Quote' => match (true) {
             isset($params['package']) => '/package/'.$params['package'].'/quote/',

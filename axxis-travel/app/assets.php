@@ -13,6 +13,8 @@ function coverPath(string $photo): string {
 }
 
 function publishAssets(array $inventory): void {
+    publish(HOME_SHARE_IMAGE, file_get_contents(dirname(__DIR__).HOME_SHARE_IMAGE));
+
     // Only publish artwork that can be used by this build, including quote-only fallback cards.
     $photos = ['hero-arch', 'hero-haram', 'hero-haram-sm', 'hero-sky', 'makkah-portrait', 'madinah', 'tower'];
     $covers = $inventory ? array_column($inventory, 'photo') : ['courtyard', 'hotels'];

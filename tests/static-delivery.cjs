@@ -114,7 +114,7 @@ function build(env) {
             assert.equal(await loader.isVisible(), false);
         }
         build({ PUBLIC_TURNSTILE_SITE_KEY: 'fixture' });
-        await page.goto(origin + '/contact-us/');
+        await page.goto(origin + '/contact/');
         await page.fill('[name=name]', 'QA');
         await page.fill('[name=email]', 'qa@example.invalid');
         await page.fill('[name=message]', 'Test message');

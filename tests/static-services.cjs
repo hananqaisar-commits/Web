@@ -77,10 +77,10 @@ async function checkLayout(page, expected) {
                     'https://find-and-update.company-information.service.gov.uk/company/17582867'
                 );
                 assert.equal(await plan.getAttribute('href'), '/get-a-quote/#quote-form');
-                assert.equal(await contact.getAttribute('href'), '/contact-us/#contact-message');
+                assert.equal(await contact.getAttribute('href'), '/contact/#contact-message');
                 if (width === 390) {
                     await contact.tap();
-                    await page.waitForURL('**/contact-us/#contact-message');
+                    await page.waitForURL('**/contact/#contact-message');
                 } else {
                     await plan.click();
                     await page.waitForURL('**/get-a-quote/#quote-form');

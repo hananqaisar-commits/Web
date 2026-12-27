@@ -5,6 +5,8 @@ ErrorDocument 404 /404.html
 ErrorDocument 500 /500.html
 ErrorDocument 503 /503.html
 
+RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
+
 <FilesMatch "^\.|\.(?:php|ini|log|sql|bak|key|pem|zip)$">
     Require all denied
 </FilesMatch>
@@ -18,7 +20,7 @@ ErrorDocument 503 /503.html
     <FilesMatch "\.(html|xml|txt)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
-    <FilesMatch "\.(css|js|webp|svg)$">
+    <FilesMatch "\.(css|js|jpg|webp|svg)$">
         Header set Cache-Control "public, max-age=3600, must-revalidate"
     </FilesMatch>
     <FilesMatch "\.woff2$">

@@ -72,6 +72,7 @@ with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, HOSTINGER_R
         except ValueError as error:
             assert str(error) == "bad release"
         assert [call.args[0]["run"] for call in smoke.call_args_list] == ["101", "100"]
+        assert smoke.call_args.kwargs == {"restoring": True}
     assert index.read_text() == "Site 100" and not (live / "package/101").exists()
     bundle(102)
     with patch.object(hostinger, "verify_live"):

@@ -53,7 +53,7 @@ def remote(ssh, action, identifier="", digest=""):
 def restore(ssh, identifier):
     previous = remote(ssh, "rollback", identifier)
     print("Prior snapshot restored. Checking HTTPS.", flush=True)
-    verify_live(previous)
+    verify_live(previous, restoring=True)
 
 
 def publish(ssh):

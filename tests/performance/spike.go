@@ -19,7 +19,7 @@ func main() {
 	if err != nil || n < 1 || n > 10000 {
 		panic("use 1 to 10000 clients")
 	}
-	routes := []string{"/", "/hotels/", "/assets/style.css", "/package/airport-london-3star-7n/", "/about-us/", "/contact-us/", "/umrah-packages/", "/assets/images/makkah-portrait.webp"}
+	routes := []string{"/", "/hotels/", "/assets/style.css", "/package/airport-london-3star-7n/", "/about-us/", "/contact/", "/umrah-packages/", "/assets/images/makkah-portrait.webp"}
 	var ready, done sync.WaitGroup
 	ready.Add(n)
 	done.Add(n)

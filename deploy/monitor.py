@@ -20,7 +20,7 @@ def probe(origin):
     for path, expected, marker in [
         ("/", 200, b"Axxis Travels"),
         ("/umrah-packages/", 200, b"package-results"),
-        ("/contact-us/", 200, b"contact-message"),
+        ("/contact/", 200, b"contact-message"),
         ("/sitemap.xml", 200, b"<urlset"),
         ("/get-a-quote/", 200, b'id="quote-form"'),
         ("/release.json", 200, b'"commit"'),

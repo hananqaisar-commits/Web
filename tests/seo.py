@@ -57,8 +57,20 @@ for page in root.rglob('*.html'):
         continue
     url = origin + '/' + str(page.relative_to(root)).removesuffix('index.html')
     assert data.canonical == [url] and data.meta['og:url'] == url, page
-    assert data.meta['og:title'] and data.meta['description'] == data.meta['og:description'], page
-    assert (root / urlsplit(data.meta['og:image']).path.lstrip('/')).is_file(), page
+    assert data.meta['og:title'] and data.meta['og:description'], page
+    image_url = urlsplit(data.meta['og:image'])
+    assert image_url.scheme == 'https' and image_url.netloc == urlsplit(origin).netloc, page
+    image = root / image_url.path.lstrip('/')
+    assert image.is_file(), page
+    if page == root / 'index.html':
+        assert data.meta['og:title'] == 'Axxis Travels | Umrah Packages from the UK'
+        assert data.meta['og:image:alt']
+        assert data.meta['og:image:type'] == 'image/jpeg'
+        assert (data.meta['og:image:width'], data.meta['og:image:height']) == ('1200', '630')
+        assert data.meta['twitter:card'] == 'summary_large_image'
+        assert image.read_bytes().startswith(b'\xff\xd8') and image.stat().st_size < 300_000
+    else:
+        assert data.meta['description'] == data.meta['og:description'], page
     assert (url in urls and production) == ('noindex' not in data.meta.get('robots','')), page
     seen.add(url)
 assert set(urls) <= seen

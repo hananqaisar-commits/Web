@@ -26,7 +26,7 @@ with TemporaryDirectory() as temp:
         port = sock.getsockname()[1]
     origin = f"http://127.0.0.1:{port}"
     modules = "\n".join(f"LoadModule {name}_module /usr/lib/apache2/modules/mod_{name}.so"
-                        for name in ("mpm_event", "authz_core", "mime", "dir", "headers", "autoindex"))
+                        for name in ("mpm_event", "authz_core", "mime", "dir", "headers", "autoindex", "alias"))
     config = root / "apache.conf"
     config.write_text(f"""
 ServerRoot "{root}"
@@ -54,6 +54,9 @@ DocumentRoot "{web}"
                     raise
                 time.sleep(0.1)
         release.smoke(origin, release.release_marker())
+        for path in ("/contact", "/contact-us", "/contact-us/", "/contact-us/index.html"):
+            headers, _ = release.read_url(origin, path, 301)
+            assert headers["Location"] == origin + "/contact/", path
         release.read_url(origin, "/.htaccess", 403)
         release.read_url(origin, "/assets/", 403)
         release.read_url(origin, "/_routes.json", 404)

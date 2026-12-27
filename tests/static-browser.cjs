@@ -128,7 +128,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
             await p.locator('[data-no-results] [data-clear-filters]').click();
             assert.equal(await p.locator('.results article').count(), 8);
             for (const path of [
-                'contact-us',
+                'contact',
                 'get-a-quote',
                 'b2b-travel-agents',
                 'get-a-quote/hotels',
@@ -143,7 +143,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
             if (width === 390 || width === 1366) {
                 await p.goto(site + '/');
                 await p.locator('.hero-contact').click();
-                await p.waitForURL('**/contact-us/#contact-message');
+                await p.waitForURL('**/contact/#contact-message');
                 await p.waitForFunction(() => document.querySelector('#contact-message')?.noValidate);
                 assert(await p.evaluate(() => scrollY > 0));
                 const submit = p.locator('.contact-send');
@@ -173,7 +173,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await feedback.getByRole('textbox', { name: 'Enquiry draft' }).waitFor();
                 assert.equal(await p.locator('.enquiry-toast strong').innerText(), 'Draft ready');
                 assert.equal(await scrollPosition(), draftScroll);
-                assert.equal(p.url(), site + '/contact-us/#contact-message');
+                assert.equal(p.url(), site + '/contact/#contact-message');
                 await p.locator('.contact-quote-link').click();
                 await p.waitForURL('**/get-a-quote/#quote-form');
                 const quoteSubmit = p.locator('#quote-form button[type=submit]');

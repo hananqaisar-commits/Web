@@ -1,5 +1,9 @@
 <?php
 
+const HOME_SHARE_IMAGE = '/assets/images/axxis-social-preview.jpg';
+const HOME_SHARE_TITLE = 'Axxis Travels | Umrah Packages from the UK';
+const HOME_SHARE_DESCRIPTION = 'Compare Umrah packages from UK airports and request a personalised quote for your stay in Makkah and Madinah.';
+
 // Production builds use the same validated origin as the release smoke test.
 function searchSettings(): array {
     $origin = rtrim(getenv('PRODUCTION_URL') ?: '', '/');
@@ -35,6 +39,7 @@ function pageMetadata(string $page, ?array $package, string $service, ?array $se
         default => 'Read the Axxis Travels '.strtolower($page).' page and find how to contact our team.',
     };
     $image = match (true) {
+        $page === 'Home' => HOME_SHARE_IMAGE,
         $package !== null => coverPath(packagePhoto($package)).'.webp',
         $servicePage !== null => '/assets/images/services/'.$servicePage['hero'].'-1080.webp',
         default => '/assets/images/madinah.webp',

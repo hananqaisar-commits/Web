@@ -63,7 +63,8 @@ def public_files():
             continue
         allowed = re.fullmatch(
             r"(?:[a-z0-9-]+/)*index\.html|(?:404|500|503)\.html|robots\.txt|sitemap\.xml"
-            r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt",
+            r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt"
+            r"|assets/images/axxis-social-preview\.jpg",
             name,
         )
         require(allowed and path.is_file(), f"Unexpected file in public build: {name}")
@@ -78,7 +79,7 @@ def package():
     origin = production_url()
     check_catalogue()
     require(f"Sitemap: {origin}/sitemap.xml" in (DIST / "robots.txt").read_text(), "Preview build detected.")
-    contact = (DIST / "contact-us/index.html").read_text()
+    contact = (DIST / "contact/index.html").read_text()
     email = checked_env("PUBLIC_EMAIL", r"[a-zA-Z0-9._+-]+@axxistravel\.com")
     require(f'href="mailto:{email}"' in contact and f'data-email="{email}"' in contact,
             "Missing public enquiry address in contact page.")
@@ -107,7 +108,7 @@ def read_url(origin, path, status=200):
         return response.headers, response.read(4 * 1024 * 1024)
 
 
-def smoke(origin, expected):
+def smoke(origin, expected, *, restoring=False):
     release_id = f"{expected['run']}-{expected['attempt']}"
     headers, body = read_url(origin, f"/release.json?run={release_id}")
     require(json.loads(body) == expected, "The requested release is not being served.")
@@ -121,32 +122,43 @@ def smoke(origin, expected):
         "/hotels/": b"service-hotels",
         "/visa-assistance/": b"service-visa",
         "/umrah-packages/": b"catalog-page",
-        "/contact-us/": b'id="contact-message"',
         "/get-a-quote/": b'id="quote-form"',
     }
+    contact_path = "/contact/"
     for path, marker in pages.items():
         headers, body = read_url(origin, path)
         require(marker in body, f"{path} is missing the expected content.")
         require(headers.get("X-Content-Type-Options") == "nosniff", f"Missing nosniff at {path}")
         require(headers.get("Content-Security-Policy"), f"Missing Content Security Policy at {path}")
         if path == "/":
+            preview = "/assets/images/axxis-social-preview.jpg"
+            if not restoring:
+                require(f'property="og:image" content="{ORIGIN}{preview}"'.encode() in body, "Missing homepage share image.")
+                image_headers, image = read_url(origin, preview)
+                require(image_headers.get_content_type() == "image/jpeg" and image.startswith(b"\xff\xd8"),
+                        "Homepage share image was not served as a JPEG.")
             stylesheet = re.search(rb'href="(/assets/style\.css\?v=([a-f0-9]{12}))"', body)
             require(stylesheet, "Missing versioned stylesheet.")
             css_headers, css = read_url(origin, stylesheet[1].decode())
             require(hashlib.sha256(css).hexdigest()[:12] == stylesheet[2].decode(), "Stale stylesheet.")
             require("max-age=" in css_headers.get("Cache-Control", ""), "Missing asset cache policy.")
-        if path == "/contact-us/":
-            require(b"mailto:" in body and b'data-direct="0"' in body, "Missing static enquiry channel.")
+        if restoring and path == "/sitemap.xml" and f"<loc>{ORIGIN}/contact-us/</loc>".encode() in body:
+            contact_path = "/contact-us/"
+    headers, contact = read_url(origin, contact_path)
+    require(b'id="contact-message"' in contact and b"mailto:" in contact and b'data-direct="0"' in contact,
+            "Missing static enquiry channel.")
+    require(headers.get("X-Content-Type-Options") == "nosniff" and headers.get("Content-Security-Policy"),
+            "Missing contact page security headers.")
     _, missing = read_url(origin, "/axxis-release-smoke-missing-page/", 404)
     require(b"Page not found | Axxis Travels" in missing, "Missing branded 404.")
     print(f"Verified release {release_id} on {origin}. No enquiries sent.")
 
 
-def verify_live(expected):
+def verify_live(expected, *, restoring=False):
     origin = production_url()
     for attempt in range(5):
         try:
-            smoke(origin, expected)
+            smoke(origin, expected, restoring=restoring)
             return
         except (ValueError, URLError, TimeoutError, OSError) as error:
             if attempt == 4:

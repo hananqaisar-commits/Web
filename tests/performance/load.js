@@ -2,7 +2,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 const vus = Number(__ENV.USERS || 100);
-const paths = ['/', '/umrah-packages/', '/package/airport-london-3star-7n/', '/contact-us/',
+const paths = ['/', '/umrah-packages/', '/package/airport-london-3star-7n/', '/contact/',
     '/about-us/', '/assets/images/makkah-portrait.webp', '/assets/style.css', '/hotels/'];
 export const options = {
     discardResponseBodies: true,
