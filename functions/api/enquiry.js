@@ -25,9 +25,15 @@ const quote = {
     transport: 20,
 };
 const personal = { ...contact, ...shared, country: 80, dates: 120, services: 180, reply: 12 };
+const airportQuote = { ...contact, airport: 100, month: 9, days: 2, persons: 2 };
+const months = new Set([
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+]);
 const topics = new Map([
     ['Contact Us', contact],
     ['Umrah', quote],
+    ['Airport Quote', airportQuote],
     ['B2B Travel Agents', quote],
     ['International Tours', personal],
     ['Visa Assistance', personal],
@@ -59,6 +65,10 @@ function valid(data) {
     if (!data.name?.trim() || !data.email || !email.test(data.email)) return false;
     if (data.phone && !/^[+0-9 ().-]{6,40}$/.test(data.phone)) return false;
     if (schema === contact) return !!data.message?.trim();
+    if (schema === airportQuote) {
+        return !!data.phone && !!data.airport?.trim() && months.has(data.month) &&
+            ['7', '10', '14'].includes(data.days) && /^(?:[1-9]|1[0-9]|20)$/.test(data.persons);
+    }
     if (!data.phone || !data.destination?.trim() || !/^[1-9]\d?$/.test(data.adults)) return false;
     for (const field of ['children', 'infants', 'makkah', 'madinah']) {
         if (data[field] && !/^\d{1,2}$/.test(data[field])) return false;

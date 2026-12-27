@@ -852,12 +852,12 @@ a.whatsapp-action:is(:active,.touch-pressed){
   transition: background-color .3s, border-color .3s;
   touch-action: manipulation;
 }
-.package-tile > .package-like {
+.package-card-shell > .package-like {
   position: absolute;
   z-index: 1;
   inset: auto auto 10px 12px;
 }
-.package-tile:has(> .package-like:not([hidden])) .card-copy { padding-bottom: calc(.75em + 52px); }
+.package-card-shell:has(> .package-like:not([hidden])) .card-copy { padding-bottom: calc(.75em + 52px); }
 .package-like__hearts {
   position: relative;
   display: grid;
@@ -960,7 +960,6 @@ a.whatsapp-action:is(:active,.touch-pressed){
     transition-duration: .14s;
   }
 
-.catalog-pagination[hidden],.catalog-pagination a[hidden],.results[hidden],.catalog-count[hidden],.catalog-note[hidden],.catalog-preferences[hidden]{display:none}
 
 .page-loading{
   position:fixed;z-index:35;inset-block-end:max(16px,env(safe-area-inset-bottom));
@@ -969,7 +968,6 @@ a.whatsapp-action:is(:active,.touch-pressed){
   border-radius:99px;box-shadow:var(--shadow);font-size:.9rem;
 }
 .page-loading .dot-spinner{width:30px;height:30px}
-.page-loading[hidden]{display:none}
 /* From Uiverse.io by javierBarroso */
 .dot-spinner{position:relative;display:block;flex:none;width:24px;height:24px}
 .dot-spinner__dot{position:absolute;inset:0;display:flex;align-items:center;transform:rotate(calc(var(--dot-index, 0) * 45deg))}

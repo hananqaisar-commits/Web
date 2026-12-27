@@ -141,3 +141,14 @@
   .booking-choice-body,.booking-choice-header{padding-inline:10px}
   .calendar-grid,.calendar-days{gap:2px}
 }
+.hero-registration {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--wine);
+    font-size: clamp(12px, 1vw, 16px);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

@@ -14,7 +14,7 @@ $defaults = [
 if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
 ?>
 <?php if ($package): ?>
-    <h2><?=h($package['title'])?> · <?=$sample?'Example price':'From'?> <?=price($package['price'])?></h2>
+    <h2><?=h($package['title'])?> · <?=$sample?'Example price':'From'?> <?=h(packagePrice($package))?></h2>
     <?php if ($sample): ?><p class="catalog-note">Sample itinerary. We’ll use this as a guide when preparing your actual quote.</p><?php endif ?>
 <?php endif ?>
 <p>Ask for availability and a personalised price at no charge. Sending an enquiry does not make a booking.</p>
@@ -30,7 +30,7 @@ if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
     </div>
     <h2>Travel preferences</h2>
     <div class="fields">
-        <label>Departure airport<select name="airport"><?php options($airports,$package['airport'] ?? '')?></select></label>
+        <label>Departure airport<select name="airport" required><option value="">Select an airport</option><?php options($airports,$package['airport'] ?? '')?></select></label>
         <label>Destination<select name="destination"><?php options($destinations)?></select></label>
         <label>Travel date<input type="date" name="date" min="<?=date('Y-m-d')?>"></label>
         <?php foreach (['adults'=>'Adults','children'=>'Children','infants'=>'Infants','makkah'=>'Makkah nights','madinah'=>'Madinah nights','budget'=>'Budget (£)'] as $key=>$label): ?>

@@ -1,0 +1,113 @@
+.package-tile {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.package-card-shell {
+  display: flex;
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+
+:is(.results, .track):has(.package-disclosure[open]) {
+  align-items: start;
+}
+
+.package-disclosure {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  overflow-wrap: anywhere;
+}
+
+.package-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: inherit;
+  color: var(--wine);
+  font-size: .93rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.package-disclosure > summary > .icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .package-disclosure > summary:hover { background: #f4dfcc; }
+}
+
+.package-disclosure[open] > summary {
+  background: #f4dfcc;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.package-disclosure__body {
+  padding: 0 14px 14px;
+}
+
+.package-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: .92rem;
+}
+
+.package-facts li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.package-disclosure__note {
+  margin-top: 12px;
+  font-size: .9rem;
+  line-height: 1.48;
+  color: #633b2d;
+}
+
+.package-disclosure__price {
+  display: grid;
+  gap: 1px;
+  margin-block: 12px;
+  color: var(--wine);
+}
+
+.package-disclosure__price > span {
+  font-size: .8rem;
+}
+
+.package-disclosure__price > strong {
+  font: 630 clamp(23px, 2.35vw, 32px)/1.1 var(--serif);
+}
+
+.package-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  gap: 9px;
+}
+
+.package-contact .package-call,
+.package-contact .package-whatsapp {
+  justify-content: center;
+  padding-inline: 9px;
+  font: 640 .875rem/1.2 "DM Sans", Arial, sans-serif;
+}
+
+.package-contact .package-quote {
+  grid-column: 1 / -1;
+}
+
+.detail .package-disclosure {
+  max-width: 42rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .package-disclosure > summary > .icon { transition: none; }
+}

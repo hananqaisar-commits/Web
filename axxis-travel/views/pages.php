@@ -16,14 +16,17 @@ if ($catalogSection !== null): ?>
             <p class="eyebrow"><?=!empty($package['sample'])?'Sample itinerary':h($package['category'])?></p>
             <h1><?=h($package['title'])?></h1>
             <?php hotelStars((int)($package['hotel_stars']??0)) ?>
-            <p><?=h($package['airport'].' · '.$package['nights'].' nights')?></p>
+            <p><?=h(($package['airport'] ?? 'UK departure').' · '.$package['nights'].' nights')?></p>
             <?php if (isset($package['party_size'])): ?><p><?php icon('people') ?> <?=h(partyLabel((int)$package['party_size']))?></p><?php endif ?>
-            <h2><?=!empty($package['sample'])?'Example price':'From'?> <?=price($package['price'])?></h2>
+            <h2><?=!empty($package['sample'])?'Example price':'From'?> <?=h(packagePrice($package))?></h2>
             <p class="catalog-note">Cover image is illustrative.<?php if (!empty($package['sample'])): ?> Request a quote for actual prices, dates and inclusions.<?php endif ?></p>
-            <p><?=nl2br(h($package['details']))?></p>
+            <?php packageDisclosure($package) ?>
             <div class="package-detail-actions">
                 <?php quoteLink(empty($package['sample'])?'Enquire now':'Request a tailored quote', ['package'=>$package['id']]) ?>
-                <?php packageWhatsapp(false,$package) ?>
+                <?php if (isset($contactMethods['phone'])): ?>
+                    <a class="btn package-call" href="<?=h($contactMethods['phone'][2])?>"><?php icon('phone') ?> Call</a>
+                <?php endif ?>
+                <?php if ($whatsappUrl) packageWhatsapp(false, $package); ?>
                 <?php packageLike($package) ?>
             </div>
         </div>

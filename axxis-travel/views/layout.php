@@ -1,5 +1,5 @@
 <?php
-$hasEnquiry = in_array($page, ['Contact Us', 'Get a Quote', 'B2B Travel Agents'], true);
+$hasEnquiry = $catalogSection !== null || in_array($page, ['Contact Us', 'Get a Quote', 'B2B Travel Agents'], true);
 $pageStyles = match (true) {
     $home => 'home-extras.css',
     $page === 'About Us' => 'about.css',
@@ -26,6 +26,12 @@ $description = $servicePage['intro'] ?? match ($page) {
     <link rel="stylesheet" href="<?=assetUrl('style.css')?>">
     <?php if ($pageStyles): ?>
     <link rel="stylesheet" href="<?=assetUrl($pageStyles)?>">
+    <?php endif ?>
+    <?php if ($catalogSection !== null): ?>
+    <link rel="stylesheet" href="<?=assetUrl('enquiry.css')?>">
+    <?php endif ?>
+    <?php if ($home || $catalogSection !== null || $page === 'Package'): ?>
+    <link rel="stylesheet" href="<?=assetUrl('package-details.css')?>">
     <?php endif ?>
     <link rel="preload" href="/assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script defer src="<?=assetUrl('page-loading.js')?>"></script>

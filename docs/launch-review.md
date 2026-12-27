@@ -2,13 +2,12 @@
 
 ## Content and licences
 
-[Asset register](asset-register.csv) records the files shipped or retained in the source tree, the inline icon paths and two text symbols. Each digest covers the file, the SVG path string or the UTF-8 character. The local font binaries match Fontsource Variable 5.3.1. Keep the two SIL OFL licences. The three SVG glyphs match the original digital RGB files from the [Meta WhatsApp pack](https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/). The site switches between the supplied green and white files. Meta has not endorsed the site or the interaction.
+[Asset register](asset-register.csv) records the files shipped or retained in the source tree, the inline icon paths and two text symbols. Each digest covers the file, the SVG path string or the UTF-8 character. The local font binaries match Fontsource Variable 5.3.1. Keep the two SIL OFL licences. The two SVG glyphs match the original digital RGB files from the [Meta WhatsApp pack](https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/).
 
 Review the following before using assets commercially.
 
-- The original starter archive contained an identical `family.jpg`. Its photographer and permission are unknown. It is excluded from the static build.
 - The current logo uses the supplied PNG with the site’s burgundy palette. The original is retained in the asset register. The inline interface icons first appear in the project history. Confirm rights for the inline icons and clear the Axxis Travel name and mark.
-- Confirm the rights to use the supplied references for the [generated images](../axxis-travel/assets/images/README.md). Check architecture and religious details with the client. All 77 package covers are illustrations. Use verified hotel images and written permissions before representing specific accommodation.
+- Confirm the rights to use the supplied references for the [generated images](../axxis-travel/assets/images/README.md). Check architecture and religious details with the client. All 88 live package covers are illustrations. Use verified hotel images and written permissions before representing specific accommodation.
 - Keep sample prices labelled and turn off the demo catalogue on public hosts. Confirm live package availability, dates, inclusions, occupancy and the basis for each price. No customer reviews have been manufactured.
 
 ## Client decisions for the legal drafts

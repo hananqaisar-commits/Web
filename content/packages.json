@@ -1,1234 +1,2855 @@
 [
     {
-        "id": "sample-airport-1",
-        "title": "Economy Umrah · London Heathrow",
-        "category": "Economy",
+        "id": "airport-london-3star-7n",
+        "title": "3-star 7-night Umrah from London",
+        "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 2,
+        "party_size": null,
         "photo": "cover-01",
-        "airport": "London Heathrow",
-        "price": 629,
+        "airport": "London",
+        "price": 769,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-airport-2",
-        "title": "Classic Umrah · London Gatwick",
+        "id": "airport-london-3star-10n",
+        "title": "3-star 10-night Umrah from London",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-02",
+        "airport": "London",
+        "price": 760,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 5,
+        "madinah": 5,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "airport-london-4star-7n",
+        "title": "4-star 7-night Umrah from London",
         "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 2,
-        "photo": "cover-02",
-        "airport": "London Gatwick",
-        "price": 653,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-3",
-        "title": "Comfort Umrah · Manchester",
-        "category": "5-Star",
-        "hotel_stars": 5,
-        "party_size": 2,
+        "party_size": null,
         "photo": "cover-03",
-        "airport": "Manchester",
-        "price": 677,
+        "airport": "London",
+        "price": 815,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-airport-4",
-        "title": "Premium Umrah · Birmingham",
+        "id": "airport-london-3star-14n",
+        "title": "3-star 14-night Umrah from London",
         "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 2,
+        "party_size": null,
         "photo": "cover-04",
-        "airport": "Birmingham",
-        "price": 806,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "airport": "London",
+        "price": 735,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 7,
+        "madinah": 7,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-airport-5",
-        "title": "Economy Umrah · Edinburgh",
-        "category": "Economy",
+        "id": "airport-london-4star-10n",
+        "title": "4-star 10-night Umrah from London",
+        "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 2,
+        "party_size": null,
         "photo": "cover-05",
-        "airport": "Edinburgh",
-        "price": 830,
+        "airport": "London",
+        "price": 880,
+        "price_basis": "per_person",
         "nights": 10,
         "makkah": 5,
         "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-airport-6",
-        "title": "Classic Umrah · Glasgow",
+        "id": "airport-london-5star-7n",
+        "title": "5-star 7-night Umrah from London",
         "category": "5-Star",
         "hotel_stars": 5,
-        "party_size": 2,
+        "party_size": null,
         "photo": "cover-06",
-        "airport": "Glasgow",
-        "price": 854,
+        "airport": "London",
+        "price": 930,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "airport-birmingham-3star-7n",
+        "title": "3-star 7-night Umrah from Birmingham",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-07",
+        "airport": "Birmingham",
+        "price": 781,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "airport-birmingham-3star-10n",
+        "title": "3-star 10-night Umrah from Birmingham",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-08",
+        "airport": "Birmingham",
+        "price": 772,
+        "price_basis": "per_person",
         "nights": 10,
         "makkah": 5,
         "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-airport-7",
-        "title": "Premium Umrah · London Heathrow",
-        "category": "3-Star",
-        "hotel_stars": 3,
-        "party_size": 2,
-        "photo": "cover-07",
-        "airport": "London Heathrow",
-        "price": 1018,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-8",
-        "title": "Economy Umrah · London Gatwick",
-        "category": "Economy",
+        "id": "airport-birmingham-4star-7n",
+        "title": "4-star 7-night Umrah from Birmingham",
+        "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 2,
-        "photo": "cover-08",
-        "airport": "London Gatwick",
-        "price": 1042,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-9",
-        "title": "Classic Umrah · Manchester",
-        "category": "5-Star",
-        "hotel_stars": 5,
-        "party_size": 2,
+        "party_size": null,
         "photo": "cover-09",
-        "airport": "Manchester",
-        "price": 1066,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "airport": "Birmingham",
+        "price": 827,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-airport-10",
-        "title": "Comfort Umrah · Birmingham",
+        "id": "airport-birmingham-3star-14n",
+        "title": "3-star 14-night Umrah from Birmingham",
         "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 3,
+        "party_size": null,
         "photo": "cover-10",
         "airport": "Birmingham",
-        "price": 845,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "price": 747,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 7,
+        "madinah": 7,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-airport-11",
-        "title": "Premium Umrah · Edinburgh",
+        "id": "airport-birmingham-4star-10n",
+        "title": "4-star 10-night Umrah from Birmingham",
         "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 3,
+        "party_size": null,
         "photo": "cover-11",
-        "airport": "Edinburgh",
-        "price": 869,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-12",
-        "title": "Economy Umrah · Glasgow",
-        "category": "Economy",
-        "hotel_stars": 5,
-        "party_size": 3,
-        "photo": "cover-12",
-        "airport": "Glasgow",
-        "price": 893,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-13",
-        "title": "Comfort Umrah · London Heathrow",
-        "category": "3-Star",
-        "hotel_stars": 3,
-        "party_size": 3,
-        "photo": "cover-13",
-        "airport": "London Heathrow",
-        "price": 1022,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-14",
-        "title": "Premium Umrah · London Gatwick",
-        "category": "4-Star",
-        "hotel_stars": 4,
-        "party_size": 3,
-        "photo": "cover-14",
-        "airport": "London Gatwick",
-        "price": 1046,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-15",
-        "title": "Economy Umrah · Manchester",
-        "category": "Economy",
-        "hotel_stars": 5,
-        "party_size": 3,
-        "photo": "cover-15",
-        "airport": "Manchester",
-        "price": 1070,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-16",
-        "title": "Classic Umrah · Birmingham",
-        "category": "3-Star",
-        "hotel_stars": 3,
-        "party_size": 3,
-        "photo": "cover-16",
         "airport": "Birmingham",
-        "price": 1234,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "price": 892,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 5,
+        "madinah": 5,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-airport-17",
-        "title": "Comfort Umrah · Edinburgh",
-        "category": "4-Star",
-        "hotel_stars": 4,
-        "party_size": 3,
-        "photo": "cover-17",
-        "airport": "Edinburgh",
-        "price": 1258,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "airport"
-    },
-    {
-        "id": "sample-airport-18",
-        "title": "Premium Umrah · Glasgow",
+        "id": "airport-birmingham-5star-7n",
+        "title": "5-star 7-night Umrah from Birmingham",
         "category": "5-Star",
         "hotel_stars": 5,
-        "party_size": 3,
-        "photo": "cover-18",
-        "airport": "Glasgow",
-        "price": 1282,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "party_size": null,
+        "photo": "cover-12",
+        "airport": "Birmingham",
+        "price": 942,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
     },
     {
-        "id": "sample-airport-19",
-        "title": "Classic Umrah · London Heathrow",
+        "id": "airport-manchester-3star-7n",
+        "title": "3-star 7-night Umrah from Manchester",
         "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 4,
-        "photo": "cover-19",
-        "airport": "London Heathrow",
-        "price": 1061,
+        "party_size": null,
+        "photo": "cover-13",
+        "airport": "Manchester",
+        "price": 793,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-airport-20",
-        "title": "Comfort Umrah · London Gatwick",
+        "id": "airport-manchester-3star-10n",
+        "title": "3-star 10-night Umrah from Manchester",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-14",
+        "airport": "Manchester",
+        "price": 784,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 5,
+        "madinah": 5,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "airport-manchester-4star-7n",
+        "title": "4-star 7-night Umrah from Manchester",
         "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 4,
+        "party_size": null,
+        "photo": "cover-15",
+        "airport": "Manchester",
+        "price": 839,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "airport-manchester-3star-14n",
+        "title": "3-star 14-night Umrah from Manchester",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-16",
+        "airport": "Manchester",
+        "price": 759,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 7,
+        "madinah": 7,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "airport-manchester-4star-10n",
+        "title": "4-star 10-night Umrah from Manchester",
+        "category": "4-Star",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "cover-17",
+        "airport": "Manchester",
+        "price": 904,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 5,
+        "madinah": 5,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "airport-manchester-5star-7n",
+        "title": "5-star 7-night Umrah from Manchester",
+        "category": "5-Star",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "cover-18",
+        "airport": "Manchester",
+        "price": 954,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "airport-edinburgh-3star-7n",
+        "title": "3-star 7-night Umrah from Edinburgh",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-19",
+        "airport": "Edinburgh",
+        "price": 817,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "airport-edinburgh-3star-10n",
+        "title": "3-star 10-night Umrah from Edinburgh",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-20",
-        "airport": "London Gatwick",
-        "price": 1085,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "airport"
+        "airport": "Edinburgh",
+        "price": 808,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 5,
+        "madinah": 5,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-ramadan-1",
-        "title": "Early Ramadan · London Heathrow",
-        "category": "Ramadan",
-        "hotel_stars": 5,
-        "party_size": 4,
+        "id": "airport-edinburgh-4star-7n",
+        "title": "4-star 7-night Umrah from Edinburgh",
+        "category": "4-Star",
+        "hotel_stars": 4,
+        "party_size": null,
         "photo": "cover-21",
-        "airport": "London Heathrow",
-        "price": 849,
+        "airport": "Edinburgh",
+        "price": 863,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-ramadan-2",
-        "title": "Mid-Ramadan · London Gatwick",
-        "category": "Ramadan",
+        "id": "airport-edinburgh-3star-14n",
+        "title": "3-star 14-night Umrah from Edinburgh",
+        "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 4,
+        "party_size": null,
         "photo": "cover-22",
-        "airport": "London Gatwick",
-        "price": 978,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": "Edinburgh",
+        "price": 783,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 7,
+        "madinah": 7,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
     },
     {
-        "id": "sample-ramadan-3",
-        "title": "Last Ten Nights · Manchester",
-        "category": "Ramadan",
+        "id": "airport-edinburgh-4star-10n",
+        "title": "4-star 10-night Umrah from Edinburgh",
+        "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 4,
+        "party_size": null,
         "photo": "cover-23",
-        "airport": "Manchester",
-        "price": 1002,
+        "airport": "Edinburgh",
+        "price": 928,
+        "price_basis": "per_person",
         "nights": 10,
         "makkah": 5,
         "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-ramadan-4",
-        "title": "Ramadan and Eid · Birmingham",
-        "category": "Ramadan",
+        "id": "airport-edinburgh-5star-7n",
+        "title": "5-star 7-night Umrah from Edinburgh",
+        "category": "5-Star",
         "hotel_stars": 5,
-        "party_size": 4,
+        "party_size": null,
         "photo": "cover-24",
-        "airport": "Birmingham",
-        "price": 1026,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": "Edinburgh",
+        "price": 978,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm your preferred departure airport and travel dates when you request a quote.",
+        "sample": false,
+        "group": "airport",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
     },
     {
-        "id": "sample-ramadan-5",
-        "title": "Early Ramadan · Edinburgh",
-        "category": "Ramadan",
+        "id": "standard-october-3star-7n",
+        "title": "3-star 7-night Umrah in October",
+        "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 4,
+        "party_size": null,
         "photo": "cover-25",
-        "airport": "Edinburgh",
-        "price": 1190,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": null,
+        "price": 769,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "month": "October"
     },
     {
-        "id": "sample-ramadan-6",
-        "title": "Mid-Ramadan · Glasgow",
-        "category": "Ramadan",
-        "hotel_stars": 4,
-        "party_size": 4,
+        "id": "standard-april-3star-7n",
+        "title": "3-star 7-night Umrah in April",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-26",
-        "airport": "Glasgow",
-        "price": 1214,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": null,
+        "price": 769,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "month": "April"
     },
     {
-        "id": "sample-ramadan-7",
-        "title": "Ramadan and Eid · London Heathrow",
-        "category": "Ramadan",
-        "hotel_stars": 5,
-        "party_size": 4,
+        "id": "standard-february-3star-7n",
+        "title": "3-star 7-night Umrah in February",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-27",
-        "airport": "London Heathrow",
-        "price": 1238,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": null,
+        "price": 769,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "month": "February"
     },
     {
-        "id": "sample-ramadan-8",
-        "title": "Early Ramadan · London Gatwick",
-        "category": "Ramadan",
-        "hotel_stars": 3,
-        "party_size": 5,
+        "id": "standard-january-4star-7n",
+        "title": "4-star 7-night Umrah in January",
+        "category": "4-Star",
+        "hotel_stars": 4,
+        "party_size": null,
         "photo": "cover-28",
-        "airport": "London Gatwick",
-        "price": 1017,
+        "airport": null,
+        "price": 815,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "month": "January"
     },
     {
-        "id": "sample-ramadan-9",
-        "title": "Mid-Ramadan · Manchester",
-        "category": "Ramadan",
+        "id": "standard-february-4star-7n",
+        "title": "4-star 7-night Umrah in February",
+        "category": "4-Star",
         "hotel_stars": 4,
-        "party_size": 5,
+        "party_size": null,
         "photo": "cover-29",
-        "airport": "Manchester",
-        "price": 1041,
+        "airport": null,
+        "price": 849,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "month": "February"
     },
     {
-        "id": "sample-ramadan-10",
-        "title": "Last Ten Nights · Birmingham",
-        "category": "Ramadan",
+        "id": "standard-january-5star-7n",
+        "title": "5-star 7-night Umrah in January",
+        "category": "5-Star",
         "hotel_stars": 5,
-        "party_size": 5,
+        "party_size": null,
         "photo": "cover-30",
-        "airport": "Birmingham",
-        "price": 1065,
+        "airport": null,
+        "price": 930,
+        "price_basis": "per_person",
         "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "month": "January"
     },
     {
-        "id": "sample-ramadan-11",
-        "title": "Ramadan and Eid · Edinburgh",
-        "category": "Ramadan",
-        "hotel_stars": 3,
-        "party_size": 5,
+        "id": "standard-february-5star-7n",
+        "title": "5-star 7-night Umrah in February",
+        "category": "5-Star",
+        "hotel_stars": 5,
+        "party_size": null,
         "photo": "cover-31",
-        "airport": "Edinburgh",
-        "price": 1194,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": null,
+        "price": 999,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "month": "February"
     },
     {
-        "id": "sample-ramadan-12",
-        "title": "Early Ramadan · Glasgow",
-        "category": "Ramadan",
-        "hotel_stars": 4,
-        "party_size": 5,
+        "id": "standard-january-3star-10n",
+        "title": "3-star 10-night Umrah in January",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-32",
-        "airport": "Glasgow",
-        "price": 1218,
+        "airport": null,
+        "price": 760,
+        "price_basis": "per_person",
         "nights": 10,
         "makkah": 5,
         "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "month": "January"
     },
     {
-        "id": "sample-ramadan-13",
-        "title": "Last Ten Nights · London Heathrow",
-        "category": "Ramadan",
-        "hotel_stars": 5,
-        "party_size": 5,
+        "id": "standard-july-3star-10n",
+        "title": "3-star 10-night Umrah in July",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-33",
-        "airport": "London Heathrow",
-        "price": 1242,
+        "airport": null,
+        "price": 770,
+        "price_basis": "per_person",
         "nights": 10,
         "makkah": 5,
         "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "month": "July"
     },
     {
-        "id": "sample-ramadan-14",
-        "title": "Ramadan and Eid · London Gatwick",
-        "category": "Ramadan",
+        "id": "standard-october-3star-10n",
+        "title": "3-star 10-night Umrah in October",
+        "category": "3-Star",
         "hotel_stars": 3,
-        "party_size": 5,
+        "party_size": null,
         "photo": "cover-34",
-        "airport": "London Gatwick",
-        "price": 1406,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "airport": null,
+        "price": 780,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 5,
+        "madinah": 5,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "month": "October"
     },
     {
-        "id": "sample-ramadan-15",
-        "title": "Early Ramadan · Manchester",
-        "category": "Ramadan",
-        "hotel_stars": 4,
-        "party_size": 5,
+        "id": "standard-october-3star-14n",
+        "title": "3-star 14-night Umrah in October",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-35",
-        "airport": "Manchester",
-        "price": 1430,
+        "airport": null,
+        "price": 735,
+        "price_basis": "per_person",
         "nights": 14,
         "makkah": 7,
         "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "month": "October"
     },
     {
-        "id": "sample-ramadan-16",
-        "title": "Mid-Ramadan · Birmingham",
-        "category": "Ramadan",
+        "id": "standard-april-3star-14n",
+        "title": "3-star 14-night Umrah in April",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-36",
+        "airport": null,
+        "price": 735,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 7,
+        "madinah": 7,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "month": "April"
+    },
+    {
+        "id": "standard-february-3star-14n",
+        "title": "3-star 14-night Umrah in February",
+        "category": "3-Star",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-37",
+        "airport": null,
+        "price": 735,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 7,
+        "madinah": 7,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Confirm travel dates and hotel availability when you request a quote.",
+        "sample": false,
+        "group": "standard",
+        "month": "February"
+    },
+    {
+        "id": "family-couples-3star-7n",
+        "title": "3-star 7-night Umrah for couples",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 2,
+        "photo": "cover-38",
+        "airport": null,
+        "price": 769,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-couples-3star-10n",
+        "title": "3-star 10-night Umrah for couples",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 2,
+        "photo": "cover-39",
+        "airport": null,
+        "price": 760,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-couples-4star-7n",
+        "title": "4-star 7-night Umrah for couples",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 2,
+        "photo": "cover-40",
+        "airport": null,
+        "price": 815,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-couples-3star-14n",
+        "title": "3-star 14-night Umrah for couples",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 2,
+        "photo": "cover-41",
+        "airport": null,
+        "price": 735,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-couples-4star-10n",
+        "title": "4-star 10-night Umrah for couples",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 2,
+        "photo": "cover-42",
+        "airport": null,
+        "price": 880,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-couples-5star-7n",
+        "title": "5-star 7-night Umrah for couples",
+        "category": "Family",
+        "hotel_stars": 5,
+        "party_size": 2,
+        "photo": "cover-43",
+        "airport": null,
+        "price": 930,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "family-3-people-3star-7n",
+        "title": "3-star 7-night Umrah for 3 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 3,
+        "photo": "cover-44",
+        "airport": null,
+        "price": 784,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-3-people-3star-10n",
+        "title": "3-star 10-night Umrah for 3 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 3,
+        "photo": "cover-45",
+        "airport": null,
+        "price": 775,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-3-people-4star-7n",
+        "title": "4-star 7-night Umrah for 3 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 3,
+        "photo": "cover-46",
+        "airport": null,
+        "price": 830,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-4-people-3star-7n",
+        "title": "3-star 7-night Umrah for 4 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 4,
+        "photo": "cover-47",
+        "airport": null,
+        "price": 789,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-4-people-3star-10n",
+        "title": "3-star 10-night Umrah for 4 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 4,
+        "photo": "cover-48",
+        "airport": null,
+        "price": 780,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-4-people-4star-7n",
+        "title": "4-star 7-night Umrah for 4 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 4,
+        "photo": "cover-49",
+        "airport": null,
+        "price": 835,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-4-people-3star-14n",
+        "title": "3-star 14-night Umrah for 4 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 4,
+        "photo": "cover-50",
+        "airport": null,
+        "price": 755,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-4-people-4star-10n",
+        "title": "4-star 10-night Umrah for 4 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 4,
+        "photo": "cover-51",
+        "airport": null,
+        "price": 900,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-4-people-5star-10n",
+        "title": "5-star 10-night Umrah for 4 people",
+        "category": "Family",
+        "hotel_stars": 5,
+        "party_size": 4,
+        "photo": "cover-52",
+        "airport": null,
+        "price": 1080,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "family-5-people-3star-7n",
+        "title": "3-star 7-night Umrah for 5 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 5,
+        "photo": "cover-53",
+        "airport": null,
+        "price": 799,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-5-people-3star-10n",
+        "title": "3-star 10-night Umrah for 5 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 5,
+        "photo": "cover-54",
+        "airport": null,
+        "price": 790,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-5-people-4star-7n",
+        "title": "4-star 7-night Umrah for 5 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 5,
+        "photo": "cover-55",
+        "airport": null,
+        "price": 845,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-5-people-3star-14n",
+        "title": "3-star 14-night Umrah for 5 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 5,
+        "photo": "cover-56",
+        "airport": null,
+        "price": 765,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-5-people-4star-10n",
+        "title": "4-star 10-night Umrah for 5 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 5,
+        "photo": "cover-57",
+        "airport": null,
+        "price": 910,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-5-people-5star-7n",
+        "title": "5-star 7-night Umrah for 5 people",
+        "category": "Family",
         "hotel_stars": 5,
         "party_size": 5,
-        "photo": "cover-36",
-        "airport": "Birmingham",
-        "price": 1454,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "ramadan"
-    },
-    {
-        "id": "sample-family-1",
-        "title": "Family Essentials · London Heathrow",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 6,
-        "photo": "cover-37",
-        "airport": "London Heathrow",
-        "price": 799,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-2",
-        "title": "Family Comfort · London Gatwick",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 6,
-        "photo": "cover-38",
-        "airport": "London Gatwick",
-        "price": 823,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-3",
-        "title": "Family Extended Stay · Manchester",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 6,
-        "photo": "cover-39",
-        "airport": "Manchester",
-        "price": 847,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-4",
-        "title": "Family Twin City · Birmingham",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 6,
-        "photo": "cover-40",
-        "airport": "Birmingham",
-        "price": 976,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-5",
-        "title": "Family Essentials · Edinburgh",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 6,
-        "photo": "cover-41",
-        "airport": "Edinburgh",
-        "price": 1000,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-6",
-        "title": "Family Comfort · Glasgow",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 6,
-        "photo": "cover-42",
-        "airport": "Glasgow",
-        "price": 1024,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-7",
-        "title": "Family Twin City · London Heathrow",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 6,
-        "photo": "cover-43",
-        "airport": "London Heathrow",
-        "price": 1188,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-8",
-        "title": "Family Essentials · London Gatwick",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 6,
-        "photo": "cover-44",
-        "airport": "London Gatwick",
-        "price": 1212,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-9",
-        "title": "Family Comfort · Manchester",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 6,
-        "photo": "cover-45",
-        "airport": "Manchester",
-        "price": 1236,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-10",
-        "title": "Family Extended Stay · Birmingham",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 7,
-        "photo": "cover-46",
-        "airport": "Birmingham",
-        "price": 1015,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-11",
-        "title": "Family Twin City · Edinburgh",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 7,
-        "photo": "cover-47",
-        "airport": "Edinburgh",
-        "price": 1039,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-12",
-        "title": "Family Essentials · Glasgow",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 7,
-        "photo": "cover-48",
-        "airport": "Glasgow",
-        "price": 1063,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-13",
-        "title": "Family Extended Stay · London Heathrow",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 7,
-        "photo": "cover-49",
-        "airport": "London Heathrow",
-        "price": 1192,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-14",
-        "title": "Family Twin City · London Gatwick",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 7,
-        "photo": "cover-50",
-        "airport": "London Gatwick",
-        "price": 1216,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-15",
-        "title": "Family Essentials · Manchester",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 7,
-        "photo": "cover-51",
-        "airport": "Manchester",
-        "price": 1240,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-16",
-        "title": "Family Comfort · Birmingham",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 7,
-        "photo": "cover-52",
-        "airport": "Birmingham",
-        "price": 1404,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-17",
-        "title": "Family Extended Stay · Edinburgh",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 7,
-        "photo": "cover-53",
-        "airport": "Edinburgh",
-        "price": 1428,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-18",
-        "title": "Family Twin City · Glasgow",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 7,
-        "photo": "cover-54",
-        "airport": "Glasgow",
-        "price": 1452,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-19",
-        "title": "Family Comfort · London Heathrow",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 2,
-        "photo": "cover-55",
-        "airport": "London Heathrow",
-        "price": 1231,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-20",
-        "title": "Family Extended Stay · London Gatwick",
-        "category": "Family",
-        "hotel_stars": 4,
-        "party_size": 2,
-        "photo": "cover-56",
-        "airport": "London Gatwick",
-        "price": 1255,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-21",
-        "title": "Family Twin City · Manchester",
-        "category": "Family",
-        "hotel_stars": 5,
-        "party_size": 2,
-        "photo": "cover-57",
-        "airport": "Manchester",
-        "price": 1279,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah.",
-        "sample": true,
-        "group": "family"
-    },
-    {
-        "id": "sample-family-22",
-        "title": "Family Essentials · Birmingham",
-        "category": "Family",
-        "hotel_stars": 3,
-        "party_size": 2,
         "photo": "cover-58",
-        "airport": "Birmingham",
-        "price": 1408,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah.",
-        "sample": true,
-        "group": "family"
+        "airport": null,
+        "price": 960,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
     },
     {
-        "id": "sample-holiday-1",
-        "title": "Umrah and Istanbul · London Heathrow",
-        "category": "Umrah and Holiday",
+        "id": "family-6-people-3star-7n",
+        "title": "3-star 7-night Umrah for 6 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 6,
+        "photo": "cover-makkah-01",
+        "airport": null,
+        "price": 804,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-6-people-3star-10n",
+        "title": "3-star 10-night Umrah for 6 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 6,
+        "photo": "cover-makkah-02",
+        "airport": null,
+        "price": 795,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-6-people-4star-7n",
+        "title": "4-star 7-night Umrah for 6 people",
+        "category": "Family",
         "hotel_stars": 4,
-        "party_size": 2,
-        "photo": "cover-59",
-        "airport": "London Heathrow",
-        "price": 1134,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Istanbul after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
+        "party_size": 6,
+        "photo": "cover-makkah-03",
+        "airport": null,
+        "price": 850,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
     },
     {
-        "id": "sample-holiday-2",
-        "title": "Umrah and Dubai · London Gatwick",
-        "category": "Umrah and Holiday",
+        "id": "family-6-people-3star-14n",
+        "title": "3-star 14-night Umrah for 6 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 6,
+        "photo": "cover-makkah-04",
+        "airport": null,
+        "price": 770,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-6-people-4star-10n",
+        "title": "4-star 10-night Umrah for 6 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 6,
+        "photo": "cover-makkah-05",
+        "airport": null,
+        "price": 915,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-6-people-5star-7n",
+        "title": "5-star 7-night Umrah for 6 people",
+        "category": "Family",
         "hotel_stars": 5,
-        "party_size": 2,
+        "party_size": 6,
+        "photo": "cover-makkah-06",
+        "airport": null,
+        "price": 965,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "family-7-people-3star-7n",
+        "title": "3-star 7-night Umrah for 7 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 7,
+        "photo": "cover-makkah-07",
+        "airport": null,
+        "price": 809,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-7-people-3star-10n",
+        "title": "3-star 10-night Umrah for 7 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 7,
+        "photo": "cover-makkah-08",
+        "airport": null,
+        "price": 800,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-7-people-4star-7n",
+        "title": "4-star 7-night Umrah for 7 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 7,
+        "photo": "cover-makkah-09",
+        "airport": null,
+        "price": 855,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-7-people-3star-14n",
+        "title": "3-star 14-night Umrah for 7 people",
+        "category": "Family",
+        "hotel_stars": 3,
+        "party_size": 7,
+        "photo": "cover-madinah-01",
+        "airport": null,
+        "price": 775,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "family-7-people-4star-10n",
+        "title": "4-star 10-night Umrah for 7 people",
+        "category": "Family",
+        "hotel_stars": 4,
+        "party_size": 7,
+        "photo": "cover-madinah-02",
+        "airport": null,
+        "price": 920,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "family-7-people-5star-7n",
+        "title": "5-star 7-night Umrah for 7 people",
+        "category": "Family",
+        "hotel_stars": 5,
+        "party_size": 7,
+        "photo": "cover-madinah-03",
+        "airport": null,
+        "price": 970,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Tell us about your group so we can confirm rooms, travel dates and availability.",
+        "sample": false,
+        "group": "family",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "holiday-dubai-3star-10n",
+        "title": "3-star 10-night Umrah with Dubai",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 3,
+        "party_size": null,
         "photo": "cover-60",
-        "airport": "London Gatwick",
-        "price": 1158,
+        "airport": null,
+        "price": 819,
+        "price_basis": "per_person",
         "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Dubai after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-3",
-        "title": "Umrah and Doha · Manchester",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 3,
-        "party_size": 2,
-        "photo": "cover-61",
-        "airport": "Manchester",
-        "price": 1322,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah. This sample includes a suggested stop in Doha after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-4",
-        "title": "Umrah and Amman · Birmingham",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 4,
-        "party_size": 2,
-        "photo": "cover-62",
-        "airport": "Birmingham",
-        "price": 1346,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah. This sample includes a suggested stop in Amman after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-5",
-        "title": "Umrah and Cairo · Edinburgh",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 5,
-        "party_size": 2,
-        "photo": "cover-63",
-        "airport": "Edinburgh",
-        "price": 1370,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah. This sample includes a suggested stop in Cairo after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-6",
-        "title": "Umrah and Istanbul · Glasgow",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 3,
-        "party_size": 3,
-        "photo": "cover-64",
-        "airport": "Glasgow",
-        "price": 1149,
-        "nights": 7,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah. This sample includes a suggested stop in Istanbul after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Dubai",
+            "nights": 3
+        }
     },
     {
-        "id": "sample-holiday-7",
-        "title": "Umrah and Doha · London Heathrow",
+        "id": "holiday-dubai-4star-10n",
+        "title": "4-star 10-night Umrah with Dubai",
         "category": "Umrah and Holiday",
         "hotel_stars": 4,
-        "party_size": 3,
-        "photo": "cover-65",
-        "airport": "London Heathrow",
-        "price": 1173,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah. This sample includes a suggested stop in Doha after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-8",
-        "title": "Umrah and Amman · London Gatwick",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 5,
-        "party_size": 3,
-        "photo": "cover-66",
-        "airport": "London Gatwick",
-        "price": 1197,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah. This sample includes a suggested stop in Amman after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-9",
-        "title": "Umrah and Cairo · Manchester",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 3,
-        "party_size": 3,
-        "photo": "cover-67",
-        "airport": "Manchester",
-        "price": 1326,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Cairo after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-10",
-        "title": "Umrah and Istanbul · Birmingham",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 4,
-        "party_size": 3,
-        "photo": "cover-68",
-        "airport": "Birmingham",
-        "price": 1350,
-        "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Istanbul after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-11",
-        "title": "Umrah and Dubai · Edinburgh",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 5,
-        "party_size": 3,
+        "party_size": null,
         "photo": "cover-69",
-        "airport": "Edinburgh",
-        "price": 1374,
+        "airport": null,
+        "price": 905,
+        "price_basis": "per_person",
         "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Dubai after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "stopover": {
+            "destination": "Dubai",
+            "nights": 3
+        }
     },
     {
-        "id": "sample-holiday-12",
-        "title": "Umrah and Doha · Glasgow",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 3,
-        "party_size": 3,
-        "photo": "cover-70",
-        "airport": "Glasgow",
-        "price": 1538,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah. This sample includes a suggested stop in Doha after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-13",
-        "title": "Umrah and Cairo · London Heathrow",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 4,
-        "party_size": 3,
-        "photo": "cover-71",
-        "airport": "London Heathrow",
-        "price": 1562,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah. This sample includes a suggested stop in Cairo after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-14",
-        "title": "Umrah and Istanbul · London Gatwick",
+        "id": "holiday-dubai-5star-10n",
+        "title": "5-star 10-night Umrah with Dubai",
         "category": "Umrah and Holiday",
         "hotel_stars": 5,
-        "party_size": 3,
-        "photo": "cover-72",
-        "airport": "London Gatwick",
-        "price": 1586,
-        "nights": 14,
-        "makkah": 7,
-        "madinah": 7,
-        "details": "Sample split of the Umrah stay: 7 nights in Makkah and 7 in Madinah. This sample includes a suggested stop in Istanbul after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-15",
-        "title": "Umrah and Dubai · Manchester",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 3,
-        "party_size": 4,
+        "party_size": null,
         "photo": "cover-73",
-        "airport": "Manchester",
-        "price": 1365,
-        "nights": 7,
+        "airport": null,
+        "price": 1070,
+        "price_basis": "per_person",
+        "nights": 10,
         "makkah": 4,
         "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah. This sample includes a suggested stop in Dubai after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "stopover": {
+            "destination": "Dubai",
+            "nights": 3
+        }
     },
     {
-        "id": "sample-holiday-16",
-        "title": "Umrah and Doha · Birmingham",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 4,
-        "party_size": 4,
-        "photo": "cover-74",
-        "airport": "Birmingham",
-        "price": 1389,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah. This sample includes a suggested stop in Doha after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-17",
-        "title": "Umrah and Amman · Edinburgh",
-        "category": "Umrah and Holiday",
-        "hotel_stars": 5,
-        "party_size": 4,
-        "photo": "cover-75",
-        "airport": "Edinburgh",
-        "price": 1413,
-        "nights": 7,
-        "makkah": 4,
-        "madinah": 3,
-        "details": "Sample split of the Umrah stay: 4 nights in Makkah and 3 in Madinah. This sample includes a suggested stop in Amman after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
-    },
-    {
-        "id": "sample-holiday-18",
-        "title": "Umrah and Cairo · Glasgow",
+        "id": "holiday-bali-3star-10n",
+        "title": "3-star 10-night Umrah with Bali",
         "category": "Umrah and Holiday",
         "hotel_stars": 3,
-        "party_size": 4,
-        "photo": "cover-76",
-        "airport": "Glasgow",
-        "price": 1542,
+        "party_size": null,
+        "photo": "cover-bali-01",
+        "airport": null,
+        "price": 789,
+        "price_basis": "per_person",
         "nights": 10,
-        "makkah": 5,
-        "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Cairo after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Bali",
+            "nights": 3
+        }
     },
     {
-        "id": "sample-holiday-19",
-        "title": "Umrah and Dubai · London Heathrow",
+        "id": "holiday-bali-4star-10n",
+        "title": "4-star 10-night Umrah with Bali",
         "category": "Umrah and Holiday",
         "hotel_stars": 4,
-        "party_size": 4,
-        "photo": "cover-77",
-        "airport": "London Heathrow",
-        "price": 1566,
+        "party_size": null,
+        "photo": "cover-bali-02",
+        "airport": null,
+        "price": 875,
+        "price_basis": "per_person",
         "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "stopover": {
+            "destination": "Bali",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-bali-5star-10n",
+        "title": "5-star 10-night Umrah with Bali",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "cover-bali-03",
+        "airport": null,
+        "price": 1040,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "stopover": {
+            "destination": "Bali",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-bangkok-3star-10n",
+        "title": "3-star 10-night Umrah with Bangkok",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-bangkok-01",
+        "airport": null,
+        "price": 809,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Bangkok",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-bangkok-4star-10n",
+        "title": "4-star 10-night Umrah with Bangkok",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "cover-bangkok-02",
+        "airport": null,
+        "price": 895,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "stopover": {
+            "destination": "Bangkok",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-bangkok-5star-10n",
+        "title": "5-star 10-night Umrah with Bangkok",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "cover-bangkok-03",
+        "airport": null,
+        "price": 1060,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "stopover": {
+            "destination": "Bangkok",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-doha-3star-10n",
+        "title": "3-star 10-night Umrah with Doha",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-61",
+        "airport": null,
+        "price": 824,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Doha",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-doha-4star-10n",
+        "title": "4-star 10-night Umrah with Doha",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "cover-70",
+        "airport": null,
+        "price": 910,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "stopover": {
+            "destination": "Doha",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-doha-5star-10n",
+        "title": "5-star 10-night Umrah with Doha",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "cover-74",
+        "airport": null,
+        "price": 1080,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "stopover": {
+            "destination": "Doha",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-istanbul-3star-10n",
+        "title": "3-star 10-night Umrah with Istanbul",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-59",
+        "airport": null,
+        "price": 949,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Istanbul",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-istanbul-4star-10n",
+        "title": "4-star 10-night Umrah with Istanbul",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "cover-64",
+        "airport": null,
+        "price": 1045,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "stopover": {
+            "destination": "Istanbul",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-istanbul-5star-10n",
+        "title": "5-star 10-night Umrah with Istanbul",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "cover-72",
+        "airport": null,
+        "price": 1220,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        },
+        "stopover": {
+            "destination": "Istanbul",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-cairo-3star-10n",
+        "title": "3-star 10-night Umrah with Cairo",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-63",
+        "airport": null,
+        "price": 989,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Cairo",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-cairo-4star-10n",
+        "title": "4-star 10-night Umrah with Cairo",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "cover-71",
+        "airport": null,
+        "price": 1085,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        },
+        "stopover": {
+            "destination": "Cairo",
+            "nights": 3
+        }
+    },
+    {
+        "id": "holiday-cairo-3star-14n",
+        "title": "3-star 14-night Umrah with Cairo",
+        "category": "Umrah and Holiday",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "cover-76",
+        "airport": null,
+        "price": 1060,
+        "price_basis": "per_person",
+        "nights": 14,
         "makkah": 5,
         "madinah": 5,
-        "details": "Sample split of the Umrah stay: 5 nights in Makkah and 5 in Madinah. This sample includes a suggested stop in Dubai after Umrah. Holiday dates and costs are separate.",
-        "sample": true,
-        "group": "holiday"
+        "inclusions": [
+            "document_guide",
+            "arabian_meals",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask for a quote to confirm travel dates, hotel availability and your stopover arrangements.",
+        "sample": false,
+        "group": "holiday",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        },
+        "stopover": {
+            "destination": "Cairo",
+            "nights": 4
+        }
     }
 ]

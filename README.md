@@ -30,7 +30,8 @@ The existing restricted PHP LAN preview uses [index.php](axxis-travel/index.php)
 
 ## Update packages and contact details
 
-- Edit [packages.json](content/packages.json). Keep each package ID stable for bookmarked links. The 77 preview packages have sample prices. Use `sample: false` only on approved offers. Build with `SHOW_SAMPLES=0 php build.php` for launch. Until real packages are added the live catalogue will then be empty.
+- Edit [packages.json](content/packages.json). Keep each package ID stable for bookmarked links. The catalogue contains 88 distinct offers with from-prices in GBP per person from the supplied price cards. Use `sample: false` only on approved offers. Build with `SHOW_SAMPLES=0 php build.php` for launch. Demo packages are kept in the CI fixture.
+- Package dropdowns show the stay split and hotel category from the catalogue. For an approved offer, use `hotels` with `makkah` and/or `madinah` entries, each with integer `stars` and optional `name`. Set `price_basis` to `per_person` or `per_package` when the offer states the price basis. For `inclusions`, use only the confirmed keys `document_guide`, `arabian_meals`, `transport`, `visa` and `return_flights`.
 - Edit [site.json](content/site.json) for **public** information only. Publish only approved reviews with permission. The email and WhatsApp number can also be supplied at build time via `PUBLIC_EMAIL` and `PUBLIC_WHATSAPP`. Use international digits including the country code without a plus sign. For an official WhatsApp URL, set `whatsapp_url` instead. The build-time number overrides either setting.
 - WhatsApp opens a chat with the public package or service topic. Visitors add personal details in the chat. Email opens a draft for the visitor to review and send in their email app. Long drafts can be copied. With no email or direct delivery configured, the form only prepares a copyable draft.
 
@@ -40,4 +41,4 @@ GitHub Actions checks each pull request and push to `main`. Start a production r
 
 ## Static checks
 
-After building, run `python3 tests/static-links.py` and `node tests/static-mail.mjs`. Install the locked browser tooling with `npm ci` and `npx playwright install chromium`. Use the local server above and run `node tests/static-services.cjs` and `node tests/static-delivery.cjs`. Run `node tests/static-browser.cjs` against the sample catalogue. CI uses a fixed sample fixture for those catalogue checks so live inventory edits can be tested independently. Set `CHROMIUM_BIN` if using a system Chromium executable. The delivery tests use simulated providers.
+After building, run `python3 tests/static-links.py` and `node tests/static-mail.mjs`. Install the locked browser tooling with `npm ci` and `npx playwright install chromium`. Use the local server above and run `node tests/static-catalogue.cjs` against the launch catalogue. Run `node tests/static-browser.cjs`, `node tests/static-services.cjs` and `node tests/static-delivery.cjs` against the CI demo build. Set `CHROMIUM_BIN` if using a system Chromium executable. The delivery tests use simulated providers.

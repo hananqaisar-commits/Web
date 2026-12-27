@@ -203,6 +203,35 @@
   aspect-ratio: 1.72;
 }
 
+.about-registration {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--cream);
+  font-size: .9rem;
+}
+
+.about-registration > .icon {
+  width: 23px;
+  height: auto;
+  color: var(--wine);
+  stroke-width: 1.2;
+}
+
+.about-registration a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .about-banner {
   position: relative;
   isolation: isolate;

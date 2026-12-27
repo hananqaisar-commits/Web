@@ -1,7 +1,7 @@
 // Exercise the generated markup without touching the working preview or contacting a provider.
 const { chromium } = require('playwright');
 const { execFileSync } = require('node:child_process');
-const { mkdtempSync, readFileSync, cpSync, rmSync, existsSync } = require('node:fs');
+const { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const assert = require('node:assert/strict');
@@ -15,7 +15,10 @@ function gate() {
 }
 
 function build(env) {
-    execFileSync('php', ['build.php'], { cwd: tmp, env: { PATH: process.env.PATH, ...settings, ...env } });
+    execFileSync('php', ['build.php'], {
+        cwd: tmp,
+        env: { PATH: process.env.PATH, SHOW_SAMPLES: '1', ...settings, ...env },
+    });
 }
 (async () => {
     let browser;
@@ -171,6 +174,50 @@ function build(env) {
         assert(await page.locator('.contact-send').isEnabled());
         assert.equal(sent, 3);
         console.log('Delivery tests passed including offline, duplicate taps, edits in flight and success feedback.');
+
+        const catalogue = join(tmp, 'content/packages.json');
+        const [demo] = JSON.parse(readFileSync(catalogue, 'utf8'));
+        const offer = {
+            ...demo,
+            id: 'qa-itinerary',
+            title: 'QA itinerary',
+            details: 'Fixture for testing approved offer data.',
+            sample: false,
+            price: 901.55,
+            price_basis: 'per_person',
+            nights: 14,
+            makkah: 7,
+            madinah: 7,
+            hotels: { makkah: { stars: 3 }, madinah: { stars: 4, name: 'QA hotel' } },
+            inclusions: ['document_guide', 'return_flights'],
+        };
+        writeFileSync(catalogue, JSON.stringify([offer]));
+        const siteConfig = join(tmp, 'content/site.json');
+        const settingsFixture = JSON.parse(readFileSync(siteConfig, 'utf8'));
+        writeFileSync(siteConfig, JSON.stringify({ ...settingsFixture, phone: '+44 7700 900123' }));
+        build({ SHOW_SAMPLES: '0' });
+        await page.goto(origin + '/umrah-packages/?destination=Madinah&adults=3&budget=1000');
+        const expanded = page.locator('.results .package-disclosure');
+        await expanded.locator('summary').tap();
+        assert.deepEqual(await expanded.locator('li').allTextContents(), [
+            '7 nights in Makkah · 7 nights in Madinah',
+            'Makkah · 3-star hotel',
+            'Madinah · 4-star hotel · QA hotel',
+            'Document guidance',
+            'Return flights included',
+        ]);
+        assert.match(await expanded.locator('.package-disclosure__price').innerText(), /£901\.55 per person/);
+        assert.equal(await page.locator('.sample-badge').count(), 0);
+        assert.equal(await expanded.getByRole('link', { name: 'Call' }).getAttribute('href'), 'tel:+447700900123');
+        const offerChat = new URL(await expanded.getByRole('link', { name: 'Chat on WhatsApp' }).getAttribute('href'));
+        assert.match(offerChat.searchParams.get('text'), /QA itinerary \(qa-itinerary, 14 nights, 3-star hotel\)/);
+        await expanded.getByRole('link', { name: 'Get a quote' }).tap();
+        await page.waitForURL('**/package/qa-itinerary/quote/**');
+        assert.equal(await page.inputValue('[name=adults]'), '3');
+        assert.equal(await page.inputValue('[name=budget]'), '1000');
+        assert.equal(await page.inputValue('[name=destination]'), 'Madinah');
+        assert.equal(sent, 3);
+        console.log('Approved package details, inclusions, contact actions and quote preferences passed.');
     } finally {
         await browser?.close();
         rmSync(tmp, { recursive: true, force: true });

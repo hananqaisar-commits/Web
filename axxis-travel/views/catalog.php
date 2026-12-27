@@ -2,6 +2,7 @@
 <h1><?=h($page)?></h1>
 <p><?=h($catalogSection['description'])?></p>
 <?php packageNavigation() ?>
+<a class="catalog-quote-shortcut" href="#airport-quote">Get a free quote <?php icon('arrow') ?></a>
 
 <?php if ($page === 'Umrah By Airport'): ?>
     <nav class="catalog-airports" aria-label="UK departure airports">
@@ -34,7 +35,7 @@ $chipGroups = [
                     -->
                     <input id="package-name" class="package-search-input" name="q" type="search" maxlength="100"
                         autocomplete="off" enterkeyhint="search"
-                        placeholder="e.g. Family Comfort">
+                        placeholder="e.g. 3-star London">
                     <button aria-label="Search packages">Search <?php icon('arrow') ?></button>
                 </div>
             </div>
@@ -61,6 +62,10 @@ $chipGroups = [
                             <label>Category<select name="category"><option value="">All categories</option><?php options($categories)?></select></label>
                         <?php endif ?>
                         <label>Departure airport<select name="airport"><option value="">All airports</option><?php options($airports)?></select></label>
+                        <label>Travel month<select name="month"><option value="">Any month</option><?php options(TRAVEL_MONTHS) ?></select></label>
+                        <?php if (!isset($catalogSection['group']) || $catalogSection['group'] === 'holiday'): ?>
+                            <label>Holiday stopover<select name="stopover"><option value="">Any destination</option><?php options(HOLIDAY_STOPOVERS) ?></select></label>
+                        <?php endif ?>
                         <label>Minimum price (£)<input type="number" name="min_price" min="0" max="99999999.99" step="0.01" inputmode="decimal"></label>
                         <label>Maximum price (£)<input type="number" name="budget" min="0" max="99999999.99" step="0.01" inputmode="decimal"></label>
                         <label>Sort by<select name="sort">
@@ -103,3 +108,4 @@ $chipGroups = [
     </div>
     <div class="catalog-dialog-content"></div>
 </dialog>
+<?php require __DIR__.'/airport-quote.php' ?>

@@ -56,6 +56,10 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await p.waitForSelector('.catalog-preferences');
                 assert.match(await p.locator('.catalog-preferences').innerText(), /Madinah.*3 pilgrims/);
                 await p.locator('.package-card').first().click();
+                await p.waitForFunction(() => {
+                    const quote = document.querySelector('.package-detail-actions .raised-action');
+                    return quote && new URL(quote.href).searchParams.get('adults') === '3';
+                });
                 await p.locator('.package-detail-actions .raised-action').click();
                 await p.waitForFunction(() => document.querySelector('.quote')?.noValidate);
                 for (const [key, value] of Object.entries({
@@ -70,6 +74,21 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
             await check();
             await p.waitForFunction(() => document.querySelector('.results')?.children.length === 8);
             assert.equal(await p.locator('.results .package-card').count(), 8);
+            if (width === 390 || width === 1366) {
+                const disclosure = p.locator('.results .package-disclosure').first();
+                const facts = disclosure.locator('.package-facts');
+                const summary = disclosure.locator('summary');
+                assert(!(await facts.isVisible()));
+                if (width === 390) await summary.tap();
+                else await summary.press('Enter');
+                assert.match(await facts.innerText(), /4 nights in Makkah.*3 nights in Madinah/);
+                assert.match(await facts.innerText(), /3-star hotel category/);
+                assert(await disclosure.getByRole('link', { name: 'Get a quote' }).isVisible());
+                assert.equal(await disclosure.locator('a.package-call, a.whatsapp-action').count(), 0);
+                await check();
+                await summary.click();
+                assert(!(await facts.isVisible()));
+            }
             await p.locator('.catalog-pagination .next').click();
             assert.match(await p.locator('.catalog-count').innerText(), /9–16 of 77/);
             await p.goBack();
@@ -80,7 +99,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
             await p.fill('#package-name', 'Family Comfort');
             await p.selectOption('[name=sort]', 'price-desc');
             await p.locator('.catalog-search-actions button').click();
-            const titles = await p.locator('.results strong').allTextContents();
+            const titles = await p.locator('.results .card-copy strong').allTextContents();
             assert(titles.length && titles.every((t) => t.includes('Family Comfort')));
             const prices = await p
                 .locator('.results article')

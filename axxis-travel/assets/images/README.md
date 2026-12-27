@@ -15,6 +15,10 @@ The built-in image generation tool used t1.png and t2.png as visual references. 
 
 These are generated editorial illustrations. They do not identify a specific hotel, confirm that it is included or document its current appearance.
 
+### Approved catalogue additions
+
+The built-in ImageGen tool produced three original contact sheets from written briefs for the approved catalogue. The site uses separate 500-pixel and 420-pixel WebP exports. The `cover-makkah-*` images show the Grand Mosque and surrounding architecture from different perspectives. The `cover-madinah-*` images show the Prophet’s Mosque, a window view and a courtyard arcade. The `cover-bali-*` images show rice terraces, a coastal temple and a water garden. The `cover-bangkok-*` images show riverfront temples, palace roofs and the Bangkok skyline. These are illustrative city views. The screenshots supplied package data only.
+
 ### Makkah panorama
 
 Edit reference t1.png to extract a pristine full-bleed landscape photographic background plate ONLY. Remove EVERY bit of website interface, text, logo, heading, navigation, icons, search box, all panels and cards, lines, and overlays. Fill behind them naturally. Reproduce this same photograph at a very wide 2:1 landscape aspect ratio, highest resolution. Preserve the dramatic golden peach dusk, architectural arch and out of focus foliage tightly hugging the far left, the gorgeous black and gold Kaaba directly in front of the clock tower with pilgrims encircling it and reflective marble courtyard below. Keep the clock spire at x=78%, y=6%, the Kaaba centered x=67%, from y=33% to y=67%, pilgrims at y=67–74%, and a broad, nearly empty glowing soft ivory-peach polished marble floor that gets lighter down to the bottom edge. Keep the left half of the sky light warm creamy peach and luminous with plenty of space, no objects in left half except the leftmost edge, for separate HTML copy later. Preserve ornate arabesque trim at extreme lower left. Faithful dimensional, lifelike, beautifully detailed cinematic travel photography. No text or interface anywhere whatsoever.

@@ -71,6 +71,11 @@ async function checkLayout(page, expected) {
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
                 const plan = page.getByRole('link', { name: 'Plan your journey', exact: true });
                 const contact = page.getByRole('link', { name: 'Get in touch', exact: true });
+                const registration = page.getByRole('link', { name: 'View Companies House record' });
+                assert.equal(
+                    await registration.getAttribute('href'),
+                    'https://find-and-update.company-information.service.gov.uk/company/17582867'
+                );
                 assert.equal(await plan.getAttribute('href'), '/get-a-quote/#quote-form');
                 assert.equal(await contact.getAttribute('href'), '/contact-us/#contact-message');
                 if (width === 390) {

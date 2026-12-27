@@ -58,7 +58,15 @@ for (const topic of ['Umrah', 'B2B Travel Agents'])
         { ...travel, topic, airport: 'Manchester', room: 'Double', visa: 'Required', transport: 'Required' },
         202
     );
-assert.equal(sent.length, 6);
+const { message, ...contactWithoutMessage } = input;
+const airport = { ...contactWithoutMessage, topic: 'Airport Quote', airport: 'Manchester',
+    month: 'October', days: '7', persons: '3', phone: '+44 7700 900000' };
+await submit(airport, 202);
+for (const fields of [{ month: 'Smarch' }, { days: '8' }, { persons: '21' }, { airport: '' }, { phone: '' }])
+    await submit({ ...airport, ...fields }, 422);
+assert.equal(sent.length, 7);
+assert.match(sent.at(-1).text, /Manchester/);
+assert.match(sent.at(-1).text, /October/);
 for (const mail of sent) {
     assert.deepEqual(mail.to, [env.MAIL_TO]);
     assert.equal(mail.reply_to, input.email);
@@ -66,4 +74,4 @@ for (const mail of sent) {
 }
 accepted = false;
 await submit(input, 502);
-console.log('Six mail topics, rejection paths and delivery failure passed with local mocks. No mail sent.');
+console.log('Seven mail topics, rejection paths and delivery failure passed with local mocks. No mail sent.');

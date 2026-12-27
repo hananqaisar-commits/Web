@@ -5,6 +5,13 @@
             <h1>Travel with<br>purpose.</h1>
             <p class="about-lead">From sacred journeys to new discoveries, we help you plan travel with care, clarity and confidence.</p>
             <p>At Axxis Travel, we help travellers explore Umrah, international tours, hotels and visa guidance, with practical support and a focus on a smooth, well-planned travel experience.</p>
+            <aside class="about-registration" aria-label="UK company registration">
+                <?php icon('checklist') ?>
+                <div>
+                    <p><strong>Axxis Travel Ltd</strong> is registered in England and Wales.</p>
+                    <a href="<?=h(COMPANY_REGISTER_URL)?>">View Companies House record <?php icon('arrow') ?></a>
+                </div>
+            </aside>
             <a class="about-plan" href="<?=h(quoteUrl())?>">
                 <span>Plan your journey <?php icon('arrow') ?></span>
             </a>

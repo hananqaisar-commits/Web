@@ -168,6 +168,72 @@ function packageLike(?array $package = null): void { ?>
         <span>Like</span>
     </button>
 <?php }
+function packagePrice(array $package): string {
+    $basis = PACKAGE_PRICE_BASIS[$package['price_basis'] ?? ''] ?? '';
+    return price($package['price']).($basis === '' ? '' : ' '.$basis);
+}
+
+function packageDisclosure(array $package, bool $withActions = false): void {
+    $stays = [];
+    $hotels = $package['hotels'] ?? [];
+    foreach (PACKAGE_CITIES as $city => $label) {
+        $nights = $package[$city];
+        if ($nights > 0) $stays[] = $nights.($nights === 1 ? ' night in ' : ' nights in ').$label;
+    }
+    $rows = [implode(' · ', $stays)];
+    if ($hotels === []) {
+        $rows[] = $package['hotel_stars'].'-star hotel category';
+    }
+    if (isset($package['stopover'])) {
+        $stopover = $package['stopover'];
+        array_splice($rows, 1, 0, $stopover['nights'].($stopover['nights'] === 1 ? ' night in ' : ' nights in ').$stopover['destination']);
+    }
+    foreach (PACKAGE_CITIES as $city => $label) {
+        if (!isset($hotels[$city])) continue;
+        $hotel = $hotels[$city];
+        $rows[] = $label.' · '.$hotel['stars'].'-star hotel'
+            .(isset($hotel['name']) ? ' · '.$hotel['name'] : '');
+    }
+    foreach ($package['inclusions'] ?? [] as $inclusion) {
+        $rows[] = PACKAGE_INCLUSIONS[$inclusion];
+    }
+    $sample = $package['sample'];
+    ?>
+    <details class="package-disclosure" name="package-information">
+        <summary aria-label="Package details for <?=h($package['title'])?>">
+            Package details <?php icon('down') ?>
+        </summary>
+        <div class="package-disclosure__body">
+            <ul class="package-facts">
+                <?php foreach ($rows as $row): ?><li><?=h($row)?></li><?php endforeach ?>
+            </ul>
+            <?php if ($sample): ?>
+                <p class="package-disclosure__note">Sample itinerary. Ask us for confirmed prices and inclusions.</p>
+            <?php else: ?>
+                <p class="package-disclosure__note"><?=nl2br(h($package['details']))?></p>
+            <?php endif ?>
+            <?php if ($withActions): ?>
+                <p class="package-disclosure__price">
+                    <span><?=$sample ? 'Example price' : 'From'?></span>
+                    <strong><?=h(packagePrice($package))?></strong>
+                </p>
+                <?php packageContactActions($package) ?>
+            <?php endif ?>
+        </div>
+    </details>
+<?php }
+
+function packageContactActions(array $package): void {
+    global $contactMethods, $whatsappUrl;
+    $phone = $contactMethods['phone'][2] ?? '';
+    ?>
+    <div class="package-contact">
+        <?php if ($phone): ?><a class="btn package-call" href="<?=h($phone)?>"><?php icon('phone') ?> Call</a><?php endif ?>
+        <?php if ($whatsappUrl) packageWhatsapp(false, $package); ?>
+        <?php quoteLink('Get a quote', ['package'=>$package['id']], 'package-quote') ?>
+    </div>
+<?php }
+
 function card(array $p): void {
     global $catalogSection, $page;
     $listed = isset($p['id']);
@@ -178,24 +244,35 @@ function card(array $p): void {
         : quoteUrl(['category' => $p['category']]);
     ?>
     <article class="package-tile" <?php if ($listed && $catalogSection !== null): ?>
-        data-airport="<?=h($p['airport'])?>" data-category="<?=h($p['category'])?>" data-price="<?=h($p['price'])?>"
-        data-stars="<?=$p['hotel_stars']?>" data-nights="<?=$p['nights']?>" data-party="<?=$p['party_size']?>"
+        data-airport="<?=h($p['airport'] ?? '')?>" data-category="<?=h($p['category'])?>" data-price="<?=h($p['price'])?>"
+        data-stars="<?=$p['hotel_stars']?>" data-nights="<?=$p['nights']?>" data-party="<?=h($p['party_size'] ?? '')?>"
+        data-month="<?=h($p['month'] ?? '')?>" data-stopover="<?=h($p['stopover']['destination'] ?? '')?>"
         <?php endif ?>data-package-id="<?=h($p['id'] ?? $p['category'])?>">
-    <a class="package-card" href="<?=h($url)?>" draggable="false">
-        <span class="card-photo">
-            <?php packageImage($p) ?>
-            <?php if ($sample): ?><span class="sample-badge">Sample</span><?php endif ?>
-        </span>
-        <span class="card-copy">
-            <?php hotelStars((int)($p['hotel_stars']??0)) ?>
-            <strong><?=h($p['title'])?></strong>
-            <span class="package-summary"><?=$listed ? h($p['airport'].' · '.$p['nights'].' nights') : 'Tailor-made itinerary'?></span>
-            <?php if (isset($p['party_size'])): ?><span class="package-party"><?php icon('people') ?> <?=h(partyLabel((int)$p['party_size']))?></span><?php endif ?>
-            <span class="card-bottom"><span><?=$listed ? ($sample ? 'Example ' : 'From ').'<b>'.price($p['price']).'</b>' : 'Request a quote'?></span><span class="round"><?php icon('arrow')?></span></span>
-        </span>
-    </a>
-    <?php packageWhatsapp(true,$p) ?>
-    <?php if ($listed && $catalogSection === null) packageLike($p) ?>
+        <div class="package-card-shell">
+            <a class="package-card" href="<?=h($url)?>" draggable="false">
+                <span class="card-photo">
+                    <?php packageImage($p) ?>
+                    <?php if ($sample): ?><span class="sample-badge">Sample</span><?php endif ?>
+                </span>
+                <span class="card-copy">
+                    <?php hotelStars((int)($p['hotel_stars']??0)) ?>
+                    <strong><?=h($p['title'])?></strong>
+                    <span class="package-summary"><?=$listed ? h(($p['airport'] ?? 'UK departure').' · '.$p['nights'].' nights') : 'Tailor-made itinerary'?></span>
+                    <?php if (isset($p['party_size'])): ?><span class="package-party"><?php icon('people') ?> <?=h(partyLabel((int)$p['party_size']))?></span><?php endif ?>
+                    <span class="card-bottom">
+                        <?php if ($listed): ?>
+                            <span><?=$sample ? 'Example' : 'From'?> <b><?=h(packagePrice($p))?></b></span>
+                        <?php else: ?>
+                            <span>Request a quote</span>
+                        <?php endif ?>
+                        <span class="round"><?php icon('arrow') ?></span>
+                    </span>
+                </span>
+            </a>
+            <?php packageWhatsapp(true, $p) ?>
+            <?php if ($listed && $catalogSection === null) packageLike($p) ?>
+        </div>
+        <?php if ($listed) packageDisclosure($p, true); ?>
     </article>
 <?php }
 function packageNavigation(bool $includeAll = true): void {

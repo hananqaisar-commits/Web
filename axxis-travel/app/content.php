@@ -28,15 +28,17 @@ function siteSettings(): array {
 function loadPackages(bool $showSamples): array {
     global $catalogSections, $categories, $airports;
     $allowed = [
-        'group' => array_column($catalogSections, 'group'),
+        'group' => ['standard', ...array_column($catalogSections, 'group')],
         'category' => $categories,
-        'airport' => $airports,
+        'airport' => [null, ...$airports],
         'hotel_stars' => [3, 4, 5],
-        'party_size' => range(2, 7),
-        'nights' => [7, 10, 14],
+        'party_size' => [null, ...range(2, 7)],
+        'nights' => QUOTE_DAYS,
     ];
 
     $packages = [];
+    $offers = [];
+    $photos = [];
     foreach (readContent('packages') as $index => $item) {
         $id = $item['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[a-z0-9][a-z0-9-]{0,70}$/D', $id) || isset($packages[$id])) {
@@ -51,17 +53,69 @@ function loadPackages(bool $showSamples): array {
             || !is_numeric($item['price']) || $item['price'] <= 0) {
             throw new RuntimeException("Check sample flag, title, details and price for $id");
         }
-        if (!is_int($item['makkah']) || !is_int($item['madinah']) || min($item['makkah'], $item['madinah']) < 0
-            || $item['makkah'] + $item['madinah'] !== $item['nights']) {
-            throw new RuntimeException("Check Makkah and Madinah nights for $id");
-        }
+        validatePackageDetails($item, $id);
         if (!preg_match('/^[a-z0-9-]+$/D', $item['photo'])
             || !is_file(dirname(__DIR__).coverPath($item['photo']).'.webp')) {
             throw new RuntimeException("Missing or invalid package cover for $id");
         }
+        if (!$item['sample']) {
+            $signature = json_encode([
+                $item['airport'] ?? null, $item['party_size'] ?? null, $item['month'] ?? null,
+                $item['hotel_stars'], $item['makkah'], $item['madinah'],
+                $item['stopover']['destination'] ?? null, $item['stopover']['nights'] ?? 0,
+            ], JSON_THROW_ON_ERROR);
+            if (isset($offers[$signature]) || isset($photos[$item['photo']])) {
+                throw new RuntimeException("Duplicate itinerary or cover for $id");
+            }
+            $offers[$signature] = true;
+            $photos[$item['photo']] = true;
+        }
         $packages[$id] = $item;
     }
     return array_filter($packages, fn($item) => $showSamples || !$item['sample']);
+}
+
+function validatePackageDetails(array $item, string $id): void {
+    $month = $item['month'] ?? null;
+    if ($month !== null && !in_array($month, TRAVEL_MONTHS, true)) {
+        throw new RuntimeException("Invalid travel month for $id");
+    }
+    $stopover = $item['stopover'] ?? null;
+    if ($stopover !== null && ($item['group'] !== 'holiday' || !is_array($stopover)
+        || !in_array($stopover['destination'] ?? null, HOLIDAY_STOPOVERS, true)
+        || !is_int($stopover['nights'] ?? null) || $stopover['nights'] < 1)) {
+        throw new RuntimeException("Invalid holiday stopover for $id");
+    }
+    if (!is_int($item['makkah']) || !is_int($item['madinah']) || min($item['makkah'], $item['madinah']) < 0
+        || $item['makkah'] + $item['madinah'] + ($stopover['nights'] ?? 0) !== $item['nights']) {
+        throw new RuntimeException("Invalid itinerary nights for $id");
+    }
+    $basis = $item['price_basis'] ?? null;
+    if ($basis !== null && (!is_string($basis) || !isset(PACKAGE_PRICE_BASIS[$basis]))) {
+        throw new RuntimeException("Invalid price basis for $id");
+    }
+
+    $hotels = $item['hotels'] ?? [];
+    if (!is_array($hotels)) throw new RuntimeException("Invalid hotels for $id");
+    foreach ($hotels as $city => $hotel) {
+        if (!isset(PACKAGE_CITIES[$city]) || $item[$city] === 0
+            || !is_array($hotel) || !in_array($hotel['stars'] ?? null, [3, 4, 5], true)
+            || (isset($hotel['name']) && !field($hotel, 'name'))) {
+            throw new RuntimeException("Invalid hotel for $city in $id");
+        }
+    }
+
+    $inclusions = $item['inclusions'] ?? [];
+    if (!is_array($inclusions) || !array_is_list($inclusions)) {
+        throw new RuntimeException("Invalid inclusions for $id");
+    }
+    $seen = [];
+    foreach ($inclusions as $key) {
+        if (!is_string($key) || !isset(PACKAGE_INCLUSIONS[$key]) || isset($seen[$key])) {
+            throw new RuntimeException("Unknown or duplicate inclusion for $id");
+        }
+        $seen[$key] = true;
+    }
 }
 
 // Show one package from each group first, then fill remaining carousel spaces.

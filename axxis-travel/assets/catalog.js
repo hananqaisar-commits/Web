@@ -102,6 +102,8 @@
         'stars',
         'nights',
         'party',
+        'month',
+        'stopover',
         'sort',
     ];
     const pageSize = 8;
@@ -171,12 +173,14 @@
     }
 
     function matchingCards(values) {
-        const search = values.q?.toLowerCase();
+        const words = values.q?.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
         const matched = cards.filter((card) => {
             const d = card.dataset;
+            const searchable = [card.querySelector('.card-copy strong').textContent, d.airport, d.month, d.stopover]
+                .join(' ').toLowerCase();
             return (
-                (!search || card.querySelector('strong').textContent.toLowerCase().includes(search)) &&
-                ['airport', 'category', 'stars', 'nights', 'party'].every(
+                words.every((word) => searchable.includes(word)) &&
+                ['airport', 'category', 'stars', 'nights', 'party', 'month', 'stopover'].every(
                     (key) => !values[key] || values[key] === d[key]
                 ) &&
                 (!values.min_price || +d.price >= +values.min_price) &&
@@ -213,16 +217,19 @@
         const query = new URLSearchParams(filters);
         query.set('from', document.querySelector('h1').textContent.trim());
         if (page > 1) query.set('pg', page);
+        const quotePreferences = new URLSearchParams(trip);
+        if (filters.has('budget')) quotePreferences.set('budget', filters.get('budget'));
         for (const card of visible) {
             const link = card.querySelector('.package-card');
             // Only create the interactive heart SVG when its package first becomes visible.
             if (!card.querySelector('.package-like')) {
                 const like = likeTemplate.cloneNode(true);
                 like.dataset.packageLike = card.dataset.packageId;
-                like.setAttribute('aria-label', 'Like ' + link.querySelector('strong').textContent);
-                card.append(like);
+                like.setAttribute('aria-label', 'Like ' + link.querySelector('.card-copy strong').textContent);
+                card.querySelector('.package-card-shell').append(like);
             }
             setSearch(link, query);
+            setSearch(card.querySelector('.package-quote'), quotePreferences);
             card.style.removeProperty('transform');
             card.style.removeProperty('opacity');
         }

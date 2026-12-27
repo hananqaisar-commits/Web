@@ -82,7 +82,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-:is(.quote,.personal-enquiry-form) .enquiry-send {
+:is(.quote,.personal-enquiry-form,.airport-quote-form) .enquiry-send {
   position: relative;
   align-self: flex-start;
   justify-content: flex-start;
@@ -115,7 +115,7 @@
   transition: transform .3s ease-in-out;
 }
 
-:where(html[data-hover]) :is(.quote,.personal-enquiry-form) .enquiry-send:hover {
+:where(html[data-hover]) :is(.quote,.personal-enquiry-form,.airport-quote-form) .enquiry-send:hover {
     background-color: var(--dark);
   }
 

@@ -30,7 +30,8 @@ window.mountPackages = function mountPackages(root) {
         while (track.childElementCount > target) track.lastElementChild.remove();
         while (track.childElementCount < target) {
             const copy = cards[track.childElementCount % cards.length].cloneNode(true);
-            copy.querySelectorAll('a,button').forEach(control => { control.tabIndex = -1; });
+            copy.querySelectorAll('a,button,summary').forEach(control => { control.tabIndex = -1; });
+            copy.querySelector('.package-disclosure')?.removeAttribute('open');
             copy.querySelector('.package-like')?.classList.remove('is-celebrating');
             copy.setAttribute('aria-hidden', 'true');
             track.append(copy);

@@ -11,6 +11,7 @@
     </div>
     <div class="hero-copy">
         <p class="eyebrow">A blessed journey</p>
+        <a class="hero-registration" href="<?=h(COMPANY_REGISTER_URL)?>"><?php icon('checklist') ?> <span>UK registered company</span></a>
         <h1 id="hero-heading"><span>Your Umrah</span><em>Our Priority</em></h1>
         <p class="intro">Travel with faith, comfort and complete peace of mind. <br>Let us be part of your spiritual journey.</p>
         <div class="hero-actions">

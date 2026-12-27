@@ -1,7 +1,7 @@
 <?php
-function enquiryFields(): void {
+function enquiryFields(?string $topic = null): void {
     global $page, $package, $enquiryService, $siteKey, $email, $whatsappUrl;
-    $topic = $enquiryService ?: ($page === 'Get a Quote' ? 'Umrah' : $page);
+    $topic ??= $enquiryService ?: ($page === 'Get a Quote' ? 'Umrah' : $page);
     ?>
     <input type="hidden" name="topic" value="<?=h($topic)?>">
     <input type="hidden" name="itinerary" value="<?=h($package['title']??'')?>">
@@ -21,9 +21,9 @@ function deliveryLabel(): string {
     return $email ? 'Open email app' : 'Copy enquiry';
 }
 
-function deliveryOptions(): void {
+function deliveryOptions(?string $description = null): void {
     global $siteKey,$email,$whatsappUrl,$page,$enquiryService,$package;
-    $description = $package ? $package['title'].' ('.$package['id'].')' :
+    $description ??= $package ? $package['title'].' ('.$package['id'].')' :
         ($enquiryService ?: ($page === 'Get a Quote' ? 'Umrah' : $page));
     ?>
     <?php if ($siteKey): ?>

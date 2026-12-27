@@ -18,6 +18,8 @@
             'category',
             'sort',
             'pg',
+            'month',
+            'stopover',
             'date',
             'destination',
             'airport',
@@ -50,12 +52,22 @@
         fields.date.min = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date());
         for (const key of ['date', 'destination', 'airport', 'adults', 'budget', 'category']) {
             const value = params.get(key);
-            if (!value || (fields.package.value && ['airport', 'category'].includes(key))) continue;
+            if (!value || (fields.package.value && ['airport', 'category'].includes(key) && fields[key].value)) continue;
             if (key === 'category' && !/^[A-Za-z0-9 -]{1,60}$/.test(value)) continue;
             const control = fields.namedItem(key);
             const old = control.value;
             control.value = value;
             if (control.value !== value || !control.validity.valid) control.value = old;
+        }
+    }
+    if (form.matches('.airport-quote-form')) {
+        for (const [field, value] of [
+            ['airport', params.get('airport')],
+            ['month', params.get('month')],
+            ['persons', params.get('party') || params.get('adults')],
+        ]) {
+            if (value && [...fields[field].options].some((option) => option.value === value))
+                fields[field].value = value;
         }
     }
     let pending = false;
