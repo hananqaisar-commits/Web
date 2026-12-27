@@ -104,6 +104,13 @@ $chipGroups = [
             <?php $first = ($currentPage - 1) * $pageSize + 1; ?>
             <p class="catalog-count"><span class="catalog-count-prefix">Showing </span><?=$first?>–<?=($first + count($packages) - 1)?> of <?=$resultCount?> packages</p>
         <?php endif ?>
+        <div class="catalog-loading" aria-hidden="true" hidden>
+            <!-- From Uiverse.io by javierBarroso -->
+            <span class="catalog-dot-spinner">
+                <?php for ($dot = 0; $dot < 8; $dot++): ?><span></span><?php endfor ?>
+            </span>
+            <span>Updating packages</span>
+        </div>
     </div>
     <p class="catalog-results-status" role="status"></p>
     <div class="catalog-results-content">

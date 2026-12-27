@@ -105,7 +105,7 @@
         if (open) { open.open = false; open.querySelector('summary').focus(); }
         else if (nav.classList.contains('is-open')) { closeMenu(); menu.focus(); }
     });
-    matchMedia('(max-width:999px)').addEventListener('change', closeMenu);
+    matchMedia('(max-width:1099px)').addEventListener('change', closeMenu);
 
     // Keep tap feedback visible long enough to paint before a link changes pages.
     const tapFeedbackMs = 180;
@@ -226,11 +226,13 @@
     dimensions.observe(bar);
     const collapse = () => toggle.setAttribute('aria-expanded','false');
     toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true')));
-    document.addEventListener('click', e => { if (!bar.contains(e.target)) collapse(); });
+    document.addEventListener('click', event => {
+        if (!bar.contains(event.target) && !event.target.closest('dialog.booking-choice')) collapse();
+    });
     bar.addEventListener('keydown', e => {
         if (e.key === 'Escape' && mobile.matches && bar.classList.contains('sticky')) {
             collapse();
-            toggle.focus();
+            toggle.focus({preventScroll:true});
         }
     });
     new IntersectionObserver(([entry]) => {

@@ -59,7 +59,8 @@ function assetVersion(string $file): string {
                     <?php foreach (array_keys($catalogSections) as $sectionName) pageLink($sectionName) ?>
                 </div>
             </details>
-            <?php pageLink('About Us','About'); pageLink('Contact Us','Contact') ?>
+            <?php foreach (['International Tours','Visa Assistance','Hotels'] as $service) pageLink($service); ?>
+            <?php pageLink('About Us','About'); pageLink('Contact Us','Contact','contact-message') ?>
         </nav>
         <a class="booking-link" href="<?=h(linkpage('Get a Quote'))?>"<?=$page === 'Get a Quote' ? ' aria-current="page"' : ''?>>
             Plan my Umrah <span class="booking-link__arrow" aria-hidden="true"><?php icon('arrow') ?></span>
@@ -74,7 +75,7 @@ function assetVersion(string $file): string {
     <?php require __DIR__.'/views/contact.php' ?>
 <?php else: ?>
     <div class="inner wrap<?=$catalogSection !== null ? ' catalog-page' : ''?>">
-        <?php notice() ?>
+        <?php if (!$personalPage) notice(); ?>
         <?php require __DIR__.'/views/pages.php' ?>
     </div>
 <?php endif ?>

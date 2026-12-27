@@ -43,11 +43,22 @@ if ($catalogSection !== null): ?>
     <?php require __DIR__.'/privacy.php' ?>
 <?php elseif ($page === 'Booking Conditions'): ?>
     <?php require __DIR__.'/booking-conditions.php' ?>
+<?php elseif ($servicePage !== null): ?>
+    <?php require __DIR__.'/travel-service.php' ?>
 <?php elseif (in_array($page,$policies,true)): ?>
     <h1><?=h($page)?></h1><p>Draft page — company-specific legal information must be completed and reviewed before public launch or accepting bookings.</p>
 <?php else: ?>
     <h1><?=h($page === 'Get a Quote' ? 'Plan your journey' : $page)?></h1>
     <?php if (isset($copy[$page])): ?><p class="intro"><?=h($copy[$page])?></p><?php endif ?>
-    <?php if (in_array($page,['Get a Quote','B2B Travel Agents'],true)) require __DIR__.'/quote.php';
-    else quoteLink('Get a quote'); ?>
+    <?php if (in_array($page,['Get a Quote','B2B Travel Agents'],true)): ?>
+        <?php require __DIR__.'/quote.php' ?>
+    <?php elseif ($page === 'Other Travel Services'): ?>
+        <ul class="travel-services-links">
+            <?php foreach (array_keys($travelServices) as $service): ?>
+                <li><?php pageLink($service) ?></li>
+            <?php endforeach ?>
+        </ul>
+    <?php else: ?>
+        <?php quoteLink('Get a quote') ?>
+    <?php endif ?>
 <?php endif ?>

@@ -43,9 +43,26 @@ function raisedActionLabel(string $text): void { ?>
 function quoteLink(string $text, array $params = [], string $class = ''): void { ?>
     <a class="btn raised-action <?=h($class)?>" href="<?=h(linkpage('Get a Quote',$params))?>"><?php raisedActionLabel($text) ?></a>
 <?php }
-function pageLink(string $name, string $label=''): void {
+function enquirySubmitButton(): void { ?>
+    <!--
+    From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/smart-moth-68
+    MIT License, Copyright (c) adamgiebl (Adam Giebl)
+    -->
+    <button class="enquiry-send" type="submit">
+        <span class="enquiry-send__flight" aria-hidden="true">
+            <span class="enquiry-send__bob">
+                <svg class="enquiry-send__plane" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                    <path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"/>
+                </svg>
+            </span>
+        </span>
+        <span class="enquiry-send__label">Submit enquiry</span>
+    </button>
+<?php }
+function pageLink(string $name, string $label='', string $fragment=''): void {
     global $page;
-    echo '<a href="'.h(linkpage($name)).'"'.($page===$name?' aria-current="page"':'').'>'.h($label ?: $name).'</a>';
+    $href = linkpage($name).($fragment === '' ? '' : '#'.rawurlencode($fragment));
+    echo '<a href="'.h($href).'"'.($page===$name?' aria-current="page"':'').'>'.h($label ?: $name).'</a>';
 }
 function packagePhoto(array $package): string {
     global $packagePhotos;

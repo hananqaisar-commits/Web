@@ -34,7 +34,7 @@
         </div>
     </section>
 
-    <form id="contact-message" class="contact-form panel stack" action="<?=h(linkpage('Contact Us'))?>#contact-message" method="post" aria-labelledby="message-title">
+    <form id="contact-message" class="contact-form panel stack" action="<?=h(linkpage('Contact Us'))?>#contact-message" method="post" aria-labelledby="message-title" tabindex="-1">
         <?php enquiryFields('contact') ?>
         <div>
             <h2 id="message-title">Send a message</h2>

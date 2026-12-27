@@ -25,4 +25,8 @@ return [
     'terms_url' => '',
     'timezone' => 'Europe/London',
     'secure_cookies' => true, // Set false only for local HTTP development.
+    // Set a random 32-byte key encoded as 64 hex characters in the private configuration.
+    'personal_enquiry_key' => '',
+    // Optional trusted HTTPS origin for links from an HTTP preview.
+    'personal_enquiry_https_origin' => '',
 ];

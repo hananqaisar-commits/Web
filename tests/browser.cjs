@@ -266,6 +266,17 @@ async function run() {
         await p.waitForSelector('.booking.sticky');
         if (!(await p.isVisible('#search'))) await p.locator('.booking-toggle').tap();
         assert(await p.isVisible('#search'));
+        for (const [id,selector] of [
+            ['departure-picker','[data-value=Manchester]'],
+            ['destination-picker','[data-value=Madinah]'],
+            ['travel-calendar','[data-date="'+chosenTravelDate+'"]'],
+            ['pilgrim-picker','[data-value="3"]'],
+        ]) {
+            await p.locator('[aria-controls='+id+']').tap();
+            await p.locator('#'+id+' '+selector).tap();
+            assert.equal(await p.locator('.booking-toggle').getAttribute('aria-expanded'),'true');
+            assert(await p.isVisible('#search'));
+        }
         assert.equal(await p.inputValue('[name=adults]'),'3');
         await submit(p,'#search > button');
         if (await p.isVisible('.catalog-dialog-trigger')) await p.locator('.catalog-dialog-trigger').tap();
@@ -324,13 +335,16 @@ async function run() {
         const guest=await newPage(b);
         await goto(guest,'Home');
         assert.deepEqual(await guest.locator('.navigation summary').allTextContents(),['Packages']);
+        for (const service of ['Visa Assistance','International Tours','Hotels']) {
+            const link = guest.locator('.navigation a').filter({hasText:new RegExp('^'+service+'$')});
+            assert.equal(await link.getAttribute('href'),new URL(pageURL(service)).search);
+        }
         assert.equal(await guest.locator('.closing').count(),0);
         assert.equal(await guest.locator('footer.site-footer').count(),1);
         assert.equal(await guest.locator('footer a').filter({hasText:'Send a message'}).count(),1);
-        for (const removed of ['Hotels','Umrah Visa']) {
-            assert.equal((await guest.request.get(pageURL(removed))).status(),404);
-        }
+        assert.equal((await guest.request.get(pageURL('Umrah Visa'))).status(),404);
         const routes=['Home','Umrah Packages','Ramadan Umrah','Flights','Transportation','Other Travel Services',
+            'Hotels','Visa Assistance','International Tours',
             'About Us','Blogs & Umrah Guide','Contact Us','Get a Quote','B2B Travel Agents','Privacy Policy','Terms and Conditions',
             'Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy','Admin'];
         for(const name of routes){
@@ -454,6 +468,10 @@ async function run() {
         await motion.waitForURL('**page=Umrah+Packages');
         assert(await motion.getByRole('heading',{name:'Umrah Packages',exact:true}).isVisible());
         await goto(motion,'Home');
+        await motion.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Contact',exact:true}).click();
+        await motion.waitForURL('**page=Contact+Us#contact-message');
+        await motion.waitForFunction(()=>scrollY > 0 && document.querySelector('#message-title').getBoundingClientRect().top < innerHeight);
+        await goto(motion,'Home');
         await motion.setViewportSize({width:390,height:844});
         await motion.waitForFunction(()=>!document.documentElement.classList.contains('lenis'));
         console.log('Layered motion, manual carousel, live reduced-motion and breakpoint changes passed');
@@ -468,8 +486,8 @@ async function run() {
         const homeContact = catalog.locator('.hero-contact-actions');
         assert.equal(await homeContact.getByRole('link',{name:'WhatsApp unavailable'}).getAttribute('aria-disabled'),'true');
         await homeContact.getByRole('link',{name:'Contact Us'}).tap();
-        await catalog.waitForURL('**page=Contact+Us');
-        assert(await catalog.locator('#contact-message').isVisible());
+        await catalog.waitForURL('**page=Contact+Us#contact-message');
+        await catalog.waitForFunction(()=>scrollY > 0 && document.querySelector('#message-title').getBoundingClientRect().top < innerHeight);
         await goto(catalog,'Home');
         await catalog.getByRole('link',{name:'Explore Packages',exact:true}).tap();
         await catalog.waitForURL('**page=Umrah+Packages');
@@ -533,12 +551,14 @@ async function run() {
                 backStarted,
                 desktop.waitForTimeout(5000).then(()=>{throw new Error('Expected a catalogue fetch after Back');})
             ]);
+            await desktop.locator('.catalog-loading').waitFor({state:'visible'});
             await desktop.evaluate(()=>history.forward());
             await desktop.waitForURL(url=>url.searchParams.get('q')==='Economy');
         } finally {
             releaseBackRequest();
         }
         await desktop.waitForFunction(()=>!document.querySelector('.catalog-results-content').hasAttribute('aria-busy'));
+        assert.equal(await desktop.locator('.catalog-loading').isVisible(),false);
         assert.deepEqual(await desktop.locator('.results .package-card strong').allTextContents(),economyTitles);
         await desktop.close();
         await goto(catalog,'Home');

@@ -19,8 +19,10 @@ function checkLimit(string $key): void {
     if (random_int(1,100) === 1) query('DELETE FROM login_attempts WHERE started < ?',[$now-600]);
 }
 
-function saveEnquiry(bool $contact): never {
-    global $airports, $destinations, $choices, $categories, $page, $db, $cfg;
+function saveEnquiry(string $action): never {
+    global $airports, $destinations, $choices, $categories, $page, $db, $cfg, $personalKey, $enquiryService;
+    $contact = $action === 'contact';
+    $personal = $action === 'personal-enquiry';
     $name = post('name');
     $email = post('email');
     $phone = post('phone');
@@ -36,16 +38,24 @@ function saveEnquiry(bool $contact): never {
             throw new InvalidArgumentException('Enter a message of up to 2,000 characters.');
         }
         $data = ['source'=>'Contact Us','message'=>$message];
+    } elseif ($personal) {
+        $data = personalEnquiryDetails($enquiryService, $choices['hotel']);
     } else {
         $data = travelEnquiryDetails($airports, $destinations, $choices, $categories);
     }
     // The existing UNIQUE ref makes retries of one form safe across both proxies.
     $ref = substr(hash_hmac('sha256', $nonce, $_SESSION['csrf']), 0, 20);
+    if ($personal) {
+        $record = encryptPrivateEnquiry(['name'=>$name,'email'=>$email,'phone'=>$phone,'details'=>$data], $ref, $personalKey);
+        $name = $email = $phone = '';
+    } else {
+        $record = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
     $notify = !empty($cfg['notification_email']);
     if ($notify) $db->beginTransaction();
     try {
         query('INSERT INTO leads (ref,name,email,phone,details) VALUES (?,?,?,?,?)',
-            [$ref,$name,$email,$phone,json_encode($data,JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]);
+            [$ref,$name,$email,$phone,$record]);
         if ($notify) {
             query('INSERT INTO enquiry_outbox (lead_id) VALUES (?)',[(int)$db->lastInsertId()]);
             $db->commit();
@@ -58,8 +68,40 @@ function saveEnquiry(bool $contact): never {
     redirect(
         $page,
         $confirmation.' Your reference is '.$ref.'.'.($contact ? '' : ' Availability and booking still need confirmation.'),
-        fragment: $contact ? 'contact-message' : ''
+        query: $personal && $enquiryService !== '' ? ['service'=>$enquiryService] : [],
+        fragment: $contact ? 'contact-message' : ($personal ? 'personal-enquiry' : '')
     );
+}
+
+function personalEnquiryDetails(string $service, array $hotelCategories): array {
+    $fields = [
+        'country'=>['Departure country',1,80],
+        'airport'=>['Departure airport',0,100],
+        'destination'=>['Destination',1,120],
+        'dates'=>['Preferred travel dates',0,120],
+        'services'=>['Services required',0,180],
+        'message'=>['Additional requirements',0,2000],
+    ];
+    $details = ['Source'=>'Personalised Enquiry','Requested service'=>$service];
+    foreach ($fields as $key=>[$label,$min,$max]) {
+        $value = post($key);
+        if (!preg_match('/^.{'.$min.','.$max.'}$/usD', $value)) {
+            throw new InvalidArgumentException('Check the required fields and keep each answer within its length limit.');
+        }
+        $details[$label] = $value;
+    }
+    $adults = post('adults');
+    $children = post('children') === '' ? '0' : post('children');
+    $budget = post('budget');
+    $hotel = post('hotel');
+    $reply = post('reply');
+    if (!validNumber($adults,1,99) || !validNumber($children,0,99) ||
+        ($budget !== '' && !isMoney($budget)) || ($hotel !== '' && !in_array($hotel,$hotelCategories,true)) ||
+        !in_array($reply,['Email','Phone','WhatsApp'],true)) {
+        throw new InvalidArgumentException('Check the traveller numbers, budget, hotel category and reply method.');
+    }
+    return $details + ['Adults'=>$adults,'Children'=>$children,'Budget per person (£)'=>$budget,
+        'Hotel category'=>$hotel,'Preferred reply method'=>$reply];
 }
 
 function travelEnquiryDetails(array $airports, array $destinations, array $choices, array $categories): array {
@@ -123,11 +165,12 @@ try {
         }
         throw new InvalidArgumentException('Sign-in failed. Check your details.');
     }
-    $contact = $action === 'contact' && $page === 'Contact Us';
-    if ($contact || ($action === 'enquiry' && in_array($page,['Home','Get a Quote','B2B Travel Agents'],true))) {
+    if (($action === 'contact' && $page === 'Contact Us')
+        || ($action === 'enquiry' && !$personalPage && in_array($page,['Home','Get a Quote','B2B Travel Agents'],true))
+        || ($action === 'personal-enquiry' && $personalAvailable)) {
         if (!$db) throw new InvalidArgumentException('Online requests are currently unavailable. Please try again later.');
         verifyEnquiry($action);
-        saveEnquiry($contact);
+        saveEnquiry($action);
     }
     if (!$admin || $page !== 'Admin') {
         http_response_code(403);

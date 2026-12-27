@@ -30,7 +30,7 @@
                 Explore Packages
             </a>
             <div class="hero-contact-actions">
-                <a class="btn hero-contact" href="<?=h(linkpage('Contact Us'))?>"><?php icon('mail') ?>Contact Us</a>
+                <a class="btn hero-contact" href="<?=h(linkpage('Contact Us'))?>#contact-message"><?php icon('mail') ?>Contact Us</a>
                 <?php if ($whatsappUrl): ?>
                     <a class="btn hero-whatsapp whatsapp-action" href="<?=h($whatsappUrl)?>" aria-label="Chat on WhatsApp"><?php whatsappGlyph() ?>WhatsApp</a>
                 <?php else: ?>

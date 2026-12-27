@@ -47,15 +47,28 @@
     <?php endforeach ?>
     <h2>Customer enquiries</h2>
     <?php if ($db) foreach (query('SELECT * FROM leads ORDER BY id DESC') as $lead): ?>
+        <?php
+        $private = str_starts_with((string)$lead['details'], PRIVATE_ENQUIRY_PREFIX);
+        $payload = $private && $secureTransport ? decryptPrivateEnquiry($lead['details'], $lead['ref']) : null;
+        $contact = $private ? $payload : $lead;
+        $details = $private ? ($payload['details'] ?? [])
+            : (json_decode($lead['details']??'',true) ?: ['Details'=>$lead['details']]);
+        ?>
         <article class="panel">
-            <h3><?=h($lead['ref'].' — '.$lead['name'])?></h3>
-            <p><?=h($lead['email'].' / '.$lead['phone'])?></p>
+            <h3><?=h($lead['ref'].' — '.($contact['name'] ?? 'Personalised enquiry'))?></h3>
+            <?php if ($contact): ?>
+                <p><?=h($contact['email'].' / '.$contact['phone'])?></p>
+            <?php else: ?>
+                <p><?=$secureTransport ? 'The encrypted details could not be opened.' : 'Open this enquiry over HTTPS to view its details.'?></p>
+            <?php endif ?>
+            <?php if ($details): ?>
             <details><summary>Travel details</summary>
-                <dl><?php foreach (json_decode($lead['details']??'',true) ?: ['Details'=>$lead['details']] as $key=>$val):
+                <dl><?php foreach ($details as $key=>$val):
                     if (!is_scalar($val) || $val==='') continue; ?>
                     <dt><?=h(ucfirst($key))?></dt><dd><?=h($val)?></dd>
                 <?php endforeach ?></dl>
             </details>
+            <?php endif ?>
             <form method="post" class="row"><?php csrf() ?>
                 <input type="hidden" name="id" value="<?=$lead['id']?>">
                 <label>Status<select name="status"><?php options($statuses,$lead['status'])?></select></label>

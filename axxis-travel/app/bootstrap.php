@@ -4,20 +4,23 @@ require __DIR__.'/catalog.php';
 date_default_timezone_set($cfg['timezone'] ?? 'Europe/London');
 require __DIR__.'/session.php';
 require __DIR__.'/enquiry.php';
-$secureSession = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
-    || !empty($cfg['secure_cookies']) || getenv('UMRAH_HTTPS') === '1';
+require __DIR__.'/services.php';
+require __DIR__.'/private-enquiry.php';
+$secureTransport = in_array(strtolower((string)($_SERVER['HTTPS'] ?? '')), ['on','1'], true)
+    || getenv('UMRAH_HTTPS') === '1';
+$secureSession = $secureTransport || !empty($cfg['secure_cookies']);
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cross-Origin-Resource-Policy: same-origin');
-if (getenv('UMRAH_HTTPS') === '1' || strtolower($_SERVER['HTTPS'] ?? '') === 'on') {
+if ($secureTransport) {
     header('Strict-Transport-Security: max-age=31536000');
 }
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
-$pages = ['Home',...array_keys($catalogSections),'Flights','Transportation',
+$pages = ['Home',...array_keys($catalogSections),...array_keys($travelServices),'Flights','Transportation',
     'Other Travel Services','About Us','Blogs & Umrah Guide','Contact Us','Get a Quote','B2B Travel Agents'];
 $policies = ['Privacy Policy','Terms and Conditions','Booking Conditions','Cancellation and Refund Policy','Cookie Policy','Complaints Policy'];
 $categories = ['3-Star','4-Star','5-Star','Economy','Luxury','Family','Group','Ramadan','Umrah and Holiday','December','Easter','School Holiday','Last-Minute','Tailor-Made'];
@@ -57,8 +60,16 @@ function price($amount): string { return '£'.number_format((float)$amount, fmod
 $page = get('page','Home');
 if ($page === 'Ramadan Umrah') $page = 'Ramadan Umrah Packages';
 $catalogSection = $catalogSections[$page] ?? null;
+$servicePage = $travelServices[$page] ?? null;
+$serviceName = get('service');
+$enquiryService = isset($travelServices[$serviceName]) ? $serviceName : '';
+$personalPage = $page === 'Get a Quote' && $enquiryService !== '';
+if (($personalPage || $page === 'Admin') && function_exists('apache_setenv')) apache_setenv('no-gzip', '1');
+$personalKey = $personalPage && $secureTransport ? privateEnquiryKey() : null;
+$personalAvailable = $personalPage && $db && $upgraded && $personalKey !== null;
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
-if ($isPost || isset($_COOKIE[session_name()]) || in_array($page,['Admin','Contact Us','Get a Quote','B2B Travel Agents'],true)) {
+if (!($personalPage && !$personalAvailable) && ($isPost || isset($_COOKIE[session_name()]) || $personalAvailable
+    || in_array($page,['Admin','Contact Us','Get a Quote','B2B Travel Agents'],true))) {
     startSiteSession($secureSession);
 }
 $admin = !empty($_SESSION['admin']);
@@ -66,7 +77,9 @@ $notice = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);
 $error = '';
 if ($isPost) {
-    if (hasSamePostOrigin($secureSession)) {
+    if ($personalPage && !$personalAvailable) {
+        http_response_code($secureTransport ? 503 : 403);
+    } elseif (hasSamePostOrigin($secureSession)) {
         require __DIR__.'/actions.php';
     } else {
         http_response_code(403);
@@ -109,7 +122,7 @@ if ($page === 'Home' && !$packages) {
         if (isset($samples[$id])) $packages[] = $samples[$id];
     }
 }
-if ($page === 'Package' || ($page === 'Get a Quote' && get('package') !== '')) {
+if ($page === 'Package' || ($page === 'Get a Quote' && !$personalPage && get('package') !== '')) {
     $package = findPackage(get($page === 'Package' ? 'id' : 'package'));
     if (!$package) $page = 'Not found';
 }

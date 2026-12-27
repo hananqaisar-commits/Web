@@ -29,6 +29,7 @@ Axxis Travel is a PHP website for UK Umrah travellers. The original UK airports,
 
 ## Notifications and production settings
 
+- Set `personal_enquiry_key` to a random 32-byte key encoded as 64 hex characters in the private PHP configuration. Generate it with `openssl rand -hex 32` in a trusted terminal and store it in your secret manager. Use the same key on all app replicas and retain a protected backup separately from the database. Replacing the key without migrating existing encrypted records makes them unreadable. The personalised enquiry requires HTTPS, Sodium and the enquiry rate-limit migration. Existing Umrah and contact forms keep their original storage format. The personalised form encrypts contact details, travel preferences and the message before insert. The existing staff view decrypts these fields only over HTTPS. Staff alert emails carry the reference. Set `personal_enquiry_https_origin` if a plain HTTP preview should link to a separate HTTPS listener.
 - Apply [upgrade.sql](axxis-travel/upgrade.sql) before enabling staff alerts. It adds the outbox and is safe to run again. Leave `notification_email` empty to keep the existing enquiry-only workflow. To enable alerts, supply the private staff address, verified sender, SMTP URL, user and password in the external configuration. Never add credentials to the checkout. Use a TLS mail relay reachable by the worker.
 - Start the extra worker with `docker compose -f deploy/compose.yaml --profile mail up -d --build`. On non-Docker hosts with PHP CLI, PDO MySQL and curl, run `php axxis-travel/app/mail-worker.php` under a supervisor with the same private configuration. Add `--once` to process at most one due item. Use a test relay in staging.
 - One committed lead produces one queued reference. The message to staff omits customer contact details and message text. The worker leases a row for two minutes, uses mandatory TLS and retries failures after 1, 2, 4 and 8 minutes. Monitor `SELECT lead_id,attempts,available_at FROM enquiry_outbox WHERE sent_at IS NULL`. Check rows at five attempts before manually requeuing. A crash after SMTP acceptance and before acknowledgement can repeat a message. The message ID stays stable. This is a staff alert, not a booking confirmation.
@@ -61,6 +62,8 @@ Check `/ready.php` over HTTPS on both ports 8443 and 9443 using the certificate 
 The included topology covers process failure on one host. Multi-host failover needs independent nodes, a shared session store and a health-checking ingress. Size connections and queues against measured demand. These settings make no throughput guarantee.
 
 ## Verification
+
+Run `php tests/private-enquiry.php` to check encrypted enquiry storage and authenticated readback.
 
 [The browser suite](tests/browser.cjs) uses Node, Playwright, Chromium, PHP with PDO MySQL, and the MySQL client. Run from the repository root with **an isolated disposable MySQL instance only**. It uses socket-only root access without a password, creates a randomly named test database and removes only that database. It never reads the application's live configuration. The temporary PHP listener uses port 18753. Install Playwright 1.61.1 in a development directory, set NODE_PATH to its node_modules, and run the following.
 

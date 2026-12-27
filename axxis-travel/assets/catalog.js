@@ -2,6 +2,7 @@
     const results = document.querySelector('#package-results');
     const output = results.querySelector('.catalog-results-content');
     const status = results.querySelector('.catalog-results-status');
+    const loading = results.querySelector('.catalog-loading');
     const trigger = results.querySelector('.catalog-dialog-trigger');
     const toolbar = trigger.parentElement;
     const dialog = document.querySelector('#catalog-search-dialog');
@@ -11,7 +12,7 @@
     const reduced = window.siteMotion;
     const { gsap, ScrollTrigger } = window;
     const seenCards = new Set();
-    let reveals, request, transition;
+    let reveals, request, transition, loadingTimer;
     let displayedQuery = location.search;
 
     if (dialog.showModal) {
@@ -80,11 +81,17 @@
         if (cards.length) gsap.set(cards,{clearProps:'transform,opacity'});
     }
 
+    function finishLoading() {
+        clearTimeout(loadingTimer);
+        loading.hidden = true;
+        output.removeAttribute('aria-busy');
+    }
+
     function cancelResultsUpdate() {
         request?.abort();
         request = null;
         stopTransition();
-        output.removeAttribute('aria-busy');
+        finishLoading();
         status.textContent = '';
     }
 
@@ -94,6 +101,8 @@
         request = controller;
         output.setAttribute('aria-busy','true');
         status.textContent = 'Updating packages';
+        if (dialog.open) dialog.close();
+        loadingTimer = setTimeout(() => { loading.hidden = false; }, 180);
         try {
             const response = await fetch(url, {signal:controller.signal});
             if (!response.ok) throw new Error('Catalogue request failed');
@@ -103,6 +112,7 @@
             const nextTrigger = next.querySelector('.catalog-dialog-trigger');
             if (!nextContent || !nextForm || !nextTrigger) throw new Error('Catalogue results unavailable');
             if (controller.signal.aborted) return;
+            clearTimeout(loadingTimer);
 
             function render() {
                 if (controller.signal.aborted) return;
@@ -127,7 +137,7 @@
                 const preferences = next.querySelector('.catalog-preferences');
                 if (preferences) document.querySelector('.catalog-layout').before(preferences);
                 output.replaceChildren(...nextContent.childNodes);
-                output.removeAttribute('aria-busy');
+                finishLoading();
                 status.textContent = count?.textContent.trim() || output.querySelector('h2').textContent;
                 if (restoreFormFocus) {
                     const control = form.elements.namedItem(focused.name);
@@ -158,7 +168,6 @@
                 watchCards(true);
             }
 
-            if (dialog.open) dialog.close();
             if (gsap && !reduced.matches) {
                 transition = gsap.to(output,{opacity:0,duration:.14,ease:'power2.in',onComplete:render});
             } else {
@@ -166,6 +175,7 @@
             }
         } catch (error) {
             if (controller.signal.aborted) return;
+            finishLoading();
             if (addHistory) location.assign(url);
             else location.reload();
         }

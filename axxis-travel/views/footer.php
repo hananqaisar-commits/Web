@@ -11,7 +11,7 @@
             </nav>
             <nav class="footer-links" aria-label="Important links">
                 <h2>Important</h2>
-                <?php pageLink('About Us'); pageLink('Contact Us','Contact') ?>
+                <?php pageLink('About Us'); pageLink('Contact Us','Contact','contact-message') ?>
                 <?php if ($faqUrl): ?><a href="<?=h($faqUrl)?>">FAQs</a><?php endif ?>
                 <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>
                 <?php pageLink('Booking Conditions'); pageLink('B2B Travel Agents','Travel Agents') ?>
