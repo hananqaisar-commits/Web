@@ -1,0 +1,12 @@
+{
+  "name": "axxis-travel-tooling",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "wrangler": "4.177.0"
+  }
+}

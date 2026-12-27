@@ -58,3 +58,28 @@ Make a full bleed very wide 2:1 photorealistic SUNSET SKY background plate match
 #### `hero-arch.webp`
 
 Generate a very tall narrow transparent overlay using ONLY the left-hand foreground details of the supplied Makkah photograph as reference. Portrait format. Real alpha transparency. Reproduce a single richly carved warm sandstone Islamic arch edge entering from upper left, its slim vertical pillar flush to the LEFT border, a delicate cluster of softly out-of-focus olive green leaves rising from the LEFT border at mid height in front of the pillar, and a little curved ornate gilded stone railing emerging from the bottom LEFT corner. All these are a single edge treatment for a premium architectural photo, lit in low warm sunset light from the right. Tall and slim foreground strip. The arch curves off the top foreground edge. It does not cross the top of the entire image. Right side stays transparent. No other elements, no base platform, no right-hand arch, no complete archway, no sky, no floor, no background scenery, no city, no mosque, no people, no graphic or text. All negative space including between leaves must be true transparency.
+
+### Travel services
+
+The 11 original ImageGen scenes in `services/` were generated from written briefs based on the client’s layouts. No screenshot pixels or embedded interface text were used. The hotel scenes are illustrations and do not identify a specific property, room or guaranteed view. Verify landmarks and religious details before commercial release.
+
+| Files | Subject | WebP widths |
+| --- | --- | --- |
+| `hotels-*`, `tours-*`, `visa-*` | A Makkah guest room, Cappadocia balloons and a plain passport cover beside a boarding pass | 720, 1080, 1620, 2160 |
+| `arcade-*`, `lobby-*`, `twin-*` | An arcade near the Grand Mosque, an international lobby and a twin room | 420, 720, 960 |
+| `istanbul-*` | Istanbul skyline and a Bosphorus ferry | 420, 720, 960, 1260 |
+| `dubai-*`, `thailand-*`, `baku-*`, `kuala-*` | Dubai skyline, Thai longtail boat, Baku Flame Towers and Kuala Lumpur skyline | 420, 720, 960 |
+
+The build uses local WebP exports with metadata stripped. Keep the image candidates in `serviceImage()` in sync with this directory.
+
+## About Us artwork
+
+The built-in ImageGen tool created both images from the following prompts. The published files are responsive WebP exports. The mosque scene is illustrative.
+
+**Madinah courtyard**
+
+A high-end photorealistic travel editorial photograph of Al-Masjid an-Nabawi courtyard in Madinah at peach-gold dusk, landscape 4:3. A long colonnade of golden brass lanterns and cream stone arches runs from the left foreground into the middle distance, occupying the left third. To the right of center, keep the distinct deep green dome and one tall illuminated minaret clearly visible above the calm courtyard. Silvery polished marble with gentle golden reflections across the bottom foreground, a few very distant small walking visitors in the courtyard. Refined warm peach and ivory palette with natural architectural detail, tasteful twilight, crisp foreground lamps, clean sky at the top, tranquil scene. Edge-to-edge photograph, no border, no graphic overlay, no typography, no brand.
+
+**Travel planning**
+
+A high-end photorealistic wide 16:9 editorial still life for a premium travel planner, viewed obliquely from above. On a warm honey-coloured wooden table, folded richly woven burgundy prayer rug with fine antique gold trim fills the left half, an elegant plain dark burgundy passport booklet without any symbols or lettering rests on an off-white itinerary sheet with subtle ruled lines and small outlined checkboxes, no readable information. On the right an ornate small antique pierced brass lantern glows next to a small cream-and-gold cup of coffee. Beautiful tangible fabric and paper textures, natural dark golden light, restrained wine burgundy and ivory tones, simple compact composition. No graphic overlay, no typography, no page layout.

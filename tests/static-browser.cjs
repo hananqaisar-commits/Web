@@ -152,6 +152,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 const draftScroll = await scrollPosition();
                 await activate();
                 await feedback.getByRole('textbox', { name: 'Enquiry draft' }).waitFor();
+                assert.equal(await p.locator('.enquiry-toast strong').innerText(), 'Draft ready');
                 assert.equal(await scrollPosition(), draftScroll);
                 assert.equal(p.url(), site + '/contact-us/#contact-message');
                 await p.locator('.contact-quote-link').click();

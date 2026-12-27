@@ -42,6 +42,7 @@
     const status = feedback.querySelector('[role=status]');
     const correction = feedback.querySelector('.enquiry-correct');
     const draft = feedback.querySelector('textarea');
+    const toast = document.querySelector('.enquiry-toast');
     const direct = options.dataset.direct === '1';
     const mail = options.dataset.email;
     const fields = form.elements;
@@ -58,7 +59,24 @@
         }
     }
     let pending = false;
+    let editedDuringSend = false;
     let invalidField;
+    let toastTimer;
+
+    function dismissToast() {
+        clearTimeout(toastTimer);
+        toast.removeAttribute('data-visible');
+    }
+
+    function announceResult(title, message) {
+        status.textContent = title + (title.endsWith('!') ? ' ' : '. ') + message;
+        toast.querySelector('strong').textContent = title;
+        toast.querySelector('p').textContent = message;
+        toast.setAttribute('data-visible', '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(dismissToast, 4200);
+    }
+    window.addEventListener('pagehide', dismissToast);
 
     function showValidation() {
         invalidField = null;
@@ -82,7 +100,11 @@
     correction.addEventListener('click', () => invalidField?.focus());
     form.addEventListener('input', (event) => {
         if (event.target === draft) return;
-        if (pending) return;
+        if (pending) {
+            editedDuringSend = true;
+            return;
+        }
+        dismissToast();
         if (invalidField && showValidation()) return;
         button.removeAttribute('data-sent');
         button.disabled = false;
@@ -93,7 +115,7 @@
     function showDraft(body) {
         draft.value = body;
         draft.hidden = false;
-        status.textContent = 'Your draft is ready below. Copy it and send it from your preferred app.';
+        announceResult('Draft ready', 'Copy the draft below and send it from your preferred app.');
     }
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -101,11 +123,17 @@
         if (showValidation()) return;
         const data = Object.fromEntries(new FormData(form));
         if (data.company_website || data.consent !== '1') return;
+        if (direct && !navigator.onLine) {
+            status.textContent = 'You’re offline. Your details are still here. Reconnect and try again.';
+            return;
+        }
         if (direct && !data['cf-turnstile-response']) {
             status.textContent = 'Please complete the security check before sending.';
             return;
         }
+        dismissToast();
         pending = true;
+        editedDuringSend = false;
         status.textContent = direct ? 'Sending your enquiry…' : '';
         const reveal = setTimeout(() => {
             if (!direct) status.textContent = 'Preparing your enquiry…';
@@ -149,9 +177,10 @@
         }
         try {
             await navigator.clipboard.writeText(body);
-            status.textContent = mail
-                ? 'Long enquiry copied. Paste it into an email to ' + mail + '.'
-                : 'Enquiry copied. Paste it into your preferred app to send it.';
+            announceResult(
+                'Draft copied',
+                mail ? 'Paste it into an email to ' + mail + '.' : 'Paste it into your preferred app to send it.'
+            );
         } catch {
             showDraft(body);
         }
@@ -160,6 +189,8 @@
     async function submitEnquiry(data) {
         button.disabled = true;
         button.setAttribute('data-sending', '');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
@@ -167,18 +198,24 @@
                 body: JSON.stringify(data),
                 credentials: 'omit',
                 redirect: 'error',
-                signal: AbortSignal.timeout(20000),
+                signal: controller.signal,
             });
-            if (!response.ok || (await response.json()).accepted !== true) throw new Error();
-            status.textContent = 'Thank you. Your enquiry was accepted for email delivery.';
+            if (response.status !== 202 || (await response.json()).accepted !== true) throw new Error();
+            if (editedDuringSend) {
+                button.disabled = false;
+                announceResult('Enquiry submitted', 'Your later edits were not included. Review them before sending again.');
+                return;
+            }
+            announceResult('Thank you!', 'Your enquiry has been submitted successfully.');
             button.setAttribute('data-sent', '');
         } catch {
             button.disabled = false;
             status.textContent =
                 'We could not confirm delivery. Please check your details or use another contact method.';
         } finally {
+            clearTimeout(timeout);
             button.removeAttribute('data-sending');
-            window.turnstile?.reset();
+            window.turnstile?.reset?.();
         }
     }
 })();

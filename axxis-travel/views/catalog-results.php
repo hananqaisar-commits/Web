@@ -1,6 +1,7 @@
 <?php if (in_array(true, array_column($packages, 'sample'), true)): ?>
     <p class="catalog-note">Sample itineraries and prices are examples. Cover images are illustrative.</p>
 <?php endif ?>
+<template id="catalog-like"><?php packageLike() ?></template>
 <div class="results"><?php foreach ($packages as $item) card($item) ?></div>
 <nav class="catalog-pagination" aria-label="Package result pages" hidden>
     <a class="previous"><?php icon('arrow') ?>Previous</a>

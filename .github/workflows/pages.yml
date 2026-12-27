@@ -1,0 +1,128 @@
+name: Axxis Travel CI and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify build and site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate source and enquiry handler
+        run: |
+          find axxis-travel -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l build.php
+          node tests/static-mail.mjs
+      - name: Validate launch build with live catalogue data
+        env:
+          SHOW_SAMPLES: '0'
+        run: |
+          php build.php
+          python3 tests/static-links.py
+          python3 deploy/release.py check-catalogue
+      - name: Install pinned tooling and Chromium
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          node_modules/.bin/playwright install --with-deps chromium
+      - name: Bundle the Pages Function without deploying
+        run: node_modules/.bin/wrangler pages functions build functions --outfile "$RUNNER_TEMP/enquiry-worker.js"
+      - name: Test navigation, booking and enquiries with demo fixtures
+        env:
+          SHOW_SAMPLES: '1'
+          PUBLIC_EMAIL: ''
+          PUBLIC_WHATSAPP: ''
+          PUBLIC_TURNSTILE_SITE_KEY: ''
+        run: |
+          cp tests/fixtures/demo-packages.json content/packages.json
+          php build.php
+          python3 tests/static-links.py
+          mkdir -p output/playwright
+          python3 -m http.server 18910 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/axxis-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18910/ --output /dev/null
+          node tests/static-browser.cjs
+          node tests/static-services.cjs
+          node tests/static-delivery.cjs
+
+  deploy:
+    name: Release to Cloudflare Pages
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: axxis-travel-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    env:
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+      PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL }}
+      PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
+      PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+      SHOW_SAMPLES: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build and verify production files
+        run: |
+          if [[ -z "$PUBLIC_EMAIL" ]]; then unset PUBLIC_EMAIL; fi
+          if [[ -z "$PUBLIC_WHATSAPP" ]]; then unset PUBLIC_WHATSAPP; fi
+          php build.php
+          python3 tests/static-links.py
+          python3 deploy/release.py prepare
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-site-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Install pinned deployment tooling
+        run: npm ci
+      - name: Confirm target and publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 deploy/release.py check-target
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo 'main moved after this run started. Dispatch a new release from main.'
+            exit 1
+          fi
+          node_modules/.bin/wrangler pages deploy dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA"
+      - name: Check the live domain
+        run: python3 deploy/release.py smoke

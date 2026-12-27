@@ -1,0 +1,172 @@
+.catalog-filter-panel summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:9px 16px;
+  background:var(--cream);color:var(--wine);font-weight:650;border:1px solid var(--line);border-radius:12px;
+}
+.catalog-filter-panel[open] summary{margin-bottom:8px}
+@media(min-width:760px){
+  .js .catalog-filter-panel summary{display:none}
+}
+
+.package-search-bar{margin-bottom:12px}
+.package-search-row{display:flex;align-items:end;gap:clamp(8px,2vw,20px)}
+.package-search-row button{flex:none;min-height:48px}
+
+/*
+ * From Uiverse.io by Praashoo7 - https://uiverse.io/Praashoo7/tame-sloth-39
+ * MIT License, Copyright (c) Praashoo7 (Prashant)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+.package-search-row input.package-search-input {
+  flex: 1 1 0;
+  border: 0;
+  border-radius: 15px;
+  padding: 1em;
+  background: var(--paper);
+  box-shadow: inset 2px 5px 10px #78412240;
+  transition: background-color 300ms ease-in-out, box-shadow 300ms ease-in-out, transform 300ms ease-in-out;
+}
+.package-search-row .package-search-input:focus {
+  background-color: var(--cream);
+  box-shadow: 13px 13px 100px #a9765366, -13px -13px 100px #fffaf0aa;
+}
+
+:where(html[data-motion="on"]) .package-search-input:focus {
+    transform: scale(1.05);
+  }
+
+.catalog-filters{display:grid;gap:18px}
+.catalog-chip-groups{display:flex;flex-wrap:wrap;gap:16px 24px}
+.catalog-chip-groups fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+.catalog-chip-groups legend{font-weight:620;font-size:.95rem;padding:0;margin-bottom:7px}
+.catalog-chips{display:flex;gap:6px;flex-wrap:wrap}
+.catalog-chips label{cursor:pointer;position:relative}
+.inner .catalog-chips input[type=radio]{
+  position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.catalog-chips span{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 12px;
+  border:1px solid var(--line);border-radius:99px;background:#fffdf9;color:var(--wine);font-size:.87rem;
+  touch-action:manipulation;
+}
+.catalog-chips input:checked+span{background:var(--wine);color:var(--cream)}
+.catalog-chips input:focus-visible+span{outline:3px solid #934c20;outline-offset:2px}
+.catalog-filter-panel summary,.catalog-chips label{-webkit-tap-highlight-color:#71091a25}
+.catalog-filter-fields{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
+.filter-actions a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:560px){
+  .catalog-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .catalog-filter-fields label:has(select){grid-column:1/-1}
+  .catalog-chip-groups{display:grid;gap:14px}
+  .catalog-chips span{padding-inline:10px}
+  .package-search-row button{padding-inline:16px}
+}
+
+.catalog-search-actions{
+  padding:0 clamp(18px,2.4vw,44px) clamp(18px,2.4vw,44px);
+  background:var(--cream);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;
+}
+.catalog-filters{border-bottom:0;border-radius:18px 18px 0 0}
+.catalog-search-fields:has(details:not([open]))+.catalog-search-actions{
+  padding-top:14px;border-top:1px solid var(--line);border-radius:14px;
+}
+.search-label{display:none}
+.catalog-results-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.catalog-count{margin-bottom:0}
+.catalog-results-toolbar:has(.catalog-count),.catalog-results-toolbar:has(.catalog-dialog-trigger:not([hidden])){margin-bottom:12px}
+.catalog-dialog-trigger{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;min-height:44px;
+  border:1px solid #a87760;border-radius:99px;background:var(--cream);color:var(--wine);
+  font-size:.92rem;font-weight:650;touch-action:manipulation;
+}
+.catalog-dialog-trigger:active{background:#f3d7bd}
+.catalog-active-count{background:var(--wine);color:var(--cream);border-radius:99px;font-size:.74rem;padding:2px 7px}
+.catalog-search-dialog{
+  position:fixed;inset:auto 0 0;width:min(calc(100% - 16px),540px);margin:0 auto max(8px,env(safe-area-inset-bottom));
+  max-block-size:min(760px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  padding:0;background:var(--cream);overflow:hidden;box-shadow:0 16px 56px #240a08a6;
+}
+.catalog-search-dialog[open]{display:flex;flex-direction:column}
+.catalog-dialog-header{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--line);
+}
+.catalog-dialog-header h2{font-size:clamp(24px,5.8vw,32px);margin:0}
+.catalog-dialog-content,.catalog-search-dialog .package-search-form{display:flex;flex-direction:column;min-height:0}
+.catalog-search-dialog .catalog-search-fields{
+  min-height:0;overflow:auto;overscroll-behavior-y:contain;padding:16px 16px 20px;scroll-padding:16px;
+}
+.catalog-search-dialog .catalog-filter-panel summary,.catalog-search-dialog .package-search-row button,
+.catalog-search-dialog .apply-label{display:none}
+.catalog-search-dialog .search-label{display:inline}
+.catalog-search-dialog .catalog-filters{padding:0;border:0;background:none}
+.catalog-search-dialog .package-search-bar{margin-bottom:18px}
+.catalog-search-dialog .catalog-search-actions{
+  flex:none;flex-wrap:nowrap;padding:10px 16px;border:0;border-top:1px solid var(--line);border-radius:0;
+}
+.catalog-search-dialog .catalog-search-actions button{flex:1}
+.catalog-search-dialog .catalog-search-actions a{white-space:nowrap}
+.catalog-results-status{
+  position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.catalog-results-content{overflow-anchor:none}
+.catalog-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.catalog-sidebar-title{display:none}
+@media(min-width:1000px){
+  .catalog-layout{
+    grid-template-columns:clamp(256px,22vw,302px) minmax(0,1fr);
+    align-items:start;gap:clamp(16px,1.7vw,28px);
+  }
+  .catalog-search-slot{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px 18px 10px}
+  .catalog-sidebar-title{display:block;font-size:clamp(23px,1.8vw,29px);margin-bottom:14px}
+  .catalog-search-slot .package-search-row button{display:none}
+  .catalog-search-slot .catalog-filters{padding:14px 0;border:0;border-radius:0;border-top:1px solid var(--line)}
+  .catalog-search-slot .catalog-chip-groups{display:grid;gap:14px}
+  .catalog-search-slot .catalog-chips,
+  .catalog-search-slot .catalog-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-search-slot .catalog-chips span{display:flex;min-width:0;padding-inline:6px;text-align:center}
+  .catalog-search-slot .catalog-filter-fields{gap:14px 12px;align-items:end;margin-top:0}
+  .catalog-search-slot .catalog-filter-fields label{text-wrap:balance}
+  .catalog-search-slot .catalog-filter-fields label:has(select){grid-column:1/-1}
+  .catalog-search-slot .catalog-search-actions{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
+    padding:6px 0 0;border:0;background:none;
+  }
+  .catalog-search-slot .catalog-search-actions button{
+    width:100%;min-height:52px;gap:14px;font-size:1.125rem;
+  }
+  .catalog-search-slot .catalog-search-actions a{justify-self:center;padding-inline:16px;font-size:.9rem}
+  .catalog-page .results{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,1.65vw,28px)}
+  .catalog-page .card-copy{font-size:clamp(14px,1vw,17px);padding:clamp(16px,1.45vw,24px)}
+  .catalog-page .card-copy strong{font-size:clamp(23px,1.65vw,30px)}
+}
+@media(max-width:759px){
+  .catalog-page{padding-top:26px}
+  .catalog-page>h1,.catalog-page>h1+p,.catalog-page>.catalog-nav,.catalog-page>.catalog-layout{margin-top:12px}
+  .catalog-results-toolbar{justify-content:space-between;column-gap:8px}
+  .catalog-count{font-size:.83rem}
+  .catalog-results-toolbar:has(.catalog-dialog-trigger:not([hidden])) .catalog-count-prefix{display:none}
+}
+
+/* Reserve the compact toolbar from first paint while the catalogue script loads. */
+@media (width < 1000px) {
+  .catalog-search-slot:not(.inline-fallback) { display: none; }
+  .catalog-results-toolbar { min-height: 44px; }
+}

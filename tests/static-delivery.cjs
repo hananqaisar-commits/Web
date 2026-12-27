@@ -30,6 +30,7 @@ function build(env) {
         ]) {
             cpSync(name, join(tmp, name), { recursive: true });
         }
+        cpSync('tests/fixtures/demo-packages.json', join(tmp, 'content/packages.json'));
         build({ SHOW_SAMPLES: '0' });
         assert(!existsSync(join(tmp, 'dist/package/sample-airport-1')));
         assert(!existsSync(join(tmp, 'dist/assets/images/package-covers')));
@@ -115,12 +116,20 @@ function build(env) {
         await page.fill('[name=email]', 'qa@example.invalid');
         await page.fill('[name=message]', 'Test message');
         await page.check('[name=consent]');
+        await page.context().setOffline(true);
+        await page.locator('.contact-send').tap();
+        await page.getByText(/You’re offline/).waitFor();
+        assert.equal(await page.inputValue('[name=message]'), 'Test message');
+        assert.equal(sent, 0);
+        await page.context().setOffline(false);
         delayedResponse = gate();
         await page.locator('.contact-send').tap();
         const sending = page.locator('.enquiry-loader');
         try {
             await sending.waitFor({ state: 'visible' });
             assert.equal(await sending.locator('.dot-spinner__dot').count(), 8);
+            await page.locator('form').evaluate(form => form.requestSubmit());
+            assert.equal(sent, 1);
         } finally {
             delayedResponse.release();
             delayedResponse = null;
@@ -128,13 +137,40 @@ function build(env) {
         await page.getByText(/could not confirm delivery/).waitFor();
         assert.equal(await sending.isVisible(), false);
         assert.equal(await page.locator('[data-sent]').count(), 0);
+        const toast = page.locator('.enquiry-toast');
+        assert.equal(await toast.isVisible(), false);
         await page.locator('.contact-send').tap();
         await page.locator('.contact-send[data-sent]').waitFor();
+        await toast.waitFor({ state: 'visible' });
+        assert.match(await toast.innerText(), /Thank you!\s+Your enquiry has been submitted successfully\./);
+        assert.equal(await toast.locator('.enquiry-toast__burst').evaluate(
+            (el) => getComputedStyle(el).animationName
+        ), 'enquiry-toast-burst');
+        assert.equal(await toast.locator('strong').evaluate(
+            (el) => getComputedStyle(el).animationName
+        ), 'enquiry-toast-title');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        assert.equal(await toast.locator('.enquiry-toast__burst').evaluate(
+            (el) => getComputedStyle(el).animationName
+        ), 'none');
         assert.equal(await sending.isVisible(), false);
         assert.equal(sent, 2);
-        console.log(
-            'Static delivery, delayed refresh, reduced motion, mocked delivery failure and retry passed.'
-        );
+        await toast.waitFor({ state: 'hidden', timeout: 6500 });
+        assert.match(await page.locator('.enquiry-status').innerText(), /submitted successfully/);
+        await page.fill('[name=message]', 'Revised message');
+        delayedResponse = gate();
+        await page.locator('.contact-send').tap();
+        try {
+            await sending.waitFor({ state: 'visible' });
+            await page.fill('[name=message]', 'New details while sending');
+        } finally {
+            delayedResponse.release();
+        }
+        await page.locator('.enquiry-status').filter({hasText: /later edits/}).waitFor();
+        assert.equal(await page.inputValue('[name=message]'), 'New details while sending');
+        assert(await page.locator('.contact-send').isEnabled());
+        assert.equal(sent, 3);
+        console.log('Delivery tests passed including offline, duplicate taps, edits in flight and success feedback.');
     } finally {
         await browser?.close();
         rmSync(tmp, { recursive: true, force: true });

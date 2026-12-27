@@ -51,3 +51,19 @@ function enquiryFeedback(): void { ?>
         <textarea aria-label="Enquiry draft" readonly hidden rows="6"></textarea>
     </div>
 <?php }
+
+function enquiryToast(): void { ?>
+    <!-- The persistent inline status announces the same result to assistive technology. -->
+    <div class="enquiry-toast" aria-hidden="true">
+        <span class="enquiry-toast__badge">
+            <?php icon('check') ?>
+            <svg class="enquiry-toast__burst" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M32 2v7M53 11l-5 5M62 32h-7M53 53l-5-5M32 62v-7M11 53l5-5M2 32h7M11 11l5 5"/>
+            </svg>
+        </span>
+        <div class="enquiry-toast__copy">
+            <strong></strong>
+            <p></p>
+        </div>
+    </div>
+<?php }

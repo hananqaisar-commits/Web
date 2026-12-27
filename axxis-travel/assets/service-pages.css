@@ -1,0 +1,272 @@
+/* Service pages share the same enquiry links, type and spacing. */
+.travel-service {
+  --gutter: max(4.6%, (100% - 1500px) / 2);
+  --rule: #b9803e;
+  --border: #dfb984;
+  --section-gap: clamp(26px, 2.5vw, 46px);
+  background: var(--cream);
+  padding-bottom: clamp(40px, 5vw, 84px);
+  overflow-wrap: anywhere;
+}
+.service-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(280px, 23.5vw, 460px);
+  background: var(--paper);
+  max-width: 1900px;
+  margin-inline: auto;
+}
+.service-hero-copy {
+  width: min(34%, 570px);
+  margin-left: var(--gutter);
+  padding-block: clamp(30px, 3vw, 54px);
+}
+.service-hero h1 {
+  font-size: clamp(46px, 5.65vw, 96px);
+  color: var(--dark);
+  line-height: .96;
+}
+.service-hero-copy p {
+  margin-block: 12px clamp(20px, 1.65vw, 32px);
+  max-width: 48ch;
+  text-wrap: pretty;
+  font-size: clamp(15px, 1.17vw, 20px);
+}
+.service-hero-art {
+  z-index: -1;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(70%, 1330px);
+  mask-image: linear-gradient(to right, transparent 10%, #000 24%);
+}
+.service-hero-art img, .service-card-art img {
+  width: 100%;
+  height: 100%;
+}
+.service-hero-art img { object-position: 48% center; }
+.service-visa .service-hero-art img { object-position: 65% center; }
+.service-visa .service-hero-copy { width: min(36%, 620px); }
+.service-visa h1 { font-size: clamp(42px, 5.35vw, 92px); }
+.service-details, .travel-service-quote { margin-inline: var(--gutter); }
+.service-details { padding-block: var(--section-gap); }
+.service-details h2 {
+  display: flex;
+  align-items: center;
+  gap: 1.8vw;
+  color: var(--dark);
+  margin-bottom: clamp(18px, 1.65vw, 32px);
+  font-size: clamp(32px, 3.15vw, 54px);
+}
+.service-details h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.service-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.3vw, 24px);
+}
+.service-card {
+  --pad: clamp(16px, 1.55vw, 28px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: var(--pad);
+  padding: 0 var(--pad) var(--pad);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.service-card-art {
+  grid-column: 1 / -1;
+  margin-inline: calc(-1 * var(--pad));
+  aspect-ratio: 2;
+  background: var(--paper);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.service-card h3 {
+  grid-column: 1 / -1;
+  color: var(--dark);
+  margin-block: var(--pad) .48em;
+  font-size: clamp(23px, 2.18vw, 37px);
+}
+.service-card p { font-size: clamp(14px, 1.02vw, 17px); line-height: 1.45; }
+.service-icon {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  border-right: 1px solid var(--border);
+  padding-right: var(--pad);
+  color: #a66716;
+}
+.service-icon .icon { width: clamp(36px, 4vw, 64px); height: auto; stroke-width: .85; }
+.service-visa .service-card { padding-top: var(--pad); grid-template-rows: auto 1fr; }
+.service-visa .service-card h3 { grid-column: 2; margin-top: 0; font-size: clamp(22px, 1.78vw, 31px); }
+.service-visa .service-icon { grid-area: 1 / 1 / 3; }
+.service-visa .service-card p { grid-column: 2; }
+
+/* Tours use a curved photo edge and one large feature alongside four destinations. */
+.service-tours { background: var(--paper); }
+.service-tours .service-hero {
+  margin: 0 auto;
+  width: min(96%, 1580px);
+  border-bottom: 1px solid var(--line);
+  min-height: clamp(300px, 24vw, 430px);
+}
+.service-tours .service-hero-copy { margin-left: 3%; width: 33%; }
+.service-tours .service-hero-copy p { max-width: 92%; }
+.service-tours h1 { color: var(--ink); font-size: clamp(46px, 5.25vw, 87px); }
+.service-tours .service-hero-art { width: 66%; inset-block: 5% 4%; mask-image: none; }
+.service-tours .service-hero-art img { clip-path: url(#tour-window); }
+.service-curve {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--rule);
+  fill: none;
+}
+.service-tours .service-details h2 { color: var(--ink); }
+.service-tours .service-details h2::after { display: none; }
+.service-tours .service-cards {
+  grid-template-columns: 1.58fr 1fr 1fr;
+  gap: clamp(7px, .65vw, 12px);
+}
+.service-tours .service-card {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #4a2d24;
+  color: white;
+  border: 0;
+  min-height: clamp(208px, 15.2vw, 285px);
+  padding: 6rem var(--pad) var(--pad);
+}
+.service-tours .service-card:first-child { grid-row: span 2; }
+.service-tours .service-card-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  aspect-ratio: auto;
+  background: transparent;
+}
+.service-tours .service-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #21080dec, #25110d94 36%, transparent 75%);
+}
+.service-tours .service-card:first-child .service-card-art::after {
+  background: linear-gradient(to top, #21080ded, #21080d91 24%, transparent 55%);
+}
+.service-tours .service-card img { object-position: 50% 32%; }
+.service-tours .service-card h3 {
+  color: inherit;
+  margin: 0 0 .12em;
+  font-size: clamp(28px, 2.6vw, 44px);
+}
+.service-tours .service-card:first-child h3 { font-size: clamp(38px, 3.6vw, 60px); }
+.service-tours .service-card p { max-width: 46ch; text-wrap: pretty; line-height: 1.36; }
+.travel-service-quote {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.3vw, 42px);
+  padding: clamp(24px, 2.15vw, 36px) min(9%, 150px) clamp(24px, 2.15vw, 36px) min(4%, 70px);
+  border-radius: 12px;
+  background: #620619;
+  color: var(--cream);
+  overflow: hidden;
+}
+.travel-service-quote h2 { font-size: clamp(30px, 3vw, 50px); }
+.travel-service-quote p {
+  flex: 1;
+  padding: .5em 0 .5em clamp(18px, 2.3vw, 42px);
+  text-wrap: balance;
+  border-left: 1px solid #e3ba8294;
+  font-size: clamp(14px, 1vw, 17px);
+}
+.travel-service-quote .raised-action__top { border: 1px solid var(--cream); }
+.travel-service-quote .service-action:focus-visible { outline-color: var(--cream); }
+.service-ornament {
+  position: absolute;
+  z-index: -1;
+  right: -8px;
+  bottom: -6px;
+  width: 13%;
+  fill: none;
+  stroke: #e9b96c;
+  opacity: .75;
+  pointer-events: none;
+}
+
+@media (min-width: 940px) and (max-width: 1150px) {
+  .service-card { --pad: 13px; }
+  .service-visa .service-card { column-gap: 12px; }
+  .service-visa .service-icon { padding-right: 12px; }
+}
+@media (max-width: 939px) {
+  .service-tours .service-hero-art img { object-position: 82% center; }
+  .service-tours .service-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-tours .service-card:first-child { grid-column: 1 / -1; grid-row: auto; min-height: 36vw; }
+  .service-tours .service-card:first-child img { object-position: 50% 45%; }
+  .service-hotels .service-cards, .service-visa .service-cards { grid-template-columns: 1fr; }
+  .service-hotels .service-card { grid-template-columns: 40% auto 1fr; padding: 0 var(--pad) 0 0; }
+  .service-hotels .service-card-art {
+    grid-area: 1 / 1 / 3;
+    margin: 0;
+    aspect-ratio: auto;
+    position: relative;
+    min-height: 155px;
+  }
+  .service-hotels .service-card-art img { position: absolute; inset: 0; }
+  .service-hotels .service-card h3 { grid-column: 2 / -1; }
+  .service-hotels .service-card :is(p, .service-icon) { margin-bottom: var(--pad); }
+  .travel-service-quote { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; padding: 24px; }
+  .travel-service-quote p { border-left: 0; padding: 0; }
+  .travel-service-quote .service-action { grid-area: 1 / 2 / 3; }
+}
+@media (max-width: 760px) {
+  .travel-service { --gutter: 5%; }
+  .service-hero, .service-tours .service-hero { display: block; width: 100%; min-height: 0; }
+  .travel-service .service-hero-copy { width: auto; margin-inline: var(--gutter); padding-block: 32px 22px; }
+  .travel-service h1 { font-size: clamp(39px, 10.6vw, 59px); }
+  .service-hero-copy p { margin-block: 10px 18px; }
+  .travel-service .service-hero-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.3;
+    inset: auto;
+    mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  }
+  .service-tours .service-hero-art { width: 97%; margin-left: auto; mask-image: none; }
+  .service-tours .service-hero-art img { object-position: 80% center; }
+  .service-curve { overflow: hidden; }
+  .service-tours .service-hero-copy p { max-width: 48ch; }
+  .service-details h2 { font-size: clamp(29px, 7.3vw, 37px); }
+  .service-details h2::after { display: none; }
+  .service-tours .service-card:first-child { min-height: 255px; }
+  .service-tours .service-card:first-child .service-card-art::after {
+    background: linear-gradient(to top, #21080def, #21080d8a 40%, transparent 72%);
+  }
+}
+@media (max-width: 599px) {
+  .service-hotels .service-card { grid-template-columns: auto 1fr; padding-inline-start: var(--pad); }
+  .service-hotels .service-card h3 { grid-column: 1 / -1; font-size: 26px; }
+  .service-hotels .service-card-art { grid-area: auto / 1 / auto / -1; margin-inline: calc(-1 * var(--pad)); aspect-ratio: 2; min-height: 0; }
+  .service-tours .service-cards { grid-template-columns: 1fr; gap: 12px; }
+  .service-tours .service-card { min-height: 55vw; }
+  .service-tours .service-card:first-child { min-height: 66vw; }
+  .travel-service-quote { display: flex; flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+  .travel-service-quote .service-action { margin-top: 10px; }
+  .service-ornament { width: 34%; }
+}

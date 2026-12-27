@@ -8,7 +8,7 @@
     const slot = document.querySelector('.catalog-search-slot');
     const form = slot.querySelector('form');
     const compact = matchMedia('(width < 1000px)');
-    const reduced = window.siteMotion;
+    const reduced = window.siteMotion || matchMedia('(prefers-reduced-motion: reduce)');
     const { gsap, ScrollTrigger } = window;
     const seenCards = new Set();
     let reveals, transition;
@@ -33,6 +33,8 @@
         dialog.querySelector('.catalog-dialog-dismiss').addEventListener('click', () => dialog.close());
         compact.addEventListener('change', matchLayout);
         matchLayout();
+    } else {
+        slot.classList.add('inline-fallback');
     }
 
     function watchCards(skipVisible = false) {
@@ -79,6 +81,7 @@
     }
     const grid = output.querySelector('.results');
     const cards = [...grid.children];
+    const likeTemplate = output.querySelector('#catalog-like').content.firstElementChild;
     const empty = output.querySelector('[data-no-results]');
     const count = toolbar.querySelector('.catalog-count');
     const pager = output.querySelector('.catalog-pagination');
@@ -212,6 +215,13 @@
         if (page > 1) query.set('pg', page);
         for (const card of visible) {
             const link = card.querySelector('.package-card');
+            // Only create the interactive heart SVG when its package first becomes visible.
+            if (!card.querySelector('.package-like')) {
+                const like = likeTemplate.cloneNode(true);
+                like.dataset.packageLike = card.dataset.packageId;
+                like.setAttribute('aria-label', 'Like ' + link.querySelector('strong').textContent);
+                card.append(like);
+            }
             setSearch(link, query);
             card.style.removeProperty('transform');
             card.style.removeProperty('opacity');

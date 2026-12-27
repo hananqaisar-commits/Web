@@ -25,7 +25,7 @@ function publishAssets(array $inventory): void {
     }
 
     $directory = dirname(__DIR__).'/assets/';
-    foreach (['*.css', '*.js', 'vendor/*.js', 'vendor/*.css', 'vendor/*-LICENSE.txt',
+    foreach (['*.css', '*.js', 'images/services/*.webp', 'vendor/*.js', 'vendor/*.css', 'vendor/*-LICENSE.txt',
               'fonts/*.woff2', 'fonts/*-LICENSE.txt', 'brand/axxis-travels-burgundy.svg',
               'brand/Digital_Glyph_Green_RGB_2026.svg', 'brand/Digital_Glyph_White_RGB_2026.svg'] as $pattern) {
         foreach (glob($directory.$pattern) as $file) {

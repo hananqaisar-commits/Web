@@ -3,7 +3,6 @@ $copy = [
     'Flights'=>'Request flight options from UK airports, including direct and connecting itineraries.',
     'Transportation'=>'Enquire about airport transfers, private transport and Ziyarat arrangements.',
     'Other Travel Services'=>'Ask about international holidays, tourist visa assistance and group travel.',
-    'About Us'=>'Axxis Travel focuses on personalised travel planning for UK Umrah customers.',
     'Blogs & Umrah Guide'=>'Check passport validity, confirm current visa requirements, review hotel locations and prepare your travel documents.',
     'B2B Travel Agents'=>'Contact us to discuss trade enquiries and supplier partnerships.',
 ];
@@ -40,8 +39,6 @@ if ($catalogSection !== null): ?>
     <?php require __DIR__.'/privacy.php' ?>
 <?php elseif ($page === 'Booking Conditions'): ?>
     <?php require __DIR__.'/booking-conditions.php' ?>
-<?php elseif ($servicePage !== null): ?>
-    <?php require __DIR__.'/travel-service.php' ?>
 <?php elseif (in_array($page,$policies,true)): ?>
     <h1><?=h($page)?></h1><p>Draft page — company-specific legal information must be completed and reviewed before public launch or accepting bookings.</p>
 <?php else: ?>

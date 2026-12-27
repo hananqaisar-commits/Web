@@ -10,6 +10,9 @@ function icon(string $id): void {
         'down'=>'m6 9 6 6 6-6',
         'people'=>'M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 20v-2c0-7 12-7 12 0v2ZM6 6a3 3 0 1 0 0 6M4 14q-3 0-3 5h2M18 6a3 3 0 1 1 0 6m2 2q3 0 3 5h-2',
         'pin'=>'M12 22C10 19 4 13 4 9a8 8 0 0 1 16 0c0 4-6 10-8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 1 0 0 6Z',
+        'mosque'=>'M2 15h20M4 15v7h3v-2a2.5 2.5 0 0 1 5 0v2-2a2.5 2.5 0 0 1 5 0v2h3v-7M3 15c0-5 4-6 9-10 5 4 9 5 9 10M12 5V4m1.6-1A2 2 0 1 1 12 1',
+        'group'=>'M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6 20v-2c0-7 12-7 12 0v2M6 7a2.5 2.5 0 1 0 0 5M1 18v-1q0-4 5-3M18 7a2.5 2.5 0 1 1 0 5M23 18v-1q0-4-5-3',
+        'checklist'=>'M4 2h11l5 5v15H4ZM15 2v5h5M7 9l1 1 2-2m2 1h4m-9 4 1 1 2-2m2 1h4m-9 4 1 1 2-2m2 1h4',
         'plane'=>'m3 5 9 3 6-6c3-2 5 0 3 3l-6 6 3 9-2 2-5-8-5 4v3l-1 1-2-4-3-2 1-1h3l5-5-8-4Z',
         'car'=>'m3 10 2-4h14l2 4v8H3v-8Zm0 1h18M6 18v2m12-2v2M6 14h2m8 0h2',
         'date'=>'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM7 2v5m10-5v5M3 10h18M7 14h1m4 0h1m4 0h.1M7 17.5h1m4 0h1',
@@ -68,6 +71,26 @@ function pageLink(string $name, string $label='', string $fragment=''): void {
     $href = linkpage($name).($fragment === '' ? '' : '#'.rawurlencode($fragment));
     echo '<a href="'.h($href).'"'.($page===$name?' aria-current="page"':'').'>'.h($label ?: $name).'</a>';
 }
+function serviceImage(string $photo, string $slot, string $alt = ''): void {
+    [$widths, $sizes] = match ($slot) {
+        'hero' => [[720, 1080, 1620, 2160], '(max-width: 760px) 135vw, min(70vw, 1330px)'],
+        'featured' => [[420, 720, 960, 1260], '(max-width: 939px) 91vw, clamp(650px, 39vw, 860px)'],
+        'card' => [[420, 720, 960], '(max-width: 599px) 91vw, (max-width: 939px) 46vw, min(30vw, 500px)'],
+        'about-hero' => [[480, 768, 1120, 1440], '(max-width: 720px) 90vw, min(46vw, 700px)'],
+        'about-detail' => [[480, 768, 1120], '(max-width: 720px) 90vw, (max-width: 960px) 58vw, min(32vw, 490px)'],
+    };
+    $srcset = [];
+    foreach ($widths as $width) {
+        $srcset[] = assetUrl("images/services/$photo-$width.webp")." {$width}w";
+    }
+    $fallback = "images/services/$photo-{$widths[1]}.webp";
+    [$w, $h] = getimagesize(dirname(__DIR__).'/assets/'.$fallback);
+    $lazy = in_array($slot, ['card', 'about-detail'], true);
+    ?>
+    <img src="<?=assetUrl($fallback)?>" srcset="<?=h(implode(', ', $srcset))?>" sizes="<?=h($sizes)?>"
+         width="<?=$w?>" height="<?=$h?>" alt="<?=h($alt)?>" decoding="async"
+         <?=$lazy ? 'loading="lazy" fetchpriority="low"' : 'fetchpriority="high"'?>>
+<?php }
 function packagePhoto(array $package): string {
     if (isset($package['photo'])) return $package['photo'];
     return match ($package['category']) {
@@ -128,9 +151,9 @@ function packageWhatsapp(bool $iconOnly = false, array $item = []): void {
         </span>
     <?php endif;
 }
-function packageLike(array $package): void { ?>
-    <button class="package-like" type="button" data-package-like="<?=h($package['id'])?>"
-            aria-label="Like <?=h($package['title'])?>" aria-pressed="false" hidden>
+function packageLike(?array $package = null): void { ?>
+    <button class="package-like" type="button" data-package-like="<?=h($package['id'] ?? '')?>"
+            aria-label="Like <?=h($package['title'] ?? '')?>" aria-pressed="false" hidden>
         <span class="package-like__hearts" aria-hidden="true">
             <svg class="package-like__outline" viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
                 <path d="M17.5,1.917a6.4,6.4,0,0,0-5.5,3.3,6.4,6.4,0,0,0-5.5-3.3A6.8,6.8,0,0,0,0,8.967c0,4.547,4.786,9.513,8.8,12.88a4.974,4.974,0,0,0,6.4,0C19.214,18.48,24,13.514,24,8.967A6.8,6.8,0,0,0,17.5,1.917Zm-3.585,18.4a2.973,2.973,0,0,1-3.83,0C4.947,16.006,2,11.87,2,8.967a4.8,4.8,0,0,1,4.5-5.05A4.8,4.8,0,0,1,11,8.967a1,1,0,0,0,2,0,4.8,4.8,0,0,1,4.5-5.05A4.8,4.8,0,0,1,22,8.967C22,11.87,19.053,16.006,13.915,20.313Z"/>
@@ -172,7 +195,7 @@ function card(array $p): void {
         </span>
     </a>
     <?php packageWhatsapp(true,$p) ?>
-    <?php if ($listed) packageLike($p) ?>
+    <?php if ($listed && $catalogSection === null) packageLike($p) ?>
     </article>
 <?php }
 function packageNavigation(bool $includeAll = true): void {

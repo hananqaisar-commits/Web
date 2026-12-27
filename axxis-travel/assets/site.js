@@ -1,8 +1,8 @@
 (() => {
     document.documentElement.classList.add('js');
-    const reducedMotion = window.siteMotion;
+    const reducedMotion = window.siteMotion || { matches: true };
     const animationSettings = document.querySelector('.animation-settings');
-    if (animationSettings) {
+    if (animationSettings && window.siteMotion) {
         const select = animationSettings.querySelector('select');
         select.value = reducedMotion.choice;
         select.addEventListener('change', () => reducedMotion.setChoice(select.value));
@@ -37,8 +37,22 @@
         });
     }
 
+    // One alternate local export if a selected image is missing on the CDN.
+    for (const image of document.querySelectorAll(':is(.travel-service, .about-page) img[srcset]')) {
+        function useFallback() {
+            if (!image.srcset || !image.currentSrc || !navigator.onLine) return;
+            const compact = image.srcset.split(' ')[0];
+            const alternate = image.currentSrc === image.src ? compact : image.src;
+            image.removeAttribute('srcset');
+            image.src = alternate;
+        }
+        if (image.complete && !image.naturalWidth) useFallback();
+        else image.addEventListener('error', useFallback, { once: true });
+    }
+
     const nav = document.querySelector('.navigation');
     const menu = document.querySelector('.menu-switch');
+    const disclosure = menu.parentElement;
     const groups = [...nav.querySelectorAll('details')];
     const tabs = [...nav.querySelectorAll(':scope > a, :scope > details > summary')];
     const currentTab = tabs.find(tab => tab.matches('[aria-current="page"], [data-current]'));
@@ -74,8 +88,7 @@
     restoreTab();
     const closeMenu = () => {
         groups.forEach(group => { group.open = false; });
-        nav.classList.remove('is-open');
-        menu.setAttribute('aria-expanded', 'false');
+        disclosure.open = false;
         restoreTab();
     };
     nav.addEventListener('focusout', event => {
@@ -84,13 +97,9 @@
         else closeMenu();
     });
     nav.setAttribute('data-lenis-prevent','');
-    menu.addEventListener('click', () => {
-        if (nav.classList.contains('is-open')) closeMenu();
-        else {
-            nav.classList.add('is-open');
-            menu.setAttribute('aria-expanded', 'true');
-            (currentTab || tabs[0]).focus({preventScroll:true});
-        }
+    disclosure.addEventListener('toggle', () => {
+        if (disclosure.open) (currentTab || tabs[0]).focus({preventScroll:true});
+        else closeMenu();
     });
     groups.forEach(group => group.addEventListener('toggle', () => {
         if (group.open) groups.forEach(other => { if (other !== group) other.open = false; });
@@ -103,7 +112,7 @@
         if (e.key !== 'Escape') return;
         const open = groups.find(group => group.open);
         if (open) { open.open = false; open.querySelector('summary').focus({preventScroll:true}); }
-        else if (nav.classList.contains('is-open')) { closeMenu(); menu.focus({preventScroll:true}); }
+        else if (disclosure.open) { closeMenu(); menu.focus({preventScroll:true}); }
     });
     matchMedia('(max-width:1099px)').addEventListener('change', closeMenu);
 

@@ -1,5 +1,5 @@
 (() => {
-    if (!window.gsap || !window.ScrollTrigger) return;
+    if (!window.gsap || !window.ScrollTrigger || !window.siteMotion) return;
     gsap.registerPlugin(ScrollTrigger);
     let featuredCardsRevealed = false, heroShown = false;
 
