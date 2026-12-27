@@ -136,7 +136,7 @@ export async function onRequest({ request, env }) {
                 secret: env.TURNSTILE_SECRET,
                 response: data['cf-turnstile-response'],
             }),
-            redirect: 'error',
+            redirect: 'manual',
             signal: AbortSignal.timeout(6000),
         });
         if (!check.ok) return reply(503);
@@ -152,14 +152,14 @@ export async function onRequest({ request, env }) {
             .join('\n');
         const result = await fetch('https://api.resend.com/emails', {
             method: 'POST',
-            redirect: 'error',
+            redirect: 'manual',
             signal: AbortSignal.timeout(9000),
             headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 from: env.MAIL_FROM,
                 to: [env.MAIL_TO],
                 reply_to: data.email,
-                subject: 'Axxis Travel enquiry – ' + data.topic,
+                subject: 'Axxis Travels enquiry – ' + data.topic,
                 text,
             }),
         });

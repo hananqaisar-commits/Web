@@ -32,7 +32,7 @@ function deliveryOptions(?string $description = null): void {
     <?php endif ?>
     <div class="delivery-options" data-email="<?=h($email)?>" data-direct="<?=$siteKey?'1':'0'?>">
         <?php if ($whatsappUrl): ?>
-            <a class="btn whatsapp-action" href="<?=h($whatsappUrl.'?text='.rawurlencode('Hello Axxis Travel, I would like to ask about '.$description.'.'))?>">
+            <a class="btn whatsapp-action" href="<?=h($whatsappUrl.'?text='.rawurlencode('Hello Axxis Travels, I would like to ask about '.$description.'.'))?>">
                 <?php whatsappGlyph() ?> Ask on WhatsApp
             </a>
             <p>WhatsApp opens with the enquiry topic only. Add your details in the chat.</p>

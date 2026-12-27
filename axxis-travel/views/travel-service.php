@@ -31,7 +31,7 @@ $enquiry = ['service' => $page];
                 <section class="service-card">
                     <?php if (isset($item['image'])): ?>
                         <div class="service-card-art">
-                            <?php serviceImage($item['image'], $tours && $index === 0 ? 'featured' : 'card') ?>
+                            <?php serviceImage($item['image'], $tours && $index === 0 ? 'featured' : 'card', 'Illustration of '.$item['title']) ?>
                         </div>
                     <?php endif ?>
                     <h3><?=h($item['title'])?></h3>

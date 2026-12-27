@@ -42,7 +42,7 @@ if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
     </div>
     <label>Additional requirements<textarea name="message" maxlength="2000"></textarea></label>
     <label class="consent"><input type="checkbox" required name="consent" value="1">
-        <span>I understand that Axxis Travel will use my details to respond to my request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
+        <span>I understand that Axxis Travels will use my details to respond to my request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
     </label>
     <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
 </form>

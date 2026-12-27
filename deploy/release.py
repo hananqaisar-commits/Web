@@ -56,6 +56,8 @@ def check_catalogue():
     expected = {item["id"] for item in packages if item["sample"] is False}
     published = {page.parent.name for page in DIST.glob("package/*/index.html")}
     require(published == expected, "Production output must contain exactly the catalogue entries marked as live.")
+    guide = read_json(DIST / "assets/travel-guide.json")
+    require({offer["id"] for offer in guide["offers"]} == expected, "Chat catalogue is out of sync.")
     require('class="sample-badge"' not in (DIST / "index.html").read_text(), "Homepage contains sample packages.")
     print(f"Verified production catalogue with {len(published)} live packages.")
 
@@ -77,18 +79,29 @@ def prepare():
     (DIST / "release.json").write_text(json.dumps(release) + "\n", encoding="utf-8")
 
 
-def check_target():
-    host = urlsplit(production_url()).hostname
+def pages_api(endpoint="", method="GET"):
     project = project_name()
     account = checked_env("CLOUDFLARE_ACCOUNT_ID", r"[a-fA-F0-9]{32}", "Set the Cloudflare account ID secret.")
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
     require(bool(token), "Set the Cloudflare Pages API token secret.")
     request = Request(
-        f"https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{project}",
+        f"https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{project}{endpoint}", method=method,
         headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
     )
     with http.open(request, timeout=15) as response:
-        info = json.load(response)["result"]
+        payload = json.load(response)
+    require(payload.get("success"), "Cloudflare rejected the Pages operation.")
+    return payload["result"]
+
+
+def active_deployment(info):
+    active = info.get("canonical_deployment") or {}
+    return active.get("id"), active.get("deployment_trigger", {}).get("metadata", {}).get("commit_hash")
+
+
+def check_target():
+    host = urlsplit(production_url()).hostname
+    info = pages_api()
     require(info["production_branch"] == "main", "Set the Pages production branch to main before publishing.")
     require(host in info.get("domains", []), "Attach PRODUCTION_URL as a custom domain on the selected Pages project.")
     source = (info.get("source") or {}).get("config", {})
@@ -96,16 +109,42 @@ def check_target():
         not source or source.get("deployments_enabled") is False or source.get("production_deployments_enabled") is False,
         "Disable automatic production builds on this Git-integrated Pages project to keep releases manual.",
     )
-    if os.environ.get("PUBLIC_TURNSTILE_SITE_KEY"):
+    mail_enabled = os.environ.get("PUBLIC_TURNSTILE_SITE_KEY")
+    chat_enabled = os.environ.get("PUBLIC_CHAT_SITE_KEY")
+    if mail_enabled or chat_enabled:
         bindings = info["deployment_configs"]["production"].get("env_vars") or {}
-        required = {"ALLOWED_HOSTS", "MAIL_FROM", "MAIL_TO", "TURNSTILE_SECRET", "RESEND_API_KEY"}
+        required = {"ALLOWED_HOSTS", "TURNSTILE_SECRET"}
+        if mail_enabled:
+            required.update({"MAIL_FROM", "MAIL_TO", "RESEND_API_KEY"})
+        if chat_enabled:
+            required.add("OPENROUTER_API_KEY")
         missing = required - {name for name, value in bindings.items() if value}
         require(not missing, "Missing Pages production bindings: " + ", ".join(sorted(missing)))
-        for name in ("TURNSTILE_SECRET", "RESEND_API_KEY"):
+        for name in required & {"TURNSTILE_SECRET", "RESEND_API_KEY", "OPENROUTER_API_KEY"}:
             require(bindings[name].get("type") == "secret_text", f"Store {name} as a Pages secret.")
         hosts = bindings["ALLOWED_HOSTS"].get("value", "").split(",")
         require(host in {item.strip().lower() for item in hosts}, "Add the .com hostname to ALLOWED_HOSTS.")
+    previous, _ = active_deployment(info)
+    if previous and os.environ.get("GITHUB_OUTPUT"):
+        require(re.fullmatch(r"[a-f0-9-]{36}", previous), "Invalid Pages deployment ID.")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
+            print(f"previous={previous}", file=outputs)
     print("Verified Pages project, production branch and attached domain.")
+
+
+def rollback():
+    target = checked_env("PREVIOUS_DEPLOYMENT", r"[a-f0-9-]{36}", "Missing previous production deployment.")
+    expected = checked_env("GITHUB_SHA", r"[a-f0-9]{40}", "Missing release commit.")
+    current, commit = active_deployment(pages_api())
+    require(current and current != target and commit == expected, "Production has moved or is unchanged. No rollback attempted.")
+    restored = pages_api(f"/deployments/{target}/rollback", "POST")
+    require(restored["id"] == target, "Unexpected rollback response.")
+    for _ in range(8):
+        if active_deployment(pages_api())[0] == target:
+            print("Previous production deployment reactivated.")
+            return
+        time.sleep(5)
+    raise ValueError("Confirm the active release in Cloudflare Pages.")
 
 
 def read_url(origin, path, status=200):
@@ -134,7 +173,9 @@ def smoke():
             time.sleep(5)
 
     for path, marker in {
-        "/": b"<title>Umrah packages from the UK | Axxis Travel</title>",
+        "/": b"<title>Umrah packages from the UK | Axxis Travels</title>",
+        "/robots.txt": b"Sitemap:",
+        "/sitemap.xml": b"<urlset",
         "/about-us/": b"about-page",
         "/international-tours/": b"service-tours",
         "/hotels/": b"service-hotels",
@@ -158,13 +199,15 @@ def smoke():
     headers, body = read_url(origin, "/api/enquiry", 405)
     require(json.loads(body) == {"accepted": False}, "The Pages enquiry function did not respond as expected.")
     require("no-store" in headers.get("Cache-Control", ""), "Enquiry response is missing Cache-Control: no-store.")
+    headers, body = read_url(origin, "/api/chat", 405)
+    require(json.loads(body) == {} and "no-store" in headers.get("Cache-Control", ""), "Check the chat endpoint.")
     print(f"Verified release {expected['commit']} on {origin}. No enquiries sent.")
 
 
 if __name__ == "__main__":
-    tasks = {"check-catalogue": check_catalogue, "prepare": prepare, "check-target": check_target, "smoke": smoke}
+    tasks = {"check-catalogue": check_catalogue, "prepare": prepare, "check-target": check_target, "smoke": smoke, "rollback": rollback}
     if len(sys.argv) != 2 or sys.argv[1] not in tasks:
-        sys.exit("Usage: python3 deploy/release.py {check-catalogue|prepare|check-target|smoke}")
+        sys.exit("Usage: python3 deploy/release.py {check-catalogue|prepare|check-target|smoke|rollback}")
     try:
         tasks[sys.argv[1]]()
     except (ValueError, KeyError, OSError) as error:

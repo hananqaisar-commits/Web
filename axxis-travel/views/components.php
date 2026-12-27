@@ -30,7 +30,7 @@ function icon(string $id): void {
     echo '<svg class="icon icon-'.$id.'" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="'.($filled?'currentColor':'none').'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="'.$paths[$id].'"/></svg>';
 }
 function brand(): void { ?>
-    <a class="brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travel home">
+    <a class="brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travels home">
         <img src="/assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
     </a>
 <?php }
@@ -112,7 +112,7 @@ function packageImage(array $package, bool $detail = false): void {
         default => '(max-width:560px) 88vw, (max-width:999px) 44vw, 32vw',
     };
     ?>
-    <img width="<?=$width?>" height="<?=intdiv($width,2)?>" alt="" src="<?=h($path)?>.webp"
+    <img width="<?=$width?>" height="<?=intdiv($width,2)?>" alt="<?=$detail ? h('Illustration for '.$package['title']) : ''?>" src="<?=h($path)?>.webp"
         <?php if (!$detail): ?>loading="lazy" draggable="false"<?php endif ?>
         <?php if ($hasCompact): ?>srcset="<?=h($path)?>-420.webp 420w, <?=h($path)?>.webp <?=$width?>w" sizes="<?=h($sizes)?>"<?php endif ?>>
 <?php }
@@ -138,7 +138,7 @@ function packageWhatsapp(bool $iconOnly = false, array $item = []): void {
         if (isset($item['id'])) {
             $description .= ' ('.$item['id'].', '.$item['nights'].' nights, '.$item['hotel_stars'].'-star hotel)';
         }
-        $chat .= '?text='.rawurlencode('Hello Axxis Travel, please send me a quote for '.$description.'.');
+        $chat .= '?text='.rawurlencode('Hello Axxis Travels, please send me a quote for '.$description.'.');
     }
     $class = 'package-whatsapp'.($iconOnly ? ' package-whatsapp-icon' : '');
     if ($whatsappUrl): ?>
@@ -181,6 +181,11 @@ function packageDisclosure(array $package, bool $withActions = false): void {
         if ($nights > 0) $stays[] = $nights.($nights === 1 ? ' night in ' : ' nights in ').$label;
     }
     $rows = [implode(' · ', $stays)];
+    if (!empty($package['departures'])) {
+        $rows[] = 'Departures · '.implode(', ', array_map(
+            fn($day) => (new DateTimeImmutable($day))->format('j M Y'), $package['departures']
+        ));
+    }
     if ($hotels === []) {
         $rows[] = $package['hotel_stars'].'-star hotel category';
     }

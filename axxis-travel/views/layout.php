@@ -8,11 +8,6 @@ $pageStyles = match (true) {
     $hasEnquiry => 'enquiry.css',
     default => null,
 };
-$description = $servicePage['intro'] ?? match ($page) {
-    'About Us' => 'Meet Axxis Travel and see how we help you plan Umrah, international tours, hotel stays and visa enquiries.',
-    'Contact Us' => 'Contact Axxis Travel with questions about your Umrah journey, travel dates, visas or accommodation.',
-    default => 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.',
-};
 ?>
 <!doctype html>
 <html lang="en-GB">
@@ -20,10 +15,29 @@ $description = $servicePage['intro'] ?? match ($page) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#fbe9d7">
-    <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | Axxis Travel</title>
+    <title><?=h($title)?></title>
+    <link rel="canonical" href="<?=h($canonical)?>">
+    <?php if (!$production || !$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
+    <?php if ($home && $production && $verification): ?><meta name="google-site-verification" content="<?=h($verification)?>"><?php endif ?>
+    <meta property="og:site_name" content="Axxis Travels">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:title" content="<?=h($title)?>">
+    <meta property="og:description" content="<?=h($description)?>">
+    <meta property="og:url" content="<?=h($canonical)?>">
+    <meta property="og:image" content="<?=h($origin.$shareImage)?>">
+    <?php if ($home || $page === 'About Us'): ?>
+    <script type="application/ld+json"><?=json_encode($agency, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
+    <?php endif ?>
+    <?php if ($home): ?>
+    <link rel="preload" as="image" href="/assets/images/makkah-portrait.webp" media="(max-width:759px)" fetchpriority="high">
+    <link rel="preload" as="image" imagesrcset="/assets/images/hero-haram-sm.webp 1152w, /assets/images/hero-haram.webp 1774w" imagesizes="100vw" media="(min-width:760px)" fetchpriority="high">
+    <?php endif ?>
     <meta name="description" content="<?=h($description)?>">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/brand/axxis-travels-burgundy.svg">
     <link rel="stylesheet" href="<?=assetUrl('style.css')?>">
+    <link rel="stylesheet" href="<?=assetUrl('travel-chat.css')?>">
+    <script type="module" src="<?=assetUrl('travel-chat.js')?>"></script>
     <?php if ($pageStyles): ?>
     <link rel="stylesheet" href="<?=assetUrl($pageStyles)?>">
     <?php endif ?>
@@ -41,7 +55,7 @@ $description = $servicePage['intro'] ?? match ($page) {
     <script defer src="<?=assetUrl('enquiry.js')?>"></script>
     <?php endif ?>
     <?php if ($home): ?>
-    <link rel="preload" href="/assets/fonts/newsreader-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/newsreader-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin media="(min-width:760px)">
     <link rel="stylesheet" href="/assets/vendor/lenis.css">
     <script defer src="<?=assetUrl('booking-pickers.js')?>"></script>
     <?php endif ?>
@@ -70,7 +84,7 @@ $description = $servicePage['intro'] ?? match ($page) {
                 <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -2 -2 4 0"/>
             </filter>
         </svg>
-        <a class="header-brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travel home">
+        <a class="header-brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travels home">
             <img src="/assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
         </a>
         <details class="menu-disclosure">
@@ -113,6 +127,7 @@ $description = $servicePage['intro'] ?? match ($page) {
 </main>
 <?php require __DIR__.'/footer.php' ?>
 <?php require __DIR__.'/cookie-notice.php' ?>
+<?php require __DIR__.'/travel-chat.php' ?>
 <?php if ($hasEnquiry) enquiryToast(); ?>
 </body>
 </html>

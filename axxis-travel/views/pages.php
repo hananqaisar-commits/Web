@@ -31,9 +31,6 @@ if ($catalogSection !== null): ?>
             </div>
         </div>
     </article>
-<?php elseif ($page === 'Not found'): ?>
-    <h1>Page unavailable</h1><p>We couldn’t find that page or package.</p>
-    <?php buttonLink(linkpage('Umrah Packages'),'Explore Packages') ?>
 <?php elseif ($page === 'Terms and Conditions'): ?>
     <?php require __DIR__.'/terms.php' ?>
 <?php elseif ($page === 'Cookie Policy'): ?>

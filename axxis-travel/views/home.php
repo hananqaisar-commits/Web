@@ -146,7 +146,7 @@
             <span class="destination-learn__circle" aria-hidden="true">
                 <span class="destination-learn__arrow"></span>
             </span>
-            <span class="destination-learn__label">Learn More</span>
+            <span class="destination-learn__label">Umrah guide</span>
         </a>
     </div>
 </section>

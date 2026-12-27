@@ -59,7 +59,10 @@ function loadPackages(bool $showSamples): array {
             throw new RuntimeException("Missing or invalid package cover for $id");
         }
         if (!$item['sample']) {
+            $dates = $item['departures'] ?? [];
+            sort($dates);
             $signature = json_encode([
+                $dates,
                 $item['airport'] ?? null, $item['party_size'] ?? null, $item['month'] ?? null,
                 $item['hotel_stars'], $item['makkah'], $item['madinah'],
                 $item['stopover']['destination'] ?? null, $item['stopover']['nights'] ?? 0,
@@ -79,6 +82,19 @@ function validatePackageDetails(array $item, string $id): void {
     $month = $item['month'] ?? null;
     if ($month !== null && !in_array($month, TRAVEL_MONTHS, true)) {
         throw new RuntimeException("Invalid travel month for $id");
+    }
+    $dates = $item['departures'] ?? [];
+    if (!is_array($dates) || !array_is_list($dates)) {
+        throw new RuntimeException("Invalid departure list for $id");
+    }
+    $seenDates = [];
+    foreach ($dates as $date) {
+        $day = is_string($date) ? DateTimeImmutable::createFromFormat('!Y-m-d', $date) : false;
+        if (!$day || $day->format('Y-m-d') !== $date || isset($seenDates[$date])
+            || ($month && $day->format('F') !== $month)) {
+            throw new RuntimeException("Check departure dates for $id");
+        }
+        $seenDates[$date] = true;
     }
     $stopover = $item['stopover'] ?? null;
     if ($stopover !== null && ($item['group'] !== 'holiday' || !is_array($stopover)

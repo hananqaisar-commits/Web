@@ -20,3 +20,13 @@
 /.wrangler/
 .dev.vars
 .dev.vars.*
+
+__pycache__/
+*.pyc
+
+# Local editor integrations and machine-specific state
+/.agents/
+/.claude/
+/.codex/
+/.aws/
+/skills-lock.json

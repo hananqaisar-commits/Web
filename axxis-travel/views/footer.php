@@ -39,7 +39,7 @@
         </div>
         <div class="footer-base">
             <div class="wrap footer-bottom">
-                <small>&copy; <?=date('Y')?> Axxis Travel. All rights reserved.</small>
+                <small>&copy; <?=date('Y')?> Axxis Travels. All rights reserved.</small>
                 <nav aria-label="Legal links">
                     <a href="<?=h($privacyUrl)?>">Privacy Policy</a>
                     <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>

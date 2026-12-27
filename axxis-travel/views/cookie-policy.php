@@ -1,13 +1,13 @@
 <article class="legal-page" aria-labelledby="cookie-policy-title">
     <header class="legal-heading">
-        <p class="eyebrow">Axxis Travel</p>
+        <p class="eyebrow">Axxis Travels</p>
         <h1 id="cookie-policy-title">Cookie Policy</h1>
         <p><strong>Draft for client review.</strong> How this website uses browser storage for forms, the cookie notice and package likes.</p>
     </header>
 
     <section aria-labelledby="essential-cookies">
         <h2 id="essential-cookies">Enquiry forms</h2>
-        <p>The catalogue does not require an account or a sign-in cookie. Where direct email is enabled, Cloudflare Turnstile checks the submission for automated abuse.</p>
+        <p>The catalogue does not require an account or a sign-in cookie. Cloudflare Turnstile checks for automated abuse when direct email or AI chat search is enabled. The travel assistant keeps its conversation in page memory.</p>
         <p>Drafts stay in the current form unless you copy them or choose to send them through an email or messaging service.</p>
     </section>
 
@@ -28,12 +28,12 @@
 
     <section aria-labelledby="optional-cookies">
         <h2 id="optional-cookies">Analytics and advertising</h2>
-        <p>The Axxis Travel application currently loads no optional analytics or advertising cookies. External services, such as WhatsApp or maps, open only when you follow their links. Each service applies its own cookie policy on its website.</p>
+        <p>The Axxis Travels application currently loads no optional analytics or advertising cookies. External services, such as WhatsApp or maps, open only when you follow their links. Each service applies its own cookie policy on its website.</p>
     </section>
 
     <section aria-labelledby="manage-cookies">
         <h2 id="manage-cookies">Managing browser storage</h2>
         <p>Use <strong>Cookie settings</strong> in the footer to reopen the notice. You can clear cookies and site data in your browser settings.</p>
-        <p>For questions, <a href="<?=h(linkpage('Contact Us'))?>">contact Axxis Travel</a>. See the <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-pecr-rules/">ICO guidance on cookies and browser storage</a>.</p>
+        <p>For questions, <a href="<?=h(linkpage('Contact Us'))?>">contact Axxis Travels</a>. See the <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-pecr-rules/">ICO guidance on cookies and browser storage</a>.</p>
     </section>
 </article>

@@ -1,4 +1,4 @@
-name: Axxis Travel CI and release
+name: Axxis Travels CI and release
 
 on:
   pull_request:
@@ -31,12 +31,16 @@ jobs:
           find axxis-travel -name '*.php' -print0 | xargs -0 -n1 php -l
           php -l build.php
           node tests/static-mail.mjs
+          node tests/operations.mjs
+          python3 tests/recovery.py
+          node tests/travel-chat.mjs
       - name: Validate launch build with live catalogue data
         env:
           SHOW_SAMPLES: '0'
         run: |
           php build.php
           python3 tests/static-links.py
+          python3 tests/seo.py
           python3 deploy/release.py check-catalogue
       - name: Install pinned tooling and Chromium
         run: |
@@ -52,6 +56,7 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18910/ --output /dev/null
           node tests/static-catalogue.cjs
+          node tests/travel-chat-browser.cjs
       - name: Test navigation, booking and enquiries with demo fixtures
         env:
           SHOW_SAMPLES: '1'
@@ -62,6 +67,7 @@ jobs:
           cp tests/fixtures/demo-packages.json content/packages.json
           php build.php
           python3 tests/static-links.py
+          python3 tests/seo.py
           mkdir -p output/playwright
           python3 -m http.server 18910 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/axxis-http.log" 2>&1 &
           server_pid=$!
@@ -86,10 +92,12 @@ jobs:
     env:
       CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
       PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+      GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL }}
       PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
       PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
       SHOW_SAMPLES: '0'
+      PUBLIC_CHAT_SITE_KEY: ${{ vars.PUBLIC_CHAT_SITE_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,6 +116,7 @@ jobs:
           if [[ -z "$PUBLIC_WHATSAPP" ]]; then unset PUBLIC_WHATSAPP; fi
           php build.php
           python3 tests/static-links.py
+          python3 tests/seo.py
           python3 deploy/release.py prepare
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -118,6 +127,7 @@ jobs:
       - name: Install pinned deployment tooling
         run: npm ci
       - name: Confirm target and publish
+        id: publish
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -132,4 +142,12 @@ jobs:
           fi
           node_modules/.bin/wrangler pages deploy dist --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA"
       - name: Check the live domain
+        id: smoke
         run: python3 deploy/release.py smoke
+      - name: Restore previous production deployment on failed smoke check
+        if: failure() && steps.smoke.outcome == 'failure' && steps.publish.outputs.previous != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIOUS_DEPLOYMENT: ${{ steps.publish.outputs.previous }}
+        run: python3 deploy/release.py rollback

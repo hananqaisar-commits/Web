@@ -32,7 +32,7 @@
             <label>Services required<input name="services" maxlength="180" value="<?=h($enquiryService)?>"></label>
             <label>Additional requirements<textarea name="message" maxlength="2000" rows="4"></textarea></label>
             <label class="consent"><input required name="consent" type="checkbox" value="1">
-                <span>I understand that Axxis Travel will use my details to respond to this request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
+                <span>I understand that Axxis Travels will use my details to respond to this request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
             </label>
             <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
         </form>

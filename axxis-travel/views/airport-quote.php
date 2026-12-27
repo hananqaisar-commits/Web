@@ -35,7 +35,7 @@
         </div>
         <label>Message (optional)<textarea name="message" rows="4" maxlength="2000" placeholder="Preferred dates, hotel class or anything else we should know."></textarea></label>
         <label class="consent"><input type="checkbox" name="consent" required value="1">
-            <span>I understand that Axxis Travel will use my details to respond to this enquiry. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
+            <span>I understand that Axxis Travels will use my details to respond to this enquiry. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
         </label>
         <?php deliveryOptions('an airport quote'); enquirySubmitButton(); enquiryFeedback() ?>
     </form>

@@ -1,8 +1,8 @@
 <article class="legal-page" aria-labelledby="privacy-title">
     <header class="legal-heading">
-        <p class="eyebrow">Axxis Travel</p>
+        <p class="eyebrow">Axxis Travels</p>
         <h1 id="privacy-title">Privacy Policy</h1>
-        <p><strong>Draft for client review.</strong> How Axxis Travel handles personal information when you browse this website or submit a travel enquiry.</p>
+        <p><strong>Draft for client review.</strong> How Axxis Travels handles personal information when you browse this website or submit a travel enquiry.</p>
     </header>
 
     <nav class="legal-contents" aria-label="Privacy policy contents">
@@ -36,7 +36,9 @@
 
     <section id="privacy-sharing">
         <h2>Who can access your information</h2>
-        <p>The website has no enquiry database. When direct email is enabled, Cloudflare verifies the request and our email provider processes the message for delivery to Axxis Travel. Our staff use the company inbox to respond.</p>
+        <p>The Axxis Travels assistant, labelled tawk.to, matches offers in your browser. When AI search is enabled, Cloudflare checks for abuse and your question may go to OpenRouter and a model provider to identify travel preferences and respond in your language. These services may process data abroad under their own retention policies. We keep the chat on the current page in memory. Start a new chat to clear it. Keep names, contact details, payment and passport information out of chat.</p>
+        <p>Voice input is optional. When you start dictation, your browser may send audio to its speech recognition provider. We receive only the final text if you choose to send it. You can type instead.</p>
+        <p>The website has no enquiry database. When direct email is enabled, Cloudflare verifies the request and our email provider processes the message for delivery to Axxis Travels. Our staff use the company inbox to respond.</p>
         <p>Opening your email app prepares a draft. You decide whether to send it. WhatsApp links open a chat with a suggested topic. Information you add in the chat is handled by WhatsApp.</p>
         <p>If you later ask us to arrange travel, ask who will receive your information, where it will be processed and what safeguards apply before you provide booking documents. This notice covers the website and enquiry stage.</p>
     </section>
@@ -56,6 +58,6 @@
         <h2>Your rights and how to contact us</h2>
         <p>Depending on the circumstances, you can ask to access, correct or erase your information, restrict how it is used, or receive a portable copy.</p>
         <p><strong>Right to object.</strong> You can object to processing based on legitimate interests.</p>
-        <p>Axxis Travel is the trading name used on this website. For a privacy question or request, use <a href="<?=h(linkpage('Contact Us'))?>">Contact Us</a> and include your enquiry reference if you have one. We may verify your identity before sharing personal information. You can also <a href="https://ico.org.uk/make-a-complaint/data-protection-complaints/">raise a data protection complaint with the Information Commissioner’s Office (ICO)</a>.</p>
+        <p>Axxis Travels is the trading name used on this website. For a privacy question or request, use <a href="<?=h(linkpage('Contact Us'))?>">Contact Us</a> and include your enquiry reference if you have one. We may verify your identity before sharing personal information. You can also <a href="https://ico.org.uk/make-a-complaint/data-protection-complaints/">raise a data protection complaint with the Information Commissioner’s Office (ICO)</a>.</p>
     </section>
 </article>

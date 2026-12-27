@@ -47,7 +47,7 @@
         </div>
         <label>Your message<textarea name="message" required maxlength="2000" rows="5" placeholder="Tell us what you’d like to know."></textarea></label>
         <label class="contact-consent"><input type="checkbox" name="consent" value="1" required>
-            <span>I understand that Axxis Travel will use my details to reply to this message. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
+            <span>I understand that Axxis Travels will use my details to reply to this message. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
         </label>
         <?php deliveryOptions(); ?>
         <button class="contact-send" type="submit" aria-label="<?=deliveryLabel()?>" disabled>

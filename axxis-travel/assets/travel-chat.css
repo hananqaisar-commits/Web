@@ -1,0 +1,199 @@
+.travel-launch {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: max(20px, env(safe-area-inset-right));
+  z-index: 16;
+  gap: 9px;
+  padding: 12px 19px;
+  border: 1px solid #ffe3bc;
+  font: 600 15px/1.2 "DM Sans", sans-serif;
+  box-shadow: 0 5px 18px #48100636, inset 0 0 0 2px var(--wine);
+}
+.travel-launch .icon { width: 21px; height: 21px; }
+body:has(.cookie-notice:not([hidden])) .travel-launch { right: auto; left: 18px; }
+body:has(.page-loading:not([hidden]), .enquiry-toast[data-visible], .menu-disclosure[open]) .travel-launch {
+  visibility: hidden;
+}
+.travel-chat {
+  position: fixed;
+  inset: auto max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  width: min(410px, 94vw);
+  height: min(665px, 100dvh - 40px);
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  border: 1px solid #f2d5b7;
+  border-radius: 24px;
+  box-shadow: 0 18px 60px #330f0e38;
+  font-size: 15px;
+}
+.travel-chat[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.travel-chat::backdrop { background: #28100845; }
+.travel-heading, .travel-entry, .travel-wait, .travel-suggestions button, .travel-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.travel-heading {
+  padding: 10px 12px 10px 20px;
+  background: var(--wine);
+  color: var(--cream);
+  border-bottom: 2px solid #ca9858;
+}
+.travel-heading > .icon { width: 24px; height: 24px; color: #f1c284; }
+.travel-heading h2 { flex: 1; font-size: 26px; padding-top: 4px; }
+.travel-heading button { min-height: 44px; border-radius: 50%; }
+.travel-heading button:focus-visible { outline-color: var(--cream); }
+.travel-close { width: 44px; background: #fff2dd19; }
+.travel-close .icon { width: 21px; height: 21px; }
+.travel-clear { font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.travel-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 20px; }
+/* From Uiverse.io by kennyotsu-monochromia */
+.travel-scroll {
+  --grid-line: rgb(115 45 24 / 6%);
+  background-color: var(--cream);
+  background-image:
+    linear-gradient(0deg, transparent 24%, var(--grid-line) 25% 26%, transparent 27% 74%, var(--grid-line) 75% 76%, transparent 77%),
+    linear-gradient(90deg, transparent 24%, var(--grid-line) 25% 26%, transparent 27% 74%, var(--grid-line) 75% 76%, transparent 77%);
+  background-size: 55px 55px;
+}
+.travel-kicker { color: var(--wine); font-size: 12px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
+.travel-welcome h3 { margin: 22px 0 14px; font-size: 28px; color: var(--dark); }
+.travel-suggestions button {
+  min-height: 52px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  font-weight: 550;
+  font-size: 14px;
+  padding: 8px 0;
+  text-align: left;
+}
+.travel-suggestions .icon { color: var(--gold); width: 21px; height: 21px; }
+.travel-suggestions .icon-arrow, .travel-result .icon { margin-left: auto; color: var(--wine); }
+.travel-wait { color: var(--wine); padding: 12px 0; font-size: 14px; }
+.travel-log { overflow-wrap: anywhere; }
+.travel-question {
+  width: fit-content;
+  max-width: 90%;
+  margin: 18px 0 14px auto;
+  padding: 11px 15px;
+  border-radius: 18px 18px 4px;
+  background: var(--wine);
+  color: var(--cream);
+}
+.travel-question:first-child { margin-top: 0; }
+.travel-reply { margin-bottom: 8px; }
+.travel-reply p { margin-bottom: 10px; }
+.travel-writing { overflow-wrap: anywhere; }
+.travel-writing::after { content: ""; border-inline-end: 1px solid var(--wine); }
+.travel-result {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  line-height: 1.35;
+  color: var(--wine);
+  font-size: 14px;
+}
+.travel-result img { width: 70px; height: 72px; border-radius: 8px 8px 8px 24px; }
+.travel-result strong { display: block; font: 550 18px/1.15 var(--serif); color: var(--ink); }
+.travel-result small { display: block; color: #70402e; font-size: 12px; margin: 4px 0; }
+.travel-reply > a, .travel-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-right: 16px;
+}
+.travel-compose {
+  padding: 12px 16px max(13px, env(safe-area-inset-bottom));
+  background: #f9e9d7;
+  border-top: 1px solid var(--line);
+}
+.travel-tools, .travel-tools a, .travel-tools label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--wine);
+  font-size: 13px;
+}
+.travel-tools { justify-content: space-between; margin: -10px 0 5px; }
+.travel-tools a, .travel-tools select { min-height: 44px; }
+.travel-tools .icon { width: 18px; height: 18px; }
+.travel-tools select { background: transparent; width: auto; border: 0; padding: 0; font-size: 16px; }
+.travel-voice-status { color: var(--wine); font-size: 13px; padding-bottom: 8px; }
+.travel-entry { gap: 6px; }
+.travel-entry input.package-search-input { width: 0; font-size: 16px; padding: .85em; }
+.travel-entry input:focus-visible { outline: 2px solid var(--wine); outline-offset: 1px; }
+/* From Uiverse.io by catraco */
+.travel-mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--wine);
+  fill: currentColor;
+  font-size: 22px;
+  user-select: none;
+}
+.travel-mic svg { position: absolute; height: 1em; }
+.travel-mic[aria-pressed="false"] .microphone,
+.travel-mic[aria-pressed="true"] .microphone-slash { display: none; }
+.travel-mic[aria-pressed="true"] { background: var(--wine); color: var(--cream); }
+.travel-mic:disabled { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion=on] .travel-mic svg { animation: travel-mic-fill .5s; }
+}
+@keyframes travel-mic-fill {
+  0% { transform: rotate(0deg) scale(0); opacity: 0; }
+  50% { transform: rotate(-10deg) scale(1.2); }
+}
+.travel-chat .travel-send { width: 46px; min-height: 44px; flex: none; }
+.travel-send .raised-action__top { padding: 0; min-height: 42px; }
+.travel-send:disabled { opacity: .55; cursor: wait; }
+.travel-compose p { text-align: center; font-size: 12px; margin-top: 8px; color: #664032; }
+.travel-compose a { text-decoration: underline; text-underline-offset: 2px; }
+.travel-check { display: grid; justify-content: center; }
+@media (hover: hover) {
+  .travel-suggestions button:hover, .travel-result:hover strong { color: var(--wine); }
+  .travel-close:hover { background: #fff2dd30; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion=on] .travel-chat[open], html[data-motion=on] .travel-reply > div {
+    animation: travel-arrive .26s var(--ease-out);
+  }
+  html[data-motion=on] .travel-suggestions .icon-arrow { transition: translate .2s ease; }
+  html[data-hover][data-motion=on] .travel-suggestions button:hover .icon-arrow { translate: 3px; }
+}
+@keyframes travel-arrive { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 760px) {
+  .travel-launch { padding: 0; width: 48px; height: 48px; right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .travel-launch span { display: none; }
+  body:has(.cookie-notice:not([hidden])) .travel-launch { visibility: hidden; }
+}
+@media (max-width: 520px) {
+  .travel-chat {
+    width: 100%;
+    height: min(720px, 100dvh - env(safe-area-inset-top) - 8px);
+    inset: auto 0 0;
+    border-radius: 23px 23px 0 0;
+  }
+  .travel-scroll { padding: 16px; }
+  .travel-heading { gap: 8px; padding-left: 14px; }
+  .travel-welcome h3 { font-size: 25px; }
+  .travel-result img { width: 58px; height: 66px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .travel-entry input.package-search-input:focus { transition: none; transform: none; }
+  .travel-chat .travel-send.raised-action, .travel-chat .travel-send .raised-action__top {
+    animation: none;
+    translate: none;
+    transition: none;
+  }
+}

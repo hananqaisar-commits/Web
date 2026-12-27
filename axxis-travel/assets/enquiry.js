@@ -165,7 +165,7 @@
     button.disabled = false;
 
     async function prepareDraft(data) {
-        const subject = 'Axxis Travel enquiry – ' + data.topic;
+        const subject = 'Axxis Travels enquiry – ' + data.topic;
         const body = Object.entries(data)
             .filter(
                 ([key, value]) =>
@@ -227,7 +227,7 @@
         } finally {
             clearTimeout(timeout);
             button.removeAttribute('data-sending');
-            window.turnstile?.reset?.();
+            window.turnstile?.reset?.(form.querySelector('.cf-turnstile'));
         }
     }
 })();

@@ -56,11 +56,12 @@
     const groups = [...nav.querySelectorAll('details')];
     const tabs = [...nav.querySelectorAll(':scope > a, :scope > details > summary')];
     const currentTab = tabs.find(tab => tab.matches('[aria-current="page"], [data-current]'));
+    const compactNav = matchMedia('(max-width:1099px)');
     let highlightedTab;
     function highlightTab(tab) {
         highlightedTab?.removeAttribute('data-highlighted');
         highlightedTab = tab;
-        if (!tab || !nav.clientWidth) {
+        if (!tab || (compactNav.matches && !disclosure.open)) {
             nav.removeAttribute('data-glider');
             return;
         }
@@ -85,7 +86,7 @@
     const navSize = new ResizeObserver(() => highlightTab(highlightedTab || currentTab));
     navSize.observe(nav);
     tabs.forEach(tab => navSize.observe(tab));
-    restoreTab();
+    // The initial ResizeObserver notification positions the glider after layout.
     const closeMenu = () => {
         groups.forEach(group => { group.open = false; });
         disclosure.open = false;
@@ -219,8 +220,10 @@
     const mobile = matchMedia('(max-width:759px)');
     const copy = hero.querySelector('.hero-copy');
     const dimensions = new ResizeObserver(() => {
-        hero.style.setProperty('--copy-height', copy.offsetHeight + 'px');
-        if (!bar.classList.contains('sticky')) space.style.minHeight = bar.offsetHeight + 'px';
+        const height = copy.offsetHeight;
+        const barHeight = bar.offsetHeight;
+        hero.style.setProperty('--copy-height', height + 'px');
+        if (!bar.classList.contains('sticky')) space.style.minHeight = barHeight + 'px';
     });
     dimensions.observe(copy);
     dimensions.observe(bar);

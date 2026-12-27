@@ -1,0 +1,46 @@
+"""Read-only checks of the public site. No form submissions or paid API calls."""
+import socket
+import ssl
+import sys
+import time
+from urllib.parse import urlsplit
+from urllib.error import URLError
+
+from release import production_url, read_url, require
+
+
+def probe(origin):
+    host = urlsplit(origin).hostname
+    with socket.create_connection((host, 443), timeout=8) as sock:
+        with ssl.create_default_context().wrap_socket(sock, server_hostname=host) as tls:
+            expires = ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"])
+    days = (expires - time.time()) / 86400
+    print(f"TLS certificate valid for {days:.1f} more days")
+    require(days > 7, "TLS certificate has less than a week remaining")
+    for path, expected, marker in [
+        ("/", 200, b"Axxis Travels"),
+        ("/umrah-packages/", 200, b"package-results"),
+        ("/contact-us/", 200, b"contact-message"),
+        ("/sitemap.xml", 200, b"<urlset"),
+        ("/api/chat", 405, b"{}"),
+        ("/api/enquiry", 405, b'"accepted":false'),
+    ]:
+        start = time.monotonic()
+        _, body = read_url(origin, path, expected)
+        elapsed = time.monotonic() - start
+        require(marker in body, f"Incorrect response for {path}")
+        print(f"{path} HTTP {expected} in {elapsed:.3f}s")
+        require(elapsed < 5, f"Response over five seconds for {path}")
+
+
+if __name__ == "__main__":
+    url = production_url()
+    for attempt in range(3):
+        try:
+            probe(url)
+            break
+        except (OSError, ValueError, URLError) as error:
+            print(f"Probe failed: {error}", file=sys.stderr)
+            if attempt == 2:
+                sys.exit(1)
+            time.sleep(15)

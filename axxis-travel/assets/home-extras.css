@@ -152,3 +152,12 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+/* Skip layout and paint for distant editorial sections on small screens. */
+@media (max-width: 759px) {
+  .package-overview, .destination, .journey, .reviews, .site-footer {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 420px;
+  }
+  .package-overview { contain-intrinsic-block-size: auto 850px; }
+}

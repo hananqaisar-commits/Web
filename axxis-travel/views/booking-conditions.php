@@ -1,6 +1,6 @@
 <article class="legal-page" aria-labelledby="booking-conditions-title">
     <header class="legal-heading">
-        <p class="eyebrow">Axxis Travel</p>
+        <p class="eyebrow">Axxis Travels</p>
         <h1 id="booking-conditions-title">Booking Conditions</h1>
         <p><strong>Draft for client review.</strong> These proposed conditions explain what to check before accepting a travel offer. The website takes enquiries only.</p>
     </header>
@@ -29,6 +29,6 @@
     </section>
     <section>
         <h2>If something goes wrong</h2>
-        <p>Report problems to the local provider and organiser as soon as possible so they can help during your trip. Keep your itinerary, correspondence and receipts. For an unresolved problem, follow the complaints procedure on your confirmation. For help with an enquiry, <a href="<?=h(linkpage('Contact Us'))?>">contact Axxis Travel</a> with your reference.</p>
+        <p>Report problems to the local provider and organiser as soon as possible so they can help during your trip. Keep your itinerary, correspondence and receipts. For an unresolved problem, follow the complaints procedure on your confirmation. For help with an enquiry, <a href="<?=h(linkpage('Contact Us'))?>">contact Axxis Travels</a> with your reference.</p>
     </section>
 </article>

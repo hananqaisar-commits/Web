@@ -21,6 +21,7 @@ let checked = token,
     sent = [],
     accepted = true;
 globalThis.fetch = async (url, init) => {
+    assert.equal(init.redirect, 'manual', 'Do not forward credentials across redirects');
     if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') return Response.json(checked);
     assert.equal(url, 'https://api.resend.com/emails');
     sent.push(JSON.parse(init.body));

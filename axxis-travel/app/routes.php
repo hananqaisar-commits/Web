@@ -24,7 +24,6 @@ function linkpage(string $name, array $params = []): string {
             isset($params['service']) => '/get-a-quote/'.slug($params['service']).'/',
             default => '/get-a-quote/',
         },
-        'Not found' => '/404.html',
         default => '/'.slug($name).'/',
     };
 
@@ -39,7 +38,7 @@ function quoteUrl(array $params = []): string {
 function siteRoutes(array $inventory): Generator {
     global $pages, $policies, $travelServices;
 
-    foreach ([...$pages, ...$policies, 'Not found'] as $name) {
+    foreach ([...$pages, ...$policies] as $name) {
         yield linkpage($name) => ['page' => $name];
     }
     foreach (array_keys($travelServices) as $service) {

@@ -1,0 +1,77 @@
+name: Site availability and recovery
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  monitor:
+    if: github.event.schedule != '41 2 * * *'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    concurrency: axxis-availability
+    permissions:
+      contents: read
+      deployments: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Resolve published environment
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OVERRIDE: ${{ vars.MONITOR_URL }}
+        run: |
+          url="$OVERRIDE"
+          if [[ -z "$url" ]]; then
+            deployments=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=production&per_page=10" --jq '.[].id')
+            for id in $deployments; do
+              url=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '[.[] | select(.state=="success")][0].environment_url // empty')
+              if [[ -n "$url" ]]; then break; fi
+            done
+          fi
+          if [[ -z "$url" ]]; then
+            echo "Waiting for the first successful production deployment." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$url" =~ ^https://[a-z0-9.-]+\.com/?$ ]]
+          echo "origin=$url" >> "$GITHUB_OUTPUT"
+      - name: Check content, APIs and TLS
+        id: probe
+        if: steps.site.outputs.origin != ''
+        env:
+          PRODUCTION_URL: ${{ steps.site.outputs.origin }}
+        run: python3 deploy/monitor.py
+      - name: Open or resolve one availability incident
+        if: always() && (steps.probe.outcome == 'failure' || steps.probe.outcome == 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ steps.probe.outcome }}
+        run: |
+          title='Production availability check failed'
+          issue=$(gh api "repos/$GITHUB_REPOSITORY/issues?creator=github-actions%5Bbot%5D&state=open" --jq '.[] | select(.title=="Production availability check failed") | .number' | head -1)
+          if [[ "$RESULT" == failure && -z "$issue" ]]; then
+            gh issue create --title "$title" --body "Check the site and TLS certificate. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          elif [[ "$RESULT" == success && -n "$issue" ]]; then
+            gh issue close "$issue" --comment 'The site and TLS checks have recovered.'
+          fi
+  backup:
+    if: github.event.schedule == '41 2 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Back up versioned site and test a clean restore
+        run: bash deploy/backup.sh "$RUNNER_TEMP/recovery"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recovery/
+          if-no-files-found: error
+          retention-days: 14

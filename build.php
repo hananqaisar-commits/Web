@@ -18,6 +18,7 @@ require SOURCE.'/app/routes.php';
 require SOURCE.'/app/assets.php';
 require SOURCE.'/app/content.php';
 require SOURCE.'/app/output.php';
+require SOURCE.'/app/search.php';
 require SOURCE.'/views/components.php';
 require SOURCE.'/views/forms.php';
 
@@ -29,7 +30,18 @@ require SOURCE.'/app/contact-links.php';
 
 prepareOutput();
 publishAssets($inventory);
+$guideUrl = publishTravelGuide($inventory, $travelServices, $airports);
+$chatSiteKey = getenv('PUBLIC_CHAT_SITE_KEY') ?: '';
 
+[$origin, $production, $verification] = searchSettings();
+$agency = array_filter([
+    '@context' => 'https://schema.org', '@type' => 'TravelAgency',
+    '@id' => $origin.'/#agency', 'name' => 'Axxis Travels', 'url' => $origin.'/',
+    'logo' => $origin.'/assets/brand/axxis-travels-burgundy.svg',
+    'areaServed' => 'United Kingdom', 'email' => $email, 'telephone' => $contactMethods['phone'][1] ?? null,
+    'sameAs' => array_values($socialLinks),
+]);
+$urls = [];
 $pageCount = 0;
 foreach (siteRoutes($inventory) as $path => $route) {
     $page = $route['page'];
@@ -46,9 +58,26 @@ foreach (siteRoutes($inventory) as $path => $route) {
         $packages = array_filter($inventory, fn($item) => !$group || $item['group'] === $group);
     }
 
+    $canonical = $origin.$path;
+    $indexable = $page !== 'Get a Quote' && !in_array($page, $policies, true)
+        && empty($package['sample']) && (!$catalogSection || $packages);
+    if ($indexable) $urls[] = $canonical;
+    [$title, $description, $shareImage] = pageMetadata($page, $package, $enquiryService, $catalogSection, $servicePage);
     ob_start();
     require SOURCE.'/views/layout.php';
     publish(str_ends_with($path, '/') ? $path.'index.html' : $path, ob_get_clean());
+    $pageCount++;
+}
+
+publishSearch($origin, $production, $urls);
+foreach ([
+    404 => ['Page not found', 'We couldn’t find that page. You can start again or browse our current packages.'],
+    500 => ['Something went wrong', 'We couldn’t load this page. Please try again in a moment.'],
+    503 => ['We’ll be back shortly', 'This service is temporarily unavailable. Please try again in a few minutes.'],
+] as $status => [$errorTitle, $errorText]) {
+    ob_start();
+    require SOURCE.'/views/error.php';
+    publish('/'.$status.'.html', ob_get_clean());
     $pageCount++;
 }
 
