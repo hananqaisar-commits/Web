@@ -44,18 +44,13 @@ function saveEnquiry(string $action): never {
         $data = travelEnquiryDetails($airports, $destinations, $choices, $categories);
     }
     // The existing UNIQUE ref makes retries of one form safe across both proxies.
-    $ref = substr(hash_hmac('sha256', $nonce, $_SESSION['csrf']), 0, 20);
-    if ($personal) {
-        $record = encryptPrivateEnquiry(['name'=>$name,'email'=>$email,'phone'=>$phone,'details'=>$data], $ref, $personalKey);
-        $name = $email = $phone = '';
-    } else {
-        $record = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-    }
+    $ref = substr(hash_hmac('sha256', 'reference:'.$nonce, $_SESSION['enquiry_secret']), 0, 20);
+    $record = encryptPrivateEnquiry(['name'=>$name,'email'=>$email,'phone'=>$phone,'details'=>$data], $ref, $personalKey);
     $notify = !empty($cfg['notification_email']);
     if ($notify) $db->beginTransaction();
     try {
         query('INSERT INTO leads (ref,name,email,phone,details) VALUES (?,?,?,?,?)',
-            [$ref,$name,$email,$phone,$record]);
+            [$ref,'','','',$record]);
         if ($notify) {
             query('INSERT INTO enquiry_outbox (lead_id) VALUES (?)',[(int)$db->lastInsertId()]);
             $db->commit();
@@ -157,7 +152,7 @@ try {
     }
     if ($action === 'login' && $page === 'Admin') {
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        if ($upgraded) checkLimit('admin:'.clientAddress());
+        checkLimit('admin:'.clientAddress());
         if (!empty($cfg['admin_hash']) && password_verify($password,$cfg['admin_hash'])) {
             session_regenerate_id(true);
             $_SESSION = ['admin'=>true,'csrf'=>bin2hex(random_bytes(32)),'started_at'=>time(),'last_seen'=>time()];
@@ -166,8 +161,8 @@ try {
         throw new InvalidArgumentException('Sign-in failed. Check your details.');
     }
     if (($action === 'contact' && $page === 'Contact Us')
-        || ($action === 'enquiry' && !$personalPage && in_array($page,['Home','Get a Quote','B2B Travel Agents'],true))
-        || ($action === 'personal-enquiry' && $personalAvailable)) {
+        || ($action === 'enquiry' && !$personalPage && in_array($page,['Get a Quote','B2B Travel Agents'],true))
+        || ($action === 'personal-enquiry' && $personalPage)) {
         if (!$db) throw new InvalidArgumentException('Online requests are currently unavailable. Please try again later.');
         verifyEnquiry($action);
         saveEnquiry($action);
@@ -199,6 +194,10 @@ try {
         savePackageOptions((int)$id,submittedPackageOptions());
         redirect('Admin','Package options updated.');
     }
+    if (in_array($action, ['delete','status','moderate'], true)
+        && !preg_match('/^[1-9][0-9]{0,9}$/D',post('id'))) {
+        throw new InvalidArgumentException('Invalid record.');
+    }
     if ($action === 'delete') {
         query('DELETE FROM packages WHERE id=?',[(int)post('id')]);
         redirect('Admin','Package removed.');
@@ -207,16 +206,18 @@ try {
         query('UPDATE leads SET status=? WHERE id=?',[post('status'),(int)post('id')]);
         redirect('Admin','Enquiry updated.');
     }
-    if ($action === 'moderate' && $upgraded) {
+    if ($action === 'moderate' && $upgraded && in_array(post('decision'),['publish','hide'],true)) {
         query("UPDATE reviews SET published_at=IF(?='publish',CURRENT_TIMESTAMP,NULL) WHERE lead_id=?",
             [post('decision'),(int)post('id')]);
         redirect('Admin','Review visibility updated.');
     }
     throw new InvalidArgumentException('Action not completed.');
 } catch (InvalidArgumentException $e) {
+    if (http_response_code() === 200) http_response_code(422);
     $error = $e->getMessage();
 } catch (Throwable $e) {
     if ($db && $db->inTransaction()) $db->rollBack();
+    http_response_code(503);
     error_log('Axxis Travel request failed, code '.$e->getCode());
     $error = 'Unable to complete this request. Please try again.';
 }

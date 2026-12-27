@@ -4,10 +4,10 @@ Axxis Travel is a PHP website for UK Umrah travellers. The original UK airports,
 
 ## Run the application
 
-1. Use PHP 8.2+ with PDO MySQL and MySQL 8. Back up an existing database. Import [upgrade.sql](axxis-travel/upgrade.sql) for an existing starter installation or [schema.sql](axxis-travel/schema.sql) for an empty database. Use an application database user with SELECT, INSERT, UPDATE and DELETE permissions on the application database. Use a separate account for schema changes.
-2. Copy [config.example.php](axxis-travel/config.example.php) to a private location outside the document root and set the DSN, credentials, timezone and admin hash. Set the hash with PHP's `password_hash` using a strong password. Keep secrets out of source control. The original `axxis-travel/config.php` is still supported. Use `secure_cookies => false` only for local HTTP development.
-3. For a local preview run `UMRAH_CONFIG=/absolute/path/site.php php -S 127.0.0.1:8080 -t axxis-travel`. For hosting use the supplied Apache image or restrict public files to `index.php`, `ready.php` and `assets/`. Keep application code, SQL and configuration inaccessible over HTTP. No frontend build is required.
-4. Visit `/?page=Admin` to manage packages, enquiry status and publication of reviews. Visitors can request a quote directly from the header or a package page. With no database configured, content and quote links remain browsable. The server reports unavailable services on writes and the readiness probe returns 503.
+1. Use PHP 8.2+ with Sodium, PDO MySQL and MySQL 8. Back up an existing database. Import [upgrade.sql](axxis-travel/upgrade.sql) for an existing starter installation or [schema.sql](axxis-travel/schema.sql) for an empty database. Use an application database user with SELECT, INSERT, UPDATE and DELETE permissions on the application database. Use a separate account for schema changes.
+2. Copy [config.example.php](axxis-travel/config.example.php) to a private location outside the document root and set the DSN, credentials, timezone and admin hash. Set the hash with PHP's `password_hash` using a strong password. Keep secrets out of source control. The original `axxis-travel/config.php` is still supported. Set `allowed_hosts` to the exact lowercase HTTPS authorities, including non-standard ports. Replace the loopback example entries before deployment. Configure the enquiry key below before enabling the site.
+3. For a local preview run `UMRAH_CONFIG=/absolute/path/site.php php -S 127.0.0.1:8080 -t axxis-travel deploy/preview-router.php` for browsing. All forms and staff access require HTTPS. For hosting use the supplied Apache image or restrict public files to `index.php`, `ready.php` and `assets/`. Keep application code, SQL and configuration inaccessible over HTTP. No frontend build is required.
+4. Visit `/?page=Admin` over HTTPS to manage packages, enquiry status and publication of reviews. Visitors can request a quote directly from the header or a package page. Public content remains browsable without a database. The server refuses to collect personal data if the required security services are unavailable.
 
 ## Data and customer experience
 
@@ -29,7 +29,9 @@ Axxis Travel is a PHP website for UK Umrah travellers. The original UK airports,
 
 ## Notifications and production settings
 
-- Set `personal_enquiry_key` to a random 32-byte key encoded as 64 hex characters in the private PHP configuration. Generate it with `openssl rand -hex 32` in a trusted terminal and store it in your secret manager. Use the same key on all app replicas and retain a protected backup separately from the database. Replacing the key without migrating existing encrypted records makes them unreadable. The personalised enquiry requires HTTPS, Sodium and the enquiry rate-limit migration. Existing Umrah and contact forms keep their original storage format. The personalised form encrypts contact details, travel preferences and the message before insert. The existing staff view decrypts these fields only over HTTPS. Staff alert emails carry the reference. Set `personal_enquiry_https_origin` if a plain HTTP preview should link to a separate HTTPS listener.
+- Set `personal_enquiry_key` to a random 32-byte key encoded as 64 hex characters in the private PHP configuration. Generate it with `openssl rand -hex 32` in a trusted terminal and store it in your secret manager. Use the same key on all app replicas and retain a protected backup separately from the database. Replacing the key without migrating existing encrypted records makes them unreadable. All new contact, Umrah, B2B and personalised enquiries require HTTPS, Sodium and the rate-limit migration. The application encrypts contact details, travel preferences and the message before insert. Reference, status and timestamps remain available for workflow management. Existing plaintext rows and backups remain unchanged. Restrict access and plan their migration or deletion in line with the approved retention policy. Staff alerts carry only the reference.
+- An HTTP preview can set `personal_enquiry_https_origin` to the trusted HTTPS listener. This also allows that host for forms. Only GET and HEAD navigation redirects. Plain HTTP submissions are rejected. A loopback PHP preview uses localhost or 127.0.0.1 on the configured IP listener's TLS port. Configure the certificate for those names. Self-signed certificates can trigger browser warnings. Use test data only and use a trusted staging certificate for device checks. Do not disable certificate checks or mark an HTTP listener as secure. Set `UMRAH_HTTPS=1` only on a private upstream behind a TLS terminator.
+- On upgrade, reopen previously loaded forms and sign in again to the staff area. Sessions use a host-only Secure cookie. Enquiry forms are signed for the current session, host, page, action, service, package and category. The signature key stays on the server.
 - Apply [upgrade.sql](axxis-travel/upgrade.sql) before enabling staff alerts. It adds the outbox and is safe to run again. Leave `notification_email` empty to keep the existing enquiry-only workflow. To enable alerts, supply the private staff address, verified sender, SMTP URL, user and password in the external configuration. Never add credentials to the checkout. Use a TLS mail relay reachable by the worker.
 - Start the extra worker with `docker compose -f deploy/compose.yaml --profile mail up -d --build`. On non-Docker hosts with PHP CLI, PDO MySQL and curl, run `php axxis-travel/app/mail-worker.php` under a supervisor with the same private configuration. Add `--once` to process at most one due item. Use a test relay in staging.
 - One committed lead produces one queued reference. The message to staff omits customer contact details and message text. The worker leases a row for two minutes, uses mandatory TLS and retries failures after 1, 2, 4 and 8 minutes. Monitor `SELECT lead_id,attempts,available_at FROM enquiry_outbox WHERE sent_at IS NULL`. Check rows at five attempts before manually requeuing. A crash after SMTP acceptance and before acknowledgement can repeat a message. The message ID stays stable. This is a staff alert, not a booking confirmation.
@@ -38,6 +40,16 @@ Axxis Travel is a PHP website for UK Umrah travellers. The original UK airports,
 - Compose enables [persistent PDO connections](https://www.php.net/manual/en/features.persistent-connections.php) per Apache prefork worker. With one DSN, two replicas and 16 workers each, allow up to 32 retained web connections plus worker, maintenance and monitoring capacity. This is per-process pooling. Set `persistent_connections` to false to disable it. Do not leave transactions, locks or temporary tables open.
 - The application checks form signatures, same origin when provided, CSRF, input values and a honeypot. The migrated database limits enquiries and admin logins in separate ten-minute windows of 12 attempts per IP. HAProxy limits POST bursts to 20 per ten seconds per source per listener. Keep `UMRAH_TRUST_EDGE` off outside the private proxy network. If a CDN is added, enforce trusted ingress and authenticated client IP forwarding first. Otherwise visitors behind an edge may share its IP limit.
 - Use [the asset register](docs/asset-register.csv) and [client review checklist](docs/launch-review.md) before publishing. The optional worker and static caching have been exercised locally. External SMTP, actual CDN hits and production capacity need checks on the chosen host.
+
+## Existing enquiries
+
+Use the private configuration for the intended database. The command below checks encrypted records with the current key and reports only the number of older records requiring migration. It makes no writes by default.
+
+```sh
+UMRAH_CONFIG=/secure/site.php php axxis-travel/app/encrypt-existing.php
+```
+
+Before applying, verify a restore of the database backup and secure a separate copy of the encryption key. During a maintenance window, run the same command with `--apply` to migrate older records in one InnoDB transaction. This locks rows until completion. Recheck the count and verify staff readback. The operation leaves existing backups and database logs untouched. Protect them separately.
 
 ## Load balancer
 
@@ -57,7 +69,7 @@ docker compose -f deploy/compose.yaml up -d --no-build
 docker compose -f deploy/compose.yaml ps
 ```
 
-Check `/ready.php` over HTTPS on both ports 8443 and 9443 using the certificate hostname and a trusted CA. The probe checks the schema, database and session directory. Keep origins private. Use `docker compose -f deploy/compose.yaml down` to stop the stack. Retain the database and session volume. A rollback to the pre-upgrade code can leave the review and admin rate-limit tables in place. Existing databases from the customer-account release retain their tables and records. The application no longer reads from or writes to those account tables.
+Check `/ready.php` over HTTPS on both ports 8443 and 9443 using the certificate hostname and a trusted CA. The probe checks the schema, database, session directory, Sodium, key format and presence of a configured form host. Verify the actual public hostname and certificate separately. Keep origins private. Use `docker compose -f deploy/compose.yaml down` to stop the stack. Retain the database and session volume. A rollback to the pre-upgrade code can leave the review and admin rate-limit tables in place. Existing databases from the customer-account release retain their tables and records. The application no longer reads from or writes to those account tables.
 
 The included topology covers process failure on one host. Multi-host failover needs independent nodes, a shared session store and a health-checking ingress. Size connections and queues against measured demand. These settings make no throughput guarantee.
 
@@ -65,13 +77,14 @@ The included topology covers process failure on one host. Multi-host failover ne
 
 Run `php tests/private-enquiry.php` to check encrypted enquiry storage and authenticated readback.
 
-[The browser suite](tests/browser.cjs) uses Node, Playwright, Chromium, PHP with PDO MySQL, and the MySQL client. Run from the repository root with **an isolated disposable MySQL instance only**. It uses socket-only root access without a password, creates a randomly named test database and removes only that database. It never reads the application's live configuration. The temporary PHP listener uses port 18753. Install Playwright 1.61.1 in a development directory, set NODE_PATH to its node_modules, and run the following.
+[The browser suite](tests/browser.cjs) uses Node, Playwright, Chromium, PHP with PDO MySQL, and the MySQL client. Run from the repository root with **an isolated disposable MySQL instance only**. It uses socket-only root access without a password, creates a randomly named test database and removes only that database. It never reads the application's live configuration. The temporary PHP listener uses port 18753 behind a loopback HTTPS proxy on 18754. OpenSSL generates a temporary test certificate. Only the disposable Playwright context accepts this certificate without chain validation. No machine trust store is changed. Install Playwright 1.61.1 in a development directory, set NODE_PATH to its node_modules, and run the following.
 
 ```sh
+UMRAH_TEST_SOCKET=/path/to/test.sock PHP_BIN=php node tests/enquiry-migration.cjs
 UMRAH_TEST_SOCKET=/path/to/test.sock PHP_BIN=php CHROMIUM_BIN=/usr/bin/chromium node tests/browser.cjs
 ```
 
-The suite covers six viewport sizes, touch swipes, carousel lengths, a duplicate guest submission, retired account routes, admin access controls, review moderation with an inert escaping marker, no-JavaScript submission, reduced motion and animation lifecycle. No test data is loaded by application startup or either SQL file.
+The suite checks secure cookies, encrypted storage, staff readback, altered form routes, unavailable encryption keys, six viewport sizes, touch swipes, carousel lengths, a duplicate guest submission, retired account routes, admin access controls, review moderation with an inert escaping marker, no-JavaScript submission, reduced motion and animation lifecycle. No test data is loaded by application startup or either SQL file.
 
 ## Before public launch
 

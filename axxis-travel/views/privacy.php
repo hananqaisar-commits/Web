@@ -37,7 +37,7 @@
     <section id="privacy-sharing">
         <h2>Who can access your information</h2>
         <p>Authorised Axxis Travel staff can access enquiries to respond to them. Website hosting and infrastructure providers process the information needed to deliver their services. A website enquiry is saved for staff to review. When staff email alerts are enabled, the email provider processes the enquiry reference. We leave the message and traveller contact details out of that alert. The form does not send it directly to airlines, hotels or visa providers.</p>
-        <p>The personalised enquiry form accepts details over HTTPS and encrypts the contact information, itinerary details and message before saving them. Authorised staff can read those details in the staff area over HTTPS.</p>
+        <p>All enquiry forms accept details over HTTPS. We encrypt contact information, travel preferences and messages before saving new enquiries. Authorised staff can read those details in the staff area over HTTPS.</p>
         <p>If you later ask us to arrange travel, ask who will receive your information, where it will be processed and what safeguards apply before you provide booking documents. This notice covers the website and enquiry stage.</p>
     </section>
 

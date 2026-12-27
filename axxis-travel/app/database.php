@@ -1,4 +1,17 @@
 <?php
+// Public errors must never include a PHP trace, database credentials or form data.
+if (PHP_SAPI !== 'cli') {
+    ini_set('display_errors', '0');
+    ini_set('zend.exception_ignore_args', '1');
+    set_exception_handler(static function (Throwable $error): void {
+        error_log('Axxis Travel unavailable, '.get_class($error).' code '.$error->getCode());
+        if (!headers_sent()) {
+            header('Cache-Control: private, no-store');
+            http_response_code(503);
+        }
+        echo 'Service temporarily unavailable. Please try again later.';
+    });
+}
 $path = getenv('UMRAH_CONFIG') ?: dirname(__DIR__).'/config.php';
 $cfg = is_file($path) ? require $path : [];
 $db = null;
@@ -15,7 +28,7 @@ if (!empty($cfg['dsn'])) {
             PDO::ATTR_PERSISTENT => PHP_SAPI === 'apache2handler'
                 && ($cfg['persistent_connections'] ?? (getenv('UMRAH_DB_POOL') === '1')),
         ]);
-        // Existing installations can still receive quotes before the additive migration.
+        // Forms require the shared rate-limit table before accepting data.
         $db->query('SELECT r.published_at, a.bucket FROM reviews r, login_attempts a LIMIT 0');
         $upgraded = true;
     } catch (PDOException $error) {

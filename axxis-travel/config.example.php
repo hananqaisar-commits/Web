@@ -24,9 +24,10 @@ return [
     'privacy_url' => '',
     'terms_url' => '',
     'timezone' => 'Europe/London',
-    'secure_cookies' => true, // Set false only for local HTTP development.
+    // Exact HTTPS hosts, lowercase, including non-standard ports. Required for forms.
+    'allowed_hosts' => ['127.0.0.1:8443','127.0.0.1:9443'],
     // Set a random 32-byte key encoded as 64 hex characters in the private configuration.
     'personal_enquiry_key' => '',
-    // Optional trusted HTTPS origin for links from an HTTP preview.
+    // Optional HTTPS destination for preview GETs. This origin is also allowed for forms.
     'personal_enquiry_https_origin' => '',
 ];

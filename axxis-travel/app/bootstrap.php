@@ -3,19 +3,20 @@ require __DIR__.'/database.php';
 require __DIR__.'/catalog.php';
 date_default_timezone_set($cfg['timezone'] ?? 'Europe/London');
 require __DIR__.'/session.php';
+require __DIR__.'/request.php';
 require __DIR__.'/enquiry.php';
 require __DIR__.'/services.php';
 require __DIR__.'/private-enquiry.php';
 $secureTransport = in_array(strtolower((string)($_SERVER['HTTPS'] ?? '')), ['on','1'], true)
     || getenv('UMRAH_HTTPS') === '1';
-$secureSession = $secureTransport || !empty($cfg['secure_cookies']);
+
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cross-Origin-Resource-Policy: same-origin');
-if ($secureTransport) {
+if ($secureTransport && PHP_SAPI !== 'cli-server') {
     header('Strict-Transport-Security: max-age=31536000');
 }
 header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -49,11 +50,12 @@ function options(array $items, string $selected = ''): void {
     foreach ($items as $v) echo '<option'.($v === $selected ? ' selected' : '').'>'.h($v).'</option>';
 }
 function validDate(string $date): bool {
+    if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $date)) return false;
     $day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
     return $day && $day->format('Y-m-d') === $date && $date >= date('Y-m-d');
 }
 function validNumber(string $value, int $min, int $max): bool {
-    return ctype_digit($value) && (int)$value >= $min && (int)$value <= $max;
+    return strlen($value) <= strlen((string)$max) && ctype_digit($value) && (int)$value >= $min && (int)$value <= $max;
 }
 function isMoney(string $value): bool { return (bool)preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D', $value); }
 function price($amount): string { return '£'.number_format((float)$amount, fmod((float)$amount,1) == 0 ? 0 : 2); }
@@ -64,28 +66,26 @@ $servicePage = $travelServices[$page] ?? null;
 $serviceName = get('service');
 $enquiryService = isset($travelServices[$serviceName]) ? $serviceName : '';
 $personalPage = $page === 'Get a Quote' && $enquiryService !== '';
-if (($personalPage || $page === 'Admin') && function_exists('apache_setenv')) apache_setenv('no-gzip', '1');
-$personalKey = $personalPage && $secureTransport ? privateEnquiryKey() : null;
-$personalAvailable = $personalPage && $db && $upgraded && $personalKey !== null;
+$enquiryPage = in_array($page, ['Contact Us','Get a Quote','B2B Travel Agents'], true);
+$formPage = $enquiryPage || $page === 'Admin';
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
-if (!($personalPage && !$personalAvailable) && ($isPost || isset($_COOKIE[session_name()]) || $personalAvailable
-    || in_array($page,['Admin','Contact Us','Get a Quote','B2B Travel Agents'],true))) {
-    startSiteSession($secureSession);
+if (isset($_GET['service']) && !$personalPage) rejectRequest(404, 'Unknown travel service.');
+if ($personalPage && isset($_GET['package'])) rejectRequest(400, 'Please select one enquiry type.');
+checkRequest($page, $secureTransport, $formPage, $cfg);
+if ($formPage && function_exists('apache_setenv')) apache_setenv('no-gzip', '1');
+$personalKey = $enquiryPage ? privateEnquiryKey() : null;
+if ($formPage && (!$upgraded || !$db || ($enquiryPage && $personalKey === null))) {
+    rejectRequest(503, 'Secure forms are temporarily unavailable. Please try again later.');
 }
-$admin = !empty($_SESSION['admin']);
+if ($page === 'Admin' && empty($cfg['admin_hash'])) rejectRequest(404, 'Page unavailable.');
+session_name('__Host-AxxisSession');
+if ($formPage || ($secureTransport && isset($_COOKIE[session_name()])
+    && in_array(strtolower($_SERVER['HTTP_HOST'] ?? ''), formHosts($cfg), true))) startSiteSession();
+$admin = $page === 'Admin' && !empty($_SESSION['admin']);
 $notice = $_SESSION['message'] ?? '';
 unset($_SESSION['message']);
 $error = '';
-if ($isPost) {
-    if ($personalPage && !$personalAvailable) {
-        http_response_code($secureTransport ? 503 : 403);
-    } elseif (hasSamePostOrigin($secureSession)) {
-        require __DIR__.'/actions.php';
-    } else {
-        http_response_code(403);
-        $error = 'This form must be submitted from the Axxis Travel website.';
-    }
-}
+if ($isPost) require __DIR__.'/actions.php';
 
 $packages = [];
 $package = null;

@@ -12,7 +12,28 @@ const temp = mkdtempSync(path.join(os.tmpdir(),'umrah-browser-'));
 const db = 'umrah_test_' + randomBytes(6).toString('hex');
 const php = process.env.PHP_BIN || 'php';
 const adminPassword = randomBytes(24).toString('hex');
-const site = 'http://127.0.0.1:18753/';
+const http = require('node:http');
+const https = require('node:https');
+const site = 'https://127.0.0.1:18754/';
+const enquiryKey = randomBytes(32).toString('hex');
+
+// Disposable HTTPS listener, with no changes to the machine's trust stores.
+async function testProxy() {
+    const key = path.join(temp,'key.pem'), cert = path.join(temp,'cert.pem');
+    execFileSync('openssl',['req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256',
+        '-nodes','-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1',
+        '-keyout',key,'-out',cert],{stdio:'ignore'});
+    const proxy = https.createServer({key:readFileSync(key),cert:readFileSync(cert)}, (req,res)=>{
+        const upstream = http.request({host:'127.0.0.1',port:18753,path:req.url,method:req.method,headers:req.headers}, response=>{
+            res.writeHead(response.statusCode,response.headers);
+            response.pipe(res);
+        });
+        upstream.on('error',()=>{ res.writeHead(502); res.end(); });
+        req.pipe(upstream);
+    });
+    await new Promise((resolve,reject)=>proxy.once('error',reject).listen(18754,'127.0.0.1',resolve));
+    return proxy;
+}
 const out = 'output/playwright/';
 mkdirSync(out,{recursive:true});
 function sql(input, useDB=true) {
@@ -70,7 +91,7 @@ async function submit(p,selector) {
 }
 async function newPage(browser, opts={}) {
     const { showCookieNotice = false, defaultAnimationPreference = false, ...contextOptions } = opts;
-    const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',...contextOptions});
+    const p=await browser.newPage({ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:'reduce',...contextOptions});
     if (!showCookieNotice) {
         await p.addInitScript(()=>localStorage.setItem('axxis-cookie-notice-v1',String(Date.now())));
     }
@@ -125,20 +146,25 @@ async function checkCarousel(browser, count) {
 }
 
 async function run() {
-    let b, server;
+    let b, server, proxy;
     sql('CREATE DATABASE '+db,false);
     try {
         sql(readFileSync('axxis-travel/schema.sql','utf8'));
         const hash=execFileSync(php,['-r','echo password_hash(trim(stream_get_contents(STDIN)),PASSWORD_DEFAULT);'],{input:adminPassword,encoding:'utf8'});
         const file=path.join(temp,'config.php');
-        const config = (demo, whatsapp = '') => "<?php return ['dsn'=>'mysql:unix_socket="+socket+";dbname="+db+";charset=utf8mb4','user'=>'root','password'=>'','admin_hash'=>'"+hash+"','demo_packages'=>"+demo+",'whatsapp_url'=>'"+whatsapp+"'];";
+        const config = (demo, whatsapp = '') => "<?php return ['dsn'=>'mysql:unix_socket="+socket+";dbname="+db+";charset=utf8mb4','user'=>'root','password'=>'','personal_enquiry_key'=>'"+enquiryKey+"','allowed_hosts'=>['127.0.0.1:18754'],'admin_hash'=>'"+hash+"','demo_packages'=>"+demo+",'whatsapp_url'=>'"+whatsapp+"'];";
         writeFileSync(file,config(false));
-        server=spawn(php,['-d','session.save_path='+temp,'-S','127.0.0.1:18753','-t','axxis-travel'],{
-            env:{...process.env,UMRAH_CONFIG:file},stdio:['ignore','ignore','pipe']});
+        server=spawn(php,['-d','session.save_path='+temp,'-S','127.0.0.1:18753','-t','axxis-travel','deploy/preview-router.php'],{
+            env:{...process.env,UMRAH_CONFIG:file,UMRAH_HTTPS:'1'},stdio:['ignore','ignore','pipe']});
         server.stderr.on('data',data=>{if (/Fatal error|Warning:|Uncaught|request failed/.test(data)) problems.push(String(data))});
+        proxy=await testProxy();
         b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||undefined});
-        assert.equal((await fetch(site+'ready.php')).status,200);
+        assert.equal((await fetch('http://127.0.0.1:18753/ready.php')).status,200);
         const privacy=await newPage(b,{showCookieNotice:true});
+        for (const resource of ['config.example.php','app/bootstrap.php','views/admin.php','schema.sql','upgrade.sql']) {
+            assert.equal((await privacy.request.get(site+resource)).status(),404);
+        }
+        assert.equal((await fetch('http://127.0.0.1:18753/?page=Contact+Us')).status,403);
         const externalRequests=[];
         privacy.on('request',r=>{if (new URL(r.url()).origin!==new URL(site).origin) externalRequests.push(r.url());});
         await goto(privacy,'Home');
@@ -164,14 +190,16 @@ async function run() {
         assert.match(await privacy.locator('.legal-page').innerText(),/Right to object/);
         const quoteResponse=await privacy.goto(pageURL('Get a Quote'));
         assert.equal(await privacy.locator('.quote').getByRole('link',{name:'Privacy Policy'}).getAttribute('href'),'?page=Privacy+Policy');
-        assert.match(await quoteResponse.headerValue('set-cookie'),/PHPSESSID=.*HttpOnly.*SameSite=Lax/i);
-        const session=(await privacy.context().cookies()).find(cookie=>cookie.name==='PHPSESSID');
+        assert.match(await quoteResponse.headerValue('set-cookie'),/__Host-AxxisSession=.*Secure.*HttpOnly.*SameSite=Lax/i);
+        assert.match(await quoteResponse.headerValue('cache-control'), /no-store/);
+        assert.match(await quoteResponse.headerValue('content-security-policy'), /form-action 'self'/);
+        const session=(await privacy.context().cookies()).find(cookie=>cookie.name==='__Host-AxxisSession');
         assert.equal(session.expires,-1);
         const sessionFile=path.join(temp,'sess_'+session.value);
         const idleSession=readFileSync(sessionFile,'utf8').replace(/last_seen\|i:\d+;/,'last_seen|i:'+(Math.floor(Date.now()/1000)-1801)+';');
         writeFileSync(sessionFile,idleSession);
         await privacy.reload();
-        assert.notEqual((await privacy.context().cookies()).find(cookie=>cookie.name==='PHPSESSID').value,session.value);
+        assert.notEqual((await privacy.context().cookies()).find(cookie=>cookie.name==='__Host-AxxisSession').value,session.value);
         assert.deepEqual(externalRequests,[]);
         await privacy.close();
         console.log('Legal pages, cookie notice, settings, essential session and idle expiry passed');
@@ -388,15 +416,54 @@ async function run() {
         assert.match(await contact.locator('[role=status]').innerText(),/Message received.*reference is [a-f0-9]+/);
         const repeatContact = await plain.request.post(pageURL('Contact Us'),{form:contactForm,maxRedirects:0});
         assert.equal(repeatContact.status(),303);
-        assert.deepEqual(JSON.parse(sql("SELECT details FROM leads WHERE email='contact@example.invalid'")),{
-            source:'Contact Us',message:'Questions about Umrah dates.'
-        });
+        assert.equal(sql("SELECT COUNT(*) FROM leads WHERE name='' AND email='' AND phone='' AND details LIKE 'private:v1:%'"),'4');
+        assert.equal(sql("SELECT COUNT(*) FROM leads WHERE details LIKE '%contact@example.invalid%'"),'0');
         await goto(staff,'Admin');
         const contactEnquiry = staff.locator('article').filter({hasText:'QA Contact'});
         await contactEnquiry.locator('summary').click();
         assert.match(await contactEnquiry.innerText(),/Questions about Umrah dates/);
         assert.equal(sql('SELECT COUNT(*) FROM leads'),'4');
         assert.equal(sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('customers','customer_leads')"),'0');
+        sql('DELETE FROM login_attempts');
+        const visa=pageURL('Get a Quote',{service:'Visa Assistance'});
+        const hotel=pageURL('Get a Quote',{service:'Hotels'});
+        await goto(guest,'Get a Quote',{service:'Visa Assistance'});
+        for (const size of sizes) await view(guest,size);
+        const enquiry=guest.locator('.personal-enquiry-form');
+        const data=await enquiry.evaluate(el=>Object.fromEntries(new FormData(el)));
+        Object.assign(data,{name:'Private QA',email:'secure@example.invalid',phone:'0000000000',
+            country:'UK',destination:'Madinah',message:'Private test details',consent:'1'});
+        const post=(url,body)=>guest.request.post(url,{form:body,maxRedirects:0});
+        assert.equal((await post(hotel,data)).status(),403);
+        assert.equal((await post(visa,{...data,status:'Completed'})).status(),403);
+        assert.equal((await post(visa,{...data,action:'contact'})).status(),403);
+        assert.equal((await post(visa,{...data,'message[]':'invalid'})).status(),400);
+        assert.equal((await guest.request.post(visa,{data:{}})).status(),415);
+        assert.equal((await guest.request.put(visa)).status(),405);
+        assert.equal((await post(site,data)).status(),405);
+        assert.equal((await p.request.post(pageURL('B2B Travel Agents'),{form})).status(),403);
+        assert.equal((await p.request.post(url,{form:{...form,package:'2'}})).status(),403);
+        assert.equal((await guest.request.get(pageURL('Get a Quote',{service:'Unknown'}))).status(),404);
+        assert.equal(sql('SELECT COUNT(*) FROM leads'),'4');
+        assert.equal((await post(visa,data)).status(),303);
+        assert.equal((await post(visa,data)).status(),303);
+        assert.equal(sql('SELECT COUNT(*) FROM leads'),'5');
+        assert.equal(sql("SELECT COUNT(*) FROM leads WHERE name='' AND email='' AND phone='' AND details LIKE 'private:v1:%'"),'5');
+        await goto(staff,'Admin');
+        const latest=staff.locator('article').first();
+        assert.match(await latest.textContent(),/Private QA/);
+        assert.match(await latest.textContent(),/Visa Assistance/);
+        assert.match(await latest.textContent(),/Private test details/);
+        writeFileSync(file,config(false).replace(enquiryKey,''));
+        for (const route of [visa,pageURL('Contact Us'),pageURL('Get a Quote')]) {
+            assert.equal((await guest.request.get(route)).status(),503);
+        }
+        assert.equal((await post(visa,data)).status(),503);
+        assert.equal((await guest.request.get(site+'ready.php')).status(),503);
+        assert.equal(sql('SELECT COUNT(*) FROM leads'),'5');
+        writeFileSync(file,config(false));
+        sql('DELETE FROM login_attempts');
+        console.log('Encrypted forms, service binding, input rejection, missing-key handling and private readback passed');
         await submit(staff,'button[value=delete]');
         assert.equal(sql('SELECT COUNT(*) FROM packages'),'0');
         assert.equal(sql('SELECT COUNT(*) FROM package_options'),'0');
@@ -702,7 +769,13 @@ async function run() {
         await fillQuote(catalog);
         await submit(catalog,'.quote button');
         assert.match(await catalog.locator('.notice').innerText(),/Enquiry received/);
-        assert.equal(sql("SELECT COUNT(*) FROM leads WHERE JSON_UNQUOTE(JSON_EXTRACT(details, '$.\"package type\"'))='Sample itinerary'"),'1');
+        assert.equal(sql("SELECT COUNT(*) FROM leads WHERE details NOT LIKE 'private:v1:%'"),'0');
+        const reviewer=await newPage(b);
+        await goto(reviewer,'Admin');
+        await reviewer.fill('[name=password]',adminPassword);
+        await submit(reviewer,'form.auth button');
+        assert.match(await reviewer.locator('article').first().textContent(),/Sample itinerary/);
+        await reviewer.close();
         await goto(catalog,'Umrah Packages',{budget:100});
         assert.equal(await catalog.locator('#package-results .package-card').count(),0);
         await goto(catalog,'Contact Us');
@@ -720,6 +793,7 @@ async function run() {
         assert.deepEqual(problems,[]);
     } finally {
         await b?.close();
+        proxy?.close();
         server?.kill();
         sql('DROP DATABASE '+db,false);
         rmSync(temp,{recursive:true,force:true});
