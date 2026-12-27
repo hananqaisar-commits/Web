@@ -26,6 +26,11 @@
         <p>Animations are on by default. If you change the setting in the footer, this site saves your choice in this browser. Choose Follow device to use your device’s motion setting, or Off to disable animations.</p>
     </section>
 
+    <section aria-labelledby="chat-storage">
+        <h2 id="chat-storage">Live chat</h2>
+        <p>The Tawk.to widget can use cookies and browser storage to identify a chat session, remember widget preferences and keep the conversation available as you move between pages.</p>
+    </section>
+
     <section aria-labelledby="optional-cookies">
         <h2 id="optional-cookies">Analytics and advertising</h2>
         <p>The Axxis Travels application currently loads no optional analytics or advertising cookies. External services, such as WhatsApp or maps, open only when you follow their links. Each service applies its own cookie policy on its website.</p>

@@ -42,6 +42,10 @@ GitHub Actions tests pull requests into `main` and pushes to `main`. It packages
 
 Use **Actions → Axxis Travels CI and Hostinger** to check the connection, deploy or roll back. Automatic deployment is opt-in after the first verified release. Follow the [Hostinger deployment guide](docs/deployment.md) for setup, backup and recovery.
 
+## Live chat
+
+The shared footer loads the Tawk.to widget after the page finishes loading. Paste public JavaScript API settings and callbacks into [tawk-api.js](axxis-travel/assets/tawk-api.js) as plain JavaScript, without script tags. Put widget method calls inside `window.Tawk_API.onLoad`. Keep private API keys, REST API tokens and Secure Mode secrets in server-side configuration. Set the widget's colours and greeting in the Tawk.to dashboard. See the [JavaScript API documentation](https://developer.tawk.to/jsapi/).
+
 ## Static checks
 
 After building, run `python3 tests/static-links.py` and `node tests/static-mail.mjs`. Install the locked browser tooling with `npm ci` and `npx playwright install chromium`. Use the local server above and run `node tests/static-catalogue.cjs` against the launch catalogue. Run `node tests/static-browser.cjs`, `node tests/static-services.cjs` and `node tests/static-delivery.cjs` against the CI demo build. Set `CHROMIUM_BIN` if using a system Chromium executable. The delivery tests use simulated providers.

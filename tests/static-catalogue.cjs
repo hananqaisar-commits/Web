@@ -14,6 +14,13 @@ async function run() {
             const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: mobile, reducedMotion: 'reduce' });
             const errors = [];
             page.on('pageerror', (error) => errors.push(error.message));
+            await page.route('https://embed.tawk.to/6b30e8df41942e44491ba426/1kargrahu', (route) =>
+                route.fulfill({
+                    contentType: 'application/javascript',
+                    headers: { 'Access-Control-Allow-Origin': '*' },
+                    body: 'window.Tawk_API.loadedInTest = Boolean(window.Tawk_API.customStyle);',
+                })
+            );
             await page.addInitScript(() => {
                 localStorage.setItem('axxis-cookie-notice-v1', Date.now());
                 Object.defineProperty(navigator, 'clipboard', {
@@ -21,10 +28,19 @@ async function run() {
                 });
             });
             await page.goto(site);
+            await page.waitForFunction(() => window.Tawk_API?.loadedInTest);
+            assert.equal(await page.locator('#tawk-chat-widget').count(), 1);
             const trust = page.locator('.hero-registration');
             assert.equal(await trust.getAttribute('href'), register);
             const box = await trust.boundingBox();
             assert(box && box.y >= 0 && box.y + box.height < 820);
+            await page.locator('.footer-company').evaluate((company) => company.scrollIntoView({
+                block: 'center', behavior: 'instant',
+            }));
+            await page.waitForFunction(() => /17582867.*Woodford Green.*IG8 9DX/.test(
+                document.querySelector('.footer-company').innerText
+            ));
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
             await page.goto(site + '/umrah-packages/');
             await page.waitForFunction((count) =>

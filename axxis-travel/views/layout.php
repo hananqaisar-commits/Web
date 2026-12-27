@@ -134,5 +134,7 @@ $pageStyles = match (true) {
 <?php require __DIR__.'/footer.php' ?>
 <?php require __DIR__.'/cookie-notice.php' ?>
 <?php if ($hasEnquiry) enquiryToast(); ?>
+<script defer src="<?=assetUrl('tawk-api.js')?>"></script>
+<script defer src="<?=assetUrl('tawk-widget.js')?>"></script>
 </body>
 </html>

@@ -567,6 +567,8 @@ html[data-motion="off"], html[data-motion="off"] *, html[data-motion="off"] *::b
 .footer-socials{display:flex;flex-direction:column}
 .footer-base{background:var(--dark);border-top:1px solid #f0c6a364}
 .footer-bottom{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;justify-content:space-between;padding-block:8px}
+.footer-company{line-height:1.6}
+.footer-company span{margin-inline-start:.5em}
 .footer-bottom nav{display:flex;gap:0 20px;flex-wrap:wrap}
 .footer-bottom a{min-height:44px;display:inline-flex;align-items:center;font-size:.8rem}
 .site-footer a:focus-visible{outline-color:#fff0df}
@@ -581,6 +583,7 @@ html[data-motion="off"], html[data-motion="off"] *, html[data-motion="off"] *::b
   .footer-main .footer-links{border-left:0;padding-left:0}
   .footer-links a{min-height:44px}
   .footer-bottom{padding-top:14px}
+  .footer-company span{display:block;margin-inline-start:0;margin-top:4px}
 }
 /* Package browsing uses full-width cards on phones and keeps touch controls in the page. */
 .catalog-nav,.catalog-airports,.catalog-pagination,.filter-actions{

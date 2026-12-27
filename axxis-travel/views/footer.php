@@ -39,7 +39,9 @@
         </div>
         <div class="footer-base">
             <div class="wrap footer-bottom">
-                <small>&copy; <?=date('Y')?> Axxis Travels. All rights reserved.</small>
+                <small class="footer-company">&copy; <?=date('Y')?> Axxis Travels. All rights reserved.
+                    <span>AXXIS TRAVEL LTD · Company number 17582867 · Maywood, Woodford New Road, Woodford Green, England, IG8 9DX</span>
+                </small>
                 <nav aria-label="Legal links">
                     <a href="<?=h($privacyUrl)?>">Privacy Policy</a>
                     <a href="<?=h($termsUrl)?>">Terms &amp; Conditions</a>
