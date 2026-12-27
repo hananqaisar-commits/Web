@@ -1,7 +1,8 @@
 <?php
 
+const SITE_NAME = 'Axxis Travels';
+const SITE_ALTERNATE_NAME = 'Axxis Travel';
 const HOME_SHARE_IMAGE = '/assets/images/axxis-social-preview.jpg';
-const HOME_SHARE_TITLE = 'Axxis Travels | Umrah Packages from the UK';
 const HOME_SHARE_DESCRIPTION = 'Compare Umrah packages from UK airports and request a personalised quote for your stay in Makkah and Madinah.';
 
 // Production builds use the same validated origin as the release smoke test.
@@ -18,15 +19,20 @@ function searchSettings(): array {
 }
 
 function pageMetadata(string $page, ?array $package, string $service, ?array $section, ?array $servicePage): array {
+    if ($page === 'Home') {
+        return [
+            SITE_NAME.' | Umrah Packages from the UK',
+            'Plan your Umrah with Axxis Travels. Compare packages from UK airports, explore hotels in Makkah and Madinah and request a personalised quote.',
+            HOME_SHARE_IMAGE,
+        ];
+    }
     $subject = $package['title'] ?? ($service ?: 'your journey');
     $title = match ($page) {
-        'Home' => 'Umrah packages from the UK',
         'Package' => $subject,
         'Get a Quote' => 'Request a quote for '.$subject,
         default => $page,
     };
     $description = $section['description'] ?? $servicePage['intro'] ?? match ($page) {
-        'Home' => 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.',
         'About Us' => 'Meet Axxis Travels and see how we help you plan Umrah, international tours, hotel stays and visa enquiries.',
         'Contact Us' => 'Contact Axxis Travels with questions about your Umrah journey, travel dates, visas or accommodation.',
         'Package' => $subject.'. '.(!empty($package['sample']) ? 'Illustrative itinerary.' : 'From '.packagePrice($package).'.').' Compare your stay in Makkah and Madinah and request a quote.',
@@ -39,12 +45,11 @@ function pageMetadata(string $page, ?array $package, string $service, ?array $se
         default => 'Read the Axxis Travels '.strtolower($page).' page and find how to contact our team.',
     };
     $image = match (true) {
-        $page === 'Home' => HOME_SHARE_IMAGE,
         $package !== null => coverPath(packagePhoto($package)).'.webp',
         $servicePage !== null => '/assets/images/services/'.$servicePage['hero'].'-1080.webp',
         default => '/assets/images/madinah.webp',
     };
-    return [$title.' | Axxis Travels', $description, $image];
+    return [$title.' | '.SITE_NAME, $description, $image];
 }
 
 function publishSearch(string $origin, bool $production, array $urls): void {

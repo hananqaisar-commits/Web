@@ -19,10 +19,10 @@ $pageStyles = match (true) {
     <link rel="canonical" href="<?=h($canonical)?>">
     <?php if (!$production || !$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
     <?php if ($home && $production && $verification): ?><meta name="google-site-verification" content="<?=h($verification)?>"><?php endif ?>
-    <meta property="og:site_name" content="Axxis Travels">
+    <meta property="og:site_name" content="<?=h(SITE_NAME)?>">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_GB">
-    <meta property="og:title" content="<?=h($home ? HOME_SHARE_TITLE : $title)?>">
+    <meta property="og:title" content="<?=h($title)?>">
     <meta property="og:description" content="<?=h($home ? HOME_SHARE_DESCRIPTION : $description)?>">
     <meta property="og:url" content="<?=h($canonical)?>">
     <meta property="og:image" content="<?=h($origin.$shareImage)?>">
@@ -37,6 +37,7 @@ $pageStyles = match (true) {
     <script type="application/ld+json"><?=json_encode($agency, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
     <?php endif ?>
     <?php if ($home): ?>
+    <script type="application/ld+json"><?=json_encode($website, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
     <link rel="preload" as="image" href="/assets/images/makkah-portrait.webp" media="(max-width:759px)" fetchpriority="high">
     <link rel="preload" as="image" imagesrcset="/assets/images/hero-haram-sm.webp 1152w, /assets/images/hero-haram.webp 1774w" imagesizes="100vw" media="(min-width:760px)" fetchpriority="high">
     <?php endif ?>

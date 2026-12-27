@@ -111,7 +111,7 @@
         <p class="eyebrow">Umrah packages</p>
         <h2 id="package-overview-title">Umrah from the UK, tailored to your budget</h2>
         <div class="package-overview-rule" aria-hidden="true"></div>
-        <p>Your package can include flights, hotels in Makkah and Madinah, visa assistance and transfers. We’ll confirm your inclusions in your quote.</p>
+        <p>Axxis Travels can arrange flights, hotels in Makkah and Madinah, visa assistance and transfers. Your quote will show exactly what’s included.</p>
         <ul class="package-overview-inclusions" aria-label="Available package options">
             <?php foreach (['plane'=>'Return flights','hotel'=>'Makkah & Madinah hotels','passport'=>'Visa assistance','car'=>'Private transfers'] as $symbol=>$label): ?>
                 <li><?php icon($symbol) ?><?=h($label)?></li>

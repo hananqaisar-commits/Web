@@ -114,7 +114,7 @@ def smoke(origin, expected, *, restoring=False):
     require(json.loads(body) == expected, "The requested release is not being served.")
     require("no-store" in headers.get("Cache-Control", ""), "Release marker is missing no-store.")
     pages = {
-        "/": b"<title>Umrah packages from the UK | Axxis Travels</title>",
+        "/": b'id="hero-heading"',
         "/robots.txt": f"Sitemap: {ORIGIN}/sitemap.xml".encode(),
         "/sitemap.xml": b"<urlset",
         "/about-us/": b"about-page",
@@ -133,6 +133,8 @@ def smoke(origin, expected, *, restoring=False):
         if path == "/":
             preview = "/assets/images/axxis-social-preview.jpg"
             if not restoring:
+                require(b"<title>Axxis Travels | Umrah Packages from the UK</title>" in body
+                        and b'"@type":"WebSite"' in body, "Missing homepage brand metadata.")
                 require(f'property="og:image" content="{ORIGIN}{preview}"'.encode() in body, "Missing homepage share image.")
                 image_headers, image = read_url(origin, preview)
                 require(image_headers.get_content_type() == "image/jpeg" and image.startswith(b"\xff\xd8"),

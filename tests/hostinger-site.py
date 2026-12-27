@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import time
+from http.client import HTTPConnection
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -26,7 +27,7 @@ with TemporaryDirectory() as temp:
         port = sock.getsockname()[1]
     origin = f"http://127.0.0.1:{port}"
     modules = "\n".join(f"LoadModule {name}_module /usr/lib/apache2/modules/mod_{name}.so"
-                        for name in ("mpm_event", "authz_core", "mime", "dir", "headers", "autoindex", "alias"))
+                        for name in ("mpm_event", "authz_core", "mime", "dir", "headers", "autoindex", "alias", "rewrite"))
     config = root / "apache.conf"
     config.write_text(f"""
 ServerRoot "{root}"
@@ -54,6 +55,14 @@ DocumentRoot "{web}"
                     raise
                 time.sleep(0.1)
         release.smoke(origin, release.release_marker())
+        for path in ("/", "/umrah-packages/?stars=4"):
+            connection = HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                connection.request("GET", path, headers={"Host": "www.axxistravel.com"})
+                response = connection.getresponse()
+                assert response.status == 301 and response.getheader("Location") == release.ORIGIN + path
+            finally:
+                connection.close()
         for path in ("/contact", "/contact-us", "/contact-us/", "/contact-us/index.html"):
             headers, _ = release.read_url(origin, path, 301)
             assert headers["Location"] == origin + "/contact/", path

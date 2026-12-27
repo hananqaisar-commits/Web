@@ -13,6 +13,7 @@ origin = urls[0].rstrip('/')
 assert origin.startswith('https://') and len(urls) == len(set(urls))
 production = 'Sitemap:' in robots
 assert (f'Sitemap: {origin}/sitemap.xml' in robots) if production else ('Disallow: /\n' in robots)
+assert not production or 'Disallow: /' not in robots.splitlines()
 assert not any('/quote/' in u or '/get-a-quote/' in u for u in urls)
 contacts = set()
 seen = set()
@@ -63,7 +64,18 @@ for page in root.rglob('*.html'):
     image = root / image_url.path.lstrip('/')
     assert image.is_file(), page
     if page == root / 'index.html':
+        assert url in urls and 'Axxis Travels' in data.meta['description']
         assert data.meta['og:title'] == 'Axxis Travels | Umrah Packages from the UK'
+        assert f"<title>{data.meta['og:title']}</title>" in html
+        entities = [json.loads(item) for item in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)]
+        agency, = [item for item in entities if item['@type'] == 'TravelAgency']
+        website, = [item for item in entities if item['@type'] == 'WebSite']
+        assert website['url'] == agency['url'] == url
+        assert website['name'] == agency['name'] == data.meta['og:site_name'] == 'Axxis Travels'
+        assert website['alternateName'] == agency['alternateName'] == 'Axxis Travel'
+        assert website['publisher']['@id'] == agency['@id']
+        assert agency['legalName'] == 'Axxis Travel Ltd'
+        assert 'https://find-and-update.company-information.service.gov.uk/company/17582867' in agency['sameAs']
         assert data.meta['og:image:alt']
         assert data.meta['og:image:type'] == 'image/jpeg'
         assert (data.meta['og:image:width'], data.meta['og:image:height']) == ('1200', '630')
@@ -74,6 +86,4 @@ for page in root.rglob('*.html'):
     assert (url in urls and production) == ('noindex' not in data.meta.get('robots','')), page
     seen.add(url)
 assert set(urls) <= seen
-agency = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', (root / 'index.html').read_text())[1])
-assert agency['@type'] == 'TravelAgency' and agency['url'] == origin + '/'
 print(f'Checked {len(seen)} pages and {len(urls)} sitemap URLs. Contact link types found: {sorted(contacts)}')

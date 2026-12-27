@@ -34,11 +34,18 @@ publishAssets($inventory);
 [$origin, $production, $verification] = searchSettings();
 $agency = array_filter([
     '@context' => 'https://schema.org', '@type' => 'TravelAgency',
-    '@id' => $origin.'/#agency', 'name' => 'Axxis Travels', 'url' => $origin.'/',
+    '@id' => $origin.'/#agency', 'name' => SITE_NAME, 'url' => $origin.'/',
+    'alternateName' => SITE_ALTERNATE_NAME, 'legalName' => 'Axxis Travel Ltd',
     'logo' => $origin.'/assets/brand/axxis-travels-burgundy.svg',
     'areaServed' => 'United Kingdom', 'email' => $email, 'telephone' => $contactMethods['phone'][1] ?? null,
-    'sameAs' => array_values($socialLinks),
+    'sameAs' => array_values(array_unique([COMPANY_REGISTER_URL, ...$socialLinks])),
 ]);
+$website = [
+    '@context' => 'https://schema.org', '@type' => 'WebSite',
+    '@id' => $origin.'/#website', 'url' => $origin.'/',
+    'name' => SITE_NAME, 'alternateName' => SITE_ALTERNATE_NAME,
+    'inLanguage' => 'en-GB', 'publisher' => ['@id' => $agency['@id']],
+];
 $urls = [];
 $pageCount = 0;
 foreach (siteRoutes($inventory) as $path => $route) {
