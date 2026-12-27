@@ -1,5 +1,5 @@
-"""Validate the Cloudflare Pages target and verify the published release."""
-
+"""Package a static Hostinger release and verify the public site without sending mail."""
+import hashlib
 import json
 import os
 import re
@@ -7,10 +7,12 @@ import sys
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zipfile import ZIP_DEFLATED, ZipFile
 
 DIST = Path("dist")
+ORIGIN = "https://axxistravel.com"
+BUNDLE = Path("output/hostinger/axxis-hostinger-website.zip")
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -26,118 +28,72 @@ def require(valid, message):
         raise ValueError(message)
 
 
-def checked_env(name, pattern, hint):
+def checked_env(name, pattern):
     value = os.environ.get(name, "").strip()
-    require(re.fullmatch(pattern, value), hint)
+    require(re.fullmatch(pattern, value), f"Missing or invalid {name}.")
     return value
 
 
 def production_url():
-    name = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
-    return checked_env(
-        "PRODUCTION_URL",
-        rf"https://(?:{name}\.)+com/?",
-        "Set PRODUCTION_URL to the final HTTPS .com origin, without a page path.",
-    ).rstrip("/")
-
-
-def project_name():
-    return checked_env(
-        "CLOUDFLARE_PAGES_PROJECT", r"[a-z0-9][a-z0-9-]*", "Set CLOUDFLARE_PAGES_PROJECT to the Pages project name."
-    )
-
-
-def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    require(os.environ.get("PRODUCTION_URL", "").rstrip("/") == ORIGIN, f"Expected {ORIGIN}.")
+    return ORIGIN
 
 
 def check_catalogue():
-    packages = read_json(Path("content/packages.json"))
+    packages = json.loads(Path("content/packages.json").read_text())
     expected = {item["id"] for item in packages if item["sample"] is False}
     published = {page.parent.name for page in DIST.glob("package/*/index.html")}
-    require(published == expected, "Production output must contain exactly the catalogue entries marked as live.")
-    require('class="sample-badge"' not in (DIST / "index.html").read_text(), "Homepage contains sample packages.")
+    require(expected and published == expected, "Production must contain exactly the approved offers.")
     print(f"Verified production catalogue with {len(published)} live packages.")
 
 
-def prepare():
-    production_url()
-    project_name()
-    check_catalogue()
-    contact = (DIST / "contact-us/index.html").read_text(encoding="utf-8")
-    require(
-        re.search(r'href="(?:mailto:|https://wa\.me/)', contact) or 'data-direct="1"' in contact,
-        "Set a public enquiry email or WhatsApp number, or configure direct delivery, before launching.",
-    )
-    release = {
-        "commit": checked_env("GITHUB_SHA", r"[a-f0-9]{40}", "Missing release commit."),
-        "run": checked_env("GITHUB_RUN_ID", r"\d+", "Missing release run ID."),
-        "attempt": checked_env("GITHUB_RUN_ATTEMPT", r"\d+", "Missing release attempt."),
+def release_marker():
+    return {
+        "commit": checked_env("GITHUB_SHA", r"[a-f0-9]{40}"),
+        "run": checked_env("GITHUB_RUN_ID", r"[0-9]+"),
+        "attempt": checked_env("BUILD_ATTEMPT" if os.environ.get("BUILD_ATTEMPT") else "GITHUB_RUN_ATTEMPT", r"[0-9]+"),
     }
-    (DIST / "release.json").write_text(json.dumps(release) + "\n", encoding="utf-8")
 
 
-def pages_api(endpoint="", method="GET"):
-    project = project_name()
-    account = checked_env("CLOUDFLARE_ACCOUNT_ID", r"[a-fA-F0-9]{32}", "Set the Cloudflare account ID secret.")
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
-    require(bool(token), "Set the Cloudflare Pages API token secret.")
-    request = Request(
-        f"https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{project}{endpoint}", method=method,
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
-    )
-    with http.open(request, timeout=15) as response:
-        payload = json.load(response)
-    require(payload.get("success"), "Cloudflare rejected the Pages operation.")
-    return payload["result"]
+def public_files():
+    for path in sorted(DIST.rglob("*")):
+        name = path.relative_to(DIST).as_posix()
+        require(not path.is_symlink(), f"Refusing symlink in public build: {name}")
+        if path.is_dir() or name in {"_headers", "_routes.json"}:
+            continue
+        allowed = re.fullmatch(
+            r"(?:[a-z0-9-]+/)*index\.html|(?:404|500|503)\.html|robots\.txt|sitemap\.xml"
+            r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt",
+            name,
+        )
+        require(allowed and path.is_file(), f"Unexpected file in public build: {name}")
+        if path.suffix == ".html":
+            html = path.read_text()
+            require('class="sample-badge"' not in html and 'data-direct="1"' not in html,
+                    f"Demo content or server-only enquiry delivery in {name}")
+        yield name, path
 
 
-def active_deployment(info):
-    active = info.get("canonical_deployment") or {}
-    return active.get("id"), active.get("deployment_trigger", {}).get("metadata", {}).get("commit_hash")
-
-
-def check_target():
-    host = urlsplit(production_url()).hostname
-    info = pages_api()
-    require(info["production_branch"] == "main", "Set the Pages production branch to main before publishing.")
-    require(host in info.get("domains", []), "Attach PRODUCTION_URL as a custom domain on the selected Pages project.")
-    source = (info.get("source") or {}).get("config", {})
-    require(
-        not source or source.get("deployments_enabled") is False or source.get("production_deployments_enabled") is False,
-        "Disable automatic production builds on this Git-integrated Pages project to keep releases manual.",
-    )
-    mail_enabled = os.environ.get("PUBLIC_TURNSTILE_SITE_KEY")
-    if mail_enabled:
-        bindings = info["deployment_configs"]["production"].get("env_vars") or {}
-        required = {"ALLOWED_HOSTS", "TURNSTILE_SECRET", "MAIL_FROM", "MAIL_TO", "RESEND_API_KEY"}
-        missing = required - {name for name, value in bindings.items() if value}
-        require(not missing, "Missing Pages production bindings: " + ", ".join(sorted(missing)))
-        for name in required & {"TURNSTILE_SECRET", "RESEND_API_KEY"}:
-            require(bindings[name].get("type") == "secret_text", f"Store {name} as a Pages secret.")
-        hosts = bindings["ALLOWED_HOSTS"].get("value", "").split(",")
-        require(host in {item.strip().lower() for item in hosts}, "Add the .com hostname to ALLOWED_HOSTS.")
-    previous, _ = active_deployment(info)
-    if previous and os.environ.get("GITHUB_OUTPUT"):
-        require(re.fullmatch(r"[a-f0-9-]{36}", previous), "Invalid Pages deployment ID.")
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
-            print(f"previous={previous}", file=outputs)
-    print("Verified Pages project, production branch and attached domain.")
-
-
-def rollback():
-    target = checked_env("PREVIOUS_DEPLOYMENT", r"[a-f0-9-]{36}", "Missing previous production deployment.")
-    expected = checked_env("GITHUB_SHA", r"[a-f0-9]{40}", "Missing release commit.")
-    current, commit = active_deployment(pages_api())
-    require(current and current != target and commit == expected, "Production has moved or is unchanged. No rollback attempted.")
-    restored = pages_api(f"/deployments/{target}/rollback", "POST")
-    require(restored["id"] == target, "Unexpected rollback response.")
-    for _ in range(8):
-        if active_deployment(pages_api())[0] == target:
-            print("Previous production deployment reactivated.")
-            return
-        time.sleep(5)
-    raise ValueError("Confirm the active release in Cloudflare Pages.")
+def package():
+    origin = production_url()
+    check_catalogue()
+    require(f"Sitemap: {origin}/sitemap.xml" in (DIST / "robots.txt").read_text(), "Preview build detected.")
+    contact = (DIST / "contact-us/index.html").read_text()
+    email = checked_env("PUBLIC_EMAIL", r"[a-zA-Z0-9._+-]+@axxistravel\.com")
+    require(f'href="mailto:{email}"' in contact and f'data-email="{email}"' in contact,
+            "Missing public enquiry address in contact page.")
+    files = dict(public_files())
+    required = {"index.html", "assets/style.css", "404.html", "500.html", "503.html", "sitemap.xml"}
+    require(required <= files.keys(), "Incomplete site build.")
+    BUNDLE.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(BUNDLE, "w", compression=ZIP_DEFLATED) as archive:
+        for name, path in files.items():
+            archive.write(path, name)
+        archive.write("deploy/hostinger.htaccess", ".htaccess")
+        archive.writestr("release.json", json.dumps(release_marker()) + "\n")
+    digest = hashlib.sha256(BUNDLE.read_bytes()).hexdigest()
+    BUNDLE.with_name("SHA256SUMS").write_text(f"{digest}  {BUNDLE.name}\n")
+    print(f"Packaged {len(files) + 2} files, {BUNDLE.stat().st_size:,} bytes. SHA-256 {digest}")
 
 
 def read_url(origin, path, status=200):
@@ -147,27 +103,18 @@ def read_url(origin, path, status=200):
     except HTTPError as error:
         response = error
     with response:
-        require(response.status == status, f"{path} returned HTTP {response.status}; expected {status}.")
-        return response.headers, response.read()
+        require(response.status == status, f"{path} returned HTTP {response.status}, expected {status}.")
+        return response.headers, response.read(4 * 1024 * 1024)
 
 
-def smoke():
-    origin = production_url()
-    expected = read_json(DIST / "release.json")
-    for attempt in range(10):
-        try:
-            headers, body = read_url(origin, f"/release.json?run={expected['run']}-{expected['attempt']}")
-            require(json.loads(body) == expected, "The new release has not reached the domain yet.")
-            require("no-store" in headers.get("Cache-Control", ""), "Release marker is missing Cache-Control: no-store.")
-            break
-        except (ValueError, URLError, TimeoutError):
-            if attempt == 9:
-                raise
-            time.sleep(5)
-
-    for path, marker in {
+def smoke(origin, expected):
+    release_id = f"{expected['run']}-{expected['attempt']}"
+    headers, body = read_url(origin, f"/release.json?run={release_id}")
+    require(json.loads(body) == expected, "The requested release is not being served.")
+    require("no-store" in headers.get("Cache-Control", ""), "Release marker is missing no-store.")
+    pages = {
         "/": b"<title>Umrah packages from the UK | Axxis Travels</title>",
-        "/robots.txt": b"Sitemap:",
+        "/robots.txt": f"Sitemap: {ORIGIN}/sitemap.xml".encode(),
         "/sitemap.xml": b"<urlset",
         "/about-us/": b"about-page",
         "/international-tours/": b"service-tours",
@@ -176,29 +123,42 @@ def smoke():
         "/umrah-packages/": b"catalog-page",
         "/contact-us/": b'id="contact-message"',
         "/get-a-quote/": b'id="quote-form"',
-    }.items():
+    }
+    for path, marker in pages.items():
         headers, body = read_url(origin, path)
-        require(marker in body, f"{path} is missing the expected page content.")
-        require(headers.get("X-Content-Type-Options") == "nosniff", f"{path} is missing its security headers.")
-        require(headers.get("Content-Security-Policy"), f"{path} is missing its Content Security Policy.")
+        require(marker in body, f"{path} is missing the expected content.")
+        require(headers.get("X-Content-Type-Options") == "nosniff", f"Missing nosniff at {path}")
+        require(headers.get("Content-Security-Policy"), f"Missing Content Security Policy at {path}")
+        if path == "/":
+            stylesheet = re.search(rb'href="(/assets/style\.css\?v=([a-f0-9]{12}))"', body)
+            require(stylesheet, "Missing versioned stylesheet.")
+            css_headers, css = read_url(origin, stylesheet[1].decode())
+            require(hashlib.sha256(css).hexdigest()[:12] == stylesheet[2].decode(), "Stale stylesheet.")
+            require("max-age=" in css_headers.get("Cache-Control", ""), "Missing asset cache policy.")
+        if path == "/contact-us/":
+            require(b"mailto:" in body and b'data-direct="0"' in body, "Missing static enquiry channel.")
+    _, missing = read_url(origin, "/axxis-release-smoke-missing-page/", 404)
+    require(b"Page not found | Axxis Travels" in missing, "Missing branded 404.")
+    print(f"Verified release {release_id} on {origin}. No enquiries sent.")
 
-    homepage = (DIST / "index.html").read_text(encoding="utf-8")
-    stylesheet = re.search(r'href="(/assets/style\.css\?v=[a-f0-9]+)"', homepage)
-    require(stylesheet is not None, "The build is missing the versioned stylesheet URL.")
-    headers, body = read_url(origin, stylesheet[1])
-    require(body == (DIST / "assets/style.css").read_bytes(), "The domain is serving an unexpected stylesheet.")
-    require("max-age=" in headers.get("Cache-Control", ""), "Stylesheet is missing its cache policy.")
-    read_url(origin, "/axxis-release-smoke-missing-page/", 404)
-    headers, body = read_url(origin, "/api/enquiry", 405)
-    require(json.loads(body) == {"accepted": False}, "The Pages enquiry function did not respond as expected.")
-    require("no-store" in headers.get("Cache-Control", ""), "Enquiry response is missing Cache-Control: no-store.")
-    print(f"Verified release {expected['commit']} on {origin}. No enquiries sent.")
+
+def verify_live(expected):
+    origin = production_url()
+    for attempt in range(5):
+        try:
+            smoke(origin, expected)
+            return
+        except (ValueError, URLError, TimeoutError, OSError) as error:
+            if attempt == 4:
+                raise
+            print(f"Waiting for the published site: {error}", flush=True)
+            time.sleep(6)
 
 
 if __name__ == "__main__":
-    tasks = {"check-catalogue": check_catalogue, "prepare": prepare, "check-target": check_target, "smoke": smoke, "rollback": rollback}
+    tasks = {"check-catalogue": check_catalogue, "package": package}
     if len(sys.argv) != 2 or sys.argv[1] not in tasks:
-        sys.exit("Usage: python3 deploy/release.py {check-catalogue|prepare|check-target|smoke|rollback}")
+        sys.exit("Usage: python3 deploy/release.py {check-catalogue|package}")
     try:
         tasks[sys.argv[1]]()
     except (ValueError, KeyError, OSError) as error:

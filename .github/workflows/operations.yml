@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   monitor:
-    if: github.event.schedule != '41 2 * * *'
+    if: github.ref == 'refs/heads/main' && github.event.schedule != '41 2 * * *'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     concurrency: axxis-availability
@@ -38,9 +38,9 @@ jobs:
             echo "Waiting for the first successful production deployment." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          [[ "$url" =~ ^https://[a-z0-9.-]+\.com/?$ ]]
+          [[ "${url%/}" == https://axxistravel.com ]]
           echo "origin=$url" >> "$GITHUB_OUTPUT"
-      - name: Check content, APIs and TLS
+      - name: Check catalogue, contact, quote, release and TLS
         id: probe
         if: steps.site.outputs.origin != ''
         env:
@@ -60,14 +60,25 @@ jobs:
             gh issue close "$issue" --comment 'The site and TLS checks have recovered.'
           fi
   backup:
-    if: github.event.schedule == '41 2 * * *' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && (github.event.schedule == '41 2 * * *' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
       - name: Back up versioned site and test a clean restore
+        env:
+          PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL }}
+          PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: bash deploy/backup.sh "$RUNNER_TEMP/recovery"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

@@ -1,56 +1,78 @@
-# Deploy Axxis Travels on Cloudflare Pages
+# Axxis Travels on Hostinger
 
-GitHub checks pull requests and pushes to `main`. Production releases run manually from `main` against the GitHub `production` environment. The workflow builds with sample packages disabled and uploads the static site plus the enquiry Function. A Cloudflare Quick Tunnel is suitable for temporary previews.
+The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. The website opens an email draft addressed to `info@axxistravel.com`. The visitor sends it in their own mail app. No server-side email provider, database, chatbot or Cloudflare account is required.
 
-## Set up Cloudflare
+## 1. Check the hosting account
 
-1. In the account that owns the .com zone, create a Pages **Direct Upload** project with production branch `main`. You can use the dashboard or the commands below. For an existing Pages project connected to GitHub, turn off automatic production and preview builds before using this workflow. [Cloudflare Direct Upload instructions](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-2. Add your chosen .com hostname under the Pages project's **Custom domains** tab. For an apex domain such as `example.com`, add the zone to the same Cloudflare account and follow its nameserver instructions. Copy existing MX, SPF, DKIM and DMARC records before switching nameservers if the domain already handles email. The domain can be attached before the first release. [Cloudflare custom domain instructions](https://developers.cloudflare.com/pages/configuration/custom-domains/)
-3. Create a Cloudflare API token with **Cloudflare Pages Edit** permission for the account that owns the project. Get the account ID from that account. [Cloudflare token setup](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+1. Open **Websites → axxistravel.com → Manage site**. Confirm this is a PHP/HTML web hosting site with File Manager access. Check [SSH Access](https://www.hostinger.com/support/1583645-how-to-enable-ssh-access-in-hostinger/) under **Advanced**. If the plan lacks SSH, use the ZIP procedure below.
+2. Under **FTP Accounts** check the [document root](https://www.hostinger.com/support/1583494-what-is-the-path-to-your-website-s-root-home-directory-and-how-to-change-it-in-hostinger/). The default target is `~/domains/axxistravel.com/public_html`. The pipeline also supports `~/public_html` when explicitly selected. It refuses symlinks. A Website Builder project needs a compatible hosting target before this workflow can publish.
+3. Save a separate, verified backup of the old site and any database before cutover. The first release requires an empty web root except for `.well-known`. If files exist, the workflow stops. Review the old site with the owner before moving it outside the public folder. Leave mailboxes, MX, SPF, DKIM and DMARC alone.
+4. Confirm that the domain points to this web hosting account, HTTPS works and hPanel forces HTTPS. The .com apex must serve the site directly. Keep any www or .co.uk redirects in hPanel. Configure them separately only after confirming the client's preferred destination and testing HTTPS on each hostname.
+5. Review the [launch checklist](launch-review.md), contact address, prices and legal drafts before publishing.
+
+## 2. Set up a dedicated SSH key
+
+Use a unique deployment key on a trusted machine. Keep the private key out of the repository, site files, logs, screenshots and chat. This command uses a fresh directory and an unattended deployment key. Protect the directory and revoke the key if it is exposed.
 
 ```sh
-npm ci
-npx --no-install wrangler login
-npx --no-install wrangler pages project create YOUR_PROJECT_NAME --production-branch main
+mkdir -m 700 "$HOME/.ssh/axxis-hostinger-ci"
+ssh-keygen -t ed25519 -N '' -C axxis-github-deploy -f "$HOME/.ssh/axxis-hostinger-ci/deploy"
+cat "$HOME/.ssh/axxis-hostinger-ci/deploy.pub"
 ```
 
-## Configure the GitHub production environment
+In hPanel [add the public key](https://www.hostinger.com/support/5634532-how-to-generate-ssh-keys-and-add-them-to-hostinger-dashboard/) under **SSH Access**. The account may have access to multiple sites. Limit who can change the deployment workflow, push to main or edit its environment. Keep the **production** environment limited to the `main` branch. Use [GitHub deployment protection rules](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments) if the owner requires release approval.
 
-Open **Settings → Environments → production** in the GitHub repository. Use the final lowercase HTTPS URL that should serve the site directly. If you redirect between the apex and www, use the destination hostname here.
+Open [Settings → Environments → production](https://github.com/hananqaisar-commits/Web/settings/environments). Create these **environment secrets**. [Hostinger SSH details](https://www.hostinger.com/support/1583245-how-to-connect-to-a-hosting-plan-via-ssh-in-hostinger/) supplies the first four values.
 
-| Name | Where to add it | Value |
-| --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | Environment secret | Cloudflare account ID |
-| `CLOUDFLARE_API_TOKEN` | Environment secret | Account-scoped Pages token |
-| `CLOUDFLARE_PAGES_PROJECT` | Environment variable | Pages project name from Cloudflare |
-| `PRODUCTION_URL` | Environment variable | Final HTTPS .com origin such as `https://example.com` |
-| `PUBLIC_EMAIL` | Optional environment variable | Public enquiry address |
-| `PUBLIC_WHATSAPP` | Optional environment variable | Country code and number in digits |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Optional environment variable | Public widget key for direct form delivery |
-
-Use at least one working enquiry channel. You can also set public contact details in `content/site.json`. With only a public email configured, the enquiry form opens an email draft that visitors can send themselves. WhatsApp opens a chat from the published number.
-
-### Optional direct enquiry delivery
-
-Create a Turnstile widget for the .com hostname and verify the sender domain in Resend. In **Cloudflare Pages → Settings → Variables and Secrets**, select **Production** and add the following before setting the public widget key in GitHub.
-
-| Pages binding | Value |
+| Secret | Value |
 | --- | --- |
-| `ALLOWED_HOSTS` | Comma-separated allowed hostnames without a scheme or path |
-| `MAIL_FROM` | Verified sender address |
-| `MAIL_TO` | Real enquiry inbox |
-| `TURNSTILE_SECRET` | Encrypted secret from Turnstile |
-| `RESEND_API_KEY` | Encrypted Resend API key |
+| `HOSTINGER_HOST` | Server IP shown in SSH Access |
+| `HOSTINGER_PORT` | SSH port from the same panel |
+| `HOSTINGER_USER` | SSH username |
+| `HOSTINGER_FINGERPRINT` | ED25519 server fingerprint in `SHA256:…` format from hPanel |
+| `HOSTINGER_SSH_KEY` | Entire private key including the BEGIN and END lines |
 
-Configure and test direct delivery in a separate staging environment first if it is part of launch. After publishing, send one test enquiry from the custom domain and confirm the inbox receives it. The release check verifies the Function is available without sending mail. [Turnstile](https://developers.cloudflare.com/turnstile/get-started/) · [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
+With GitHub CLI you can store the private key directly without printing it.
 
-## Run and verify a release
+```sh
+gh secret set HOSTINGER_SSH_KEY --env production --repo hananqaisar-commits/Web < "$HOME/.ssh/axxis-hostinger-ci/deploy"
+```
 
-1. Review approved offers in `content/packages.json` with `sample: false`, business details, images and legal drafts before publishing. [Launch checklist](launch-review.md)
-2. Open **Actions → Axxis Travels CI and release → Run workflow**, select `main`, then start the workflow. Build, browser and enquiry checks must pass before the release job runs. Regular pushes run those checks automatically.
-3. The release verifies the selected Pages project, production branch and attached .com domain. It then uploads `dist/` with the enquiry Function. The job checks that the custom domain serves the expected release marker, key pages, stylesheet, security headers, 404 and enquiry response.
-4. If the release check fails after upload, open the production deployment in Cloudflare and check the custom domain, DNS/TLS status and any access or cache rules. Open the site from mobile and verify the chosen enquiry channel.
+Only if the verified .com root is `~/public_html`, add the **environment variable** `HOSTINGER_ROOT` with value `public_html`. The runner checks the host fingerprint before it authenticates. For a mismatch, verify the new fingerprint directly with Hostinger before updating the secret.
 
-## Roll back
+## 3. Check and publish
 
-In Cloudflare Pages **Deployments**, open the menu on the previous successful production deployment and choose **Rollback to this deployment**. Verify the custom domain, contact flow and `/release.json` afterward. GitHub also retains each checked production build for 14 days. [Cloudflare Pages rollback instructions](https://developers.cloudflare.com/pages/configuration/rollbacks/)
+In [Actions → Axxis Travels CI and Hostinger](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml), select **Run workflow** on `main` and choose an operation.
+
+| Operation | Effect |
+| --- | --- |
+| `check` | Runs security, lint, build, content, SEO, mobile, desktop, Apache and recovery tests. Produces a ZIP and SHA-256 checksum. |
+| `preflight` | Tests SSH, remote tools, target and file state. Creates a private lock and working directory outside the web root. Leaves published files alone. |
+| `deploy` | Runs CI, downloads that run's tested ZIP, verifies its checksum locally and on the server, publishes and checks HTTPS. |
+| `rollback` | Restores the prior managed snapshot. Requires the currently active release ID. Runs without rebuilding a possibly broken main branch. |
+
+Run **preflight**, then **deploy**. Verify the live [release marker](https://axxistravel.com/release.json), home, package search, contact and email draft on mobile and desktop. The release ID is `run-attempt`, e.g. `123456789-1`. Smoke checks verify the ID, HTTPS, key pages, content, branded 404, headers and versioned CSS. They never submit customer messages.
+
+Under [Settings → Secrets and variables → Actions → Variables](https://github.com/hananqaisar-commits/Web/settings/variables/actions), set **repository variables** as needed. They are visible to builds. Only publish approved public values.
+
+| Variable | Default and purpose |
+| --- | --- |
+| `HOSTINGER_AUTO_DEPLOY` | Set to `true` after the first successful manual deployment to deploy passing pushes to main. Set to `false` to pause automatic releases. |
+| `PUBLIC_EMAIL` | Defaults to `info@axxistravel.com`. Use a verified @axxistravel.com inbox. |
+| `PUBLIC_WHATSAPP` | Optional international digits without +. If empty, use the contact settings in content/site.json. |
+| `GOOGLE_SITE_VERIFICATION` | Optional public Search Console token. |
+| `MONITOR_URL` | Optional `https://axxistravel.com` after a manual ZIP launch. Normally inferred from a successful production deployment. |
+
+The job checks that the commit is still at the tip of main. A GitHub concurrency group and server lock prevent concurrent writes. SSH requires Bash, rsync, flock, unzip, sha256sum, realpath and standard Unix utilities. Files stage privately under `~/.axxis-travel`. Local rsync delays replacements and stale-file removal until transfer finishes. The update is file-based, so a brief mix of versions is possible. The next deploy stops if the site has been edited outside CI. Keep unrelated files outside this root.
+
+## 4. Recover a deployment
+
+- If HTTPS checks fail after publishing, the workflow attempts to restore the previous snapshot and rechecks it. A recovered run still reports failure. The very first deployment has no previous managed snapshot. Use the pre-launch backup for that case.
+- For a manual restore, pause automatic deployments and run **preflight** to read the active release ID. Choose **rollback** and enter that ID in **active_release**. A changed release ID blocks a stale rollback. Verify the public site and fix or revert the offending commit before resuming automatic deployments.
+- After an interrupted run, run preflight and inspect the private snapshots if it detects differences. Avoid forcing a sync over unknown content. A lost SSH connection or a server failure can require manual recovery.
+- Each tested main build is retained for 30 days. [Site availability and recovery](https://github.com/hananqaisar-commits/Web/actions/workflows/operations.yml) archives tracked source daily at 02:41 UTC, verifies checksums and rebuilds the Hostinger ZIP in a clean directory. Archives expire after 14 days. Keep an independent backup of hosting settings, email and private credentials.
+- After launch, scheduled checks target the .com site about every 15 minutes. GitHub may delay schedules. Failures or less than seven days of TLS validity open a GitHub issue. Recovery closes it. Enable GitHub notifications for issues and failed Actions runs for the operator.
+
+## Manual ZIP fallback
+
+Download the successful main run's `hostinger-…` artifact and unpack the **outer** GitHub archive. Verify the enclosed ZIP with `sha256sum --check SHA256SUMS`. Back up the existing website. Extract only `axxis-hostinger-website.zip` into the correct empty .com web root in File Manager. Check that `index.html` and `.htaccess` are directly inside `public_html`. Verify HTTPS and the enquiry draft. A manual upload has no managed rollback snapshot. Before switching to SSH automation, preserve that site separately and prepare a clean target.

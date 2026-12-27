@@ -22,7 +22,8 @@ def probe(origin):
         ("/umrah-packages/", 200, b"package-results"),
         ("/contact-us/", 200, b"contact-message"),
         ("/sitemap.xml", 200, b"<urlset"),
-        ("/api/enquiry", 405, b'"accepted":false'),
+        ("/get-a-quote/", 200, b'id="quote-form"'),
+        ("/release.json", 200, b'"commit"'),
     ]:
         start = time.monotonic()
         _, body = read_url(origin, path, expected)

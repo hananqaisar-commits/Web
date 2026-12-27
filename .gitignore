@@ -13,6 +13,10 @@
 *.key
 *.p12
 *.pfx
+/.ssh/
+/id_ed25519*
+/id_rsa*
+/axxis_hostinger*
 *.dump
 *.sql.gz
 

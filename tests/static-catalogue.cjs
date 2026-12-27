@@ -61,7 +61,13 @@ async function run() {
             await form.getByLabel('Contact number').fill('+44 (0)7700 900000');
             await form.getByLabel('Email').fill('traveller@example.invalid');
             await form.locator('[name=consent]').check();
-            const submit = form.getByRole('button', { name: 'Copy enquiry' });
+            const email = await form.locator('.delivery-options').getAttribute('data-email');
+            if (email) {
+                assert.equal(email, process.env.PUBLIC_EMAIL);
+                // Exercise the copy fallback without launching the runner's external mail client.
+                await form.getByLabel('Message (optional)').fill('Long enquiry '.repeat(150));
+            }
+            const submit = form.getByRole('button', { name: email ? 'Open email app' : 'Copy enquiry' });
             await submit.scrollIntoViewIfNeeded();
             const y = await page.evaluate(() => scrollY);
             await submit.click();
