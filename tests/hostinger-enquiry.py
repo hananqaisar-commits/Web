@@ -1,0 +1,93 @@
+"""Exercise the PHP endpoint with a local SMTP stand-in. No network mail is sent."""
+import json
+import shutil
+import socket
+import subprocess
+from http.client import HTTPConnection
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    api = root / "public_html/api"
+    api.mkdir(parents=True)
+    shutil.copyfile("deploy/hostinger-enquiry.php", api / "enquiry.php")
+    (api / "enquiry-settings.php").write_text("""<?php return [
+        'origin' => 'https://axxistravel.com',
+        'info' => 'info@example.invalid',
+        'support' => 'support@example.invalid',
+    ];""")
+    private = root / ".axxis-mail"
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    server = subprocess.Popen(["php", "-S", f"127.0.0.1:{port}", "-t", str(api.parent)],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+    def request(data=None, *, method="POST", origin="https://axxistravel.com"):
+        connection = HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            connection.request(method, "/api/enquiry.php", None if data is None else json.dumps(data),
+                               {"Origin": origin, "Content-Type": "application/json"})
+            response = connection.getresponse()
+            assert response.getheader("Cache-Control") == "no-store"
+            return response.status, json.loads(response.read())["accepted"]
+        finally:
+            connection.close()
+
+    message = {"topic": "Contact Us", "name": "Test Traveller", "email": "traveller@example.invalid",
+               "message": "Test question", "consent": "1"}
+    try:
+        subprocess.run(["curl", "--silent", "--retry", "4", "--retry-connrefused", "--retry-delay", "1",
+                        "--output", "/dev/null", f"http://127.0.0.1:{port}/api/enquiry.php"], check=True)
+        assert request(method="GET") == (405, False)
+        assert request(message, origin="https://example.invalid") == (403, False)
+        assert request({**message, "consent": "0"}) == (422, False)
+        assert request({**message, "to": "other@example.invalid"}) == (422, False)
+        assert request({**message, "company_website": "spam"}) == (422, False)
+        assert request({**message, "message": "x" * 16500}) == (413, False)
+        assert request(message) == (503, False)
+        (private / "vendor").mkdir(parents=True)
+        (private / "smtp-password").write_text("local-test-fixture")
+        (private / "vendor/autoload.php").write_text("""<?php
+        namespace PHPMailer\\PHPMailer;
+        #[\\AllowDynamicProperties]
+        class PHPMailer {
+            const ENCRYPTION_SMTPS = 'ssl';
+            const CHARSET_UTF8 = 'UTF-8';
+            function isSMTP() {}
+            function setFrom($address, $name) { $this->from = $address; }
+            function addAddress($address) { $this->to = $address; }
+            function addReplyTo($address) { $this->reply = $address; }
+            function send() {
+                if ($this->reply === 'fail@example.invalid') return false;
+                file_put_contents(__DIR__.'/../sent.jsonl', json_encode([
+                    $this->from, $this->to, $this->reply, $this->Subject, $this->Body,
+                ])."\\n", FILE_APPEND);
+                return true;
+            }
+        }
+        """)
+        assert request(message) == (202, True)
+        assert request({**message, "topic": "Booking Support"}) == (202, True)
+        quote = {**message, "topic": "Airport Quote", "airport": "Manchester", "phone": "01234567890",
+                 "month": "October", "days": "7", "persons": "3", "message": ""}
+        assert request(quote) == (202, True)
+        assert request({**message, "email": "fail@example.invalid"}) == (502, False)
+        assert request(message) == (202, True)
+        assert request(message) == (202, True)
+        assert request(message) == (429, False)
+        sent = [json.loads(line) for line in (private / "sent.jsonl").read_text().splitlines()]
+        assert len(sent) == 5
+        assert [entry[1] for entry in sent[:3]] == [
+            "info@example.invalid", "support@example.invalid", "info@example.invalid",
+        ]
+        assert sent[0][:3] == ["info@example.invalid", "info@example.invalid", "traveller@example.invalid"]
+        assert "Airport: Manchester" in sent[2][4]
+        assert "Test question" not in (private / "attempts.json").read_text()
+    finally:
+        server.terminate()
+        if server.wait(timeout=5) not in (0, -15):
+            print(server.stderr.read().decode())
+
+print("Verified info and support routing, SMTP failure, request validation and rate limits. No email sent.")

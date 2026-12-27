@@ -67,6 +67,9 @@ DocumentRoot "{web}"
             headers, _ = release.read_url(origin, path, 301)
             assert headers["Location"] == origin + "/contact/", path
         release.read_url(origin, "/.htaccess", 403)
+        if (web / "api/enquiry-settings.php").exists():
+            release.read_url(origin, "/api/enquiry-settings.php", 403)
+            release.read_url(origin, "/api/.htaccess", 403)
         release.read_url(origin, "/assets/", 403)
         release.read_url(origin, "/_routes.json", 404)
         subprocess.run(["node", "tests/static-catalogue.cjs"], check=True,

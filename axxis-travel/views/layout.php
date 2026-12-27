@@ -42,7 +42,7 @@ $pageStyles = match (true) {
     <link rel="preload" as="image" imagesrcset="/assets/images/hero-haram-sm.webp 1152w, /assets/images/hero-haram.webp 1774w" imagesizes="100vw" media="(min-width:760px)" fetchpriority="high">
     <?php endif ?>
     <meta name="description" content="<?=h($description)?>">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/brand/axxis-travels-burgundy.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/axxis-favicon.png">
     <link rel="stylesheet" href="<?=assetUrl('style.css')?>">
     <?php if ($pageStyles): ?>
     <link rel="stylesheet" href="<?=assetUrl($pageStyles)?>">

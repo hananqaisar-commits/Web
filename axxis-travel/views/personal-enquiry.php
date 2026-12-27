@@ -11,7 +11,7 @@
         <h2 id="personal-form-title">Your personalised enquiry</h2>
         <p class="personal-enquiry-service"><?=h($enquiryService)?></p>
         <p>Fields marked * are required.</p>
-        <form class="stack personal-enquiry-form" method="post" action="/api/enquiry">
+        <form class="stack personal-enquiry-form" method="post" action="<?=enquiryAction()?>">
             <?php enquiryFields() ?>
             <div class="fields personal-enquiry-fields">
                 <label>Full name *<input required name="name" maxlength="150" autocomplete="name"></label>

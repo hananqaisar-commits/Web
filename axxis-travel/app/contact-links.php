@@ -31,6 +31,7 @@ $email = field($cfg, 'email');
 if ($email !== '') {
     $contactMethods['mail'] = ['Email us', $email, 'mailto:'.$email, ''];
 }
+$supportEmail = field($cfg, 'support_email');
 $address = field($cfg, 'address');
 $mapsUrl = contactUrl(field($cfg, 'maps_url'));
 if ($address !== '' || $mapsUrl !== '') {

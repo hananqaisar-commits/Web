@@ -1,6 +1,6 @@
 # Axxis Travels on Hostinger
 
-The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. The website opens an email draft addressed to `info@axxistravel.com`. The visitor sends it in their own mail app. No server-side email provider, database, chatbot or Cloudflare account is required.
+The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. General enquiries and quotes go to `info@axxistravel.co.uk`. The Contact Us form sends existing booking and travel support enquiries to `support@axxistravel.co.uk`. Visitors can send directly once Hostinger SMTP is enabled. Otherwise, the form prepares an email draft.
 
 ## 1. Check the hosting account
 
@@ -58,12 +58,33 @@ Under [Settings → Secrets and variables → Actions → Variables](https://git
 | Variable | Default and purpose |
 | --- | --- |
 | `HOSTINGER_AUTO_DEPLOY` | Set to `true` after the first successful manual deployment to deploy passing pushes to main. Set to `false` to pause automatic releases. |
-| `PUBLIC_EMAIL` | Defaults to `info@axxistravel.com`. Use a verified @axxistravel.com inbox. |
+| `HOSTINGER_DIRECT_MAIL` | Set to `true` after configuring Hostinger SMTP below. Unset or `false` keeps email drafts enabled. |
 | `PUBLIC_WHATSAPP` | Optional international digits without +. If empty, use the contact settings in content/site.json. |
 | `GOOGLE_SITE_VERIFICATION` | Optional public Search Console token. |
 | `MONITOR_URL` | Optional `https://axxistravel.com` after a manual ZIP launch. Normally inferred from a successful production deployment. |
 
 The job checks that the commit is still at the tip of main. A GitHub concurrency group and server lock prevent concurrent writes. SSH requires Bash, rsync, flock, unzip, sha256sum, realpath and standard Unix utilities. Files stage privately under `~/.axxis-travel`. Local rsync delays replacements and stale-file removal until transfer finishes. The update is file-based, so a brief mix of versions is possible. The next deploy stops if the site has been edited outside CI. Keep unrelated files outside this root.
+
+### Enable direct delivery
+
+On Hostinger SSH, enter the .com site's verified `public_html`. Run the following from that directory. The password prompt takes the mailbox password for `info@axxistravel.co.uk`, which authenticates both routes. The password is stored beside `public_html` in a private directory. Use PHP 8.1 or newer with OpenSSL enabled.
+
+```bash
+(
+    set -e
+    umask 077
+    mkdir -p ../.axxis-mail
+    chmod 700 ../.axxis-mail
+    composer2 --working-dir=../.axxis-mail require 'phpmailer/phpmailer:^7.5' --no-interaction --no-scripts --no-plugins
+    read -r -s -p 'Password for info@axxistravel.co.uk: ' axxis_mail_password
+    printf '\n'
+    test -n "$axxis_mail_password"
+    printf '%s' "$axxis_mail_password" > ../.axxis-mail/smtp-password
+    chmod 600 ../.axxis-mail/smtp-password
+)
+```
+
+Add the GitHub Actions repository variable `HOSTINGER_DIRECT_MAIL` with value `true`. Run a fresh **deploy** from main. Submit two clearly labelled tests on Contact Us, one per enquiry type, and confirm each inbox received its message. The app uses [Hostinger authenticated SMTP](https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/) with TLS, and visitors can open an email draft if a submission fails.
 
 ## 4. Recover a deployment
 

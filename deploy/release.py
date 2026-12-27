@@ -13,6 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 DIST = Path("dist")
 ORIGIN = "https://axxistravel.com"
 BUNDLE = Path("output/hostinger/axxis-hostinger-website.zip")
+ENQUIRY_FILES = {"api/enquiry.php", "api/enquiry-settings.php"}
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -64,14 +65,14 @@ def public_files():
         allowed = re.fullmatch(
             r"(?:[a-z0-9-]+/)*index\.html|(?:404|500|503)\.html|robots\.txt|sitemap\.xml"
             r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt"
-            r"|assets/images/axxis-social-preview\.jpg",
+            r"|assets/images/axxis-social-preview\.jpg|assets/brand/axxis-favicon\.png",
             name,
         )
-        require(allowed and path.is_file(), f"Unexpected file in public build: {name}")
+        require((allowed or name in ENQUIRY_FILES) and path.is_file(), f"Unexpected file in public build: {name}")
         if path.suffix == ".html":
             html = path.read_text()
-            require('class="sample-badge"' not in html and 'data-direct="1"' not in html,
-                    f"Demo content or server-only enquiry delivery in {name}")
+            require('class="sample-badge"' not in html and 'data-turnstile="1"' not in html,
+                    f"Demo content or Cloudflare-only enquiry delivery in {name}")
         yield name, path
 
 
@@ -80,10 +81,18 @@ def package():
     check_catalogue()
     require(f"Sitemap: {origin}/sitemap.xml" in (DIST / "robots.txt").read_text(), "Preview build detected.")
     contact = (DIST / "contact/index.html").read_text()
-    email = checked_env("PUBLIC_EMAIL", r"[a-zA-Z0-9._+-]+@axxistravel\.com")
-    require(f'href="mailto:{email}"' in contact and f'data-email="{email}"' in contact,
+    addresses = json.loads(Path("content/site.json").read_text())
+    email = os.environ.get("PUBLIC_EMAIL", addresses["email"])
+    support = addresses["support_email"]
+    require(all(re.fullmatch(r"[a-zA-Z0-9._+-]+@axxistravel\.co\.uk", address) for address in [email, support]),
+            "Expected the approved .co.uk inboxes.")
+    require(f'href="mailto:{email}"' in contact and f'data-email="{email}"' in contact
+            and f'href="mailto:{support}"' in contact and f'data-support-email="{support}"' in contact,
             "Missing public enquiry address in contact page.")
     files = dict(public_files())
+    direct = 'action="/api/enquiry.php"' in contact
+    require(files.keys() & ENQUIRY_FILES == (ENQUIRY_FILES if direct else set()),
+            "Enquiry endpoint does not match the delivery mode.")
     required = {"index.html", "assets/style.css", "404.html", "500.html", "503.html", "sitemap.xml"}
     require(required <= files.keys(), "Incomplete site build.")
     BUNDLE.parent.mkdir(parents=True, exist_ok=True)
@@ -91,10 +100,12 @@ def package():
         for name, path in files.items():
             archive.write(path, name)
         archive.write("deploy/hostinger.htaccess", ".htaccess")
+        if direct:
+            archive.write("deploy/hostinger-api.htaccess", "api/.htaccess")
         archive.writestr("release.json", json.dumps(release_marker()) + "\n")
     digest = hashlib.sha256(BUNDLE.read_bytes()).hexdigest()
     BUNDLE.with_name("SHA256SUMS").write_text(f"{digest}  {BUNDLE.name}\n")
-    print(f"Packaged {len(files) + 2} files, {BUNDLE.stat().st_size:,} bytes. SHA-256 {digest}")
+    print(f"Packaged {len(files) + 2 + direct} files, {BUNDLE.stat().st_size:,} bytes. SHA-256 {digest}")
 
 
 def read_url(origin, path, status=200):
@@ -135,6 +146,13 @@ def smoke(origin, expected, *, restoring=False):
             if not restoring:
                 require(b"<title>Axxis Travels | Umrah Packages from the UK</title>" in body
                         and b'"@type":"WebSite"' in body, "Missing homepage brand metadata.")
+                favicon = "/assets/brand/axxis-favicon.png"
+                require(f'rel="icon" type="image/png" sizes="96x96" href="{favicon}"'.encode() in body,
+                        "Missing the square homepage favicon.")
+                icon_headers, icon = read_url(origin, favicon)
+                require(icon_headers.get_content_type() == "image/png" and icon.startswith(b"\x89PNG\r\n\x1a\n")
+                        and icon[16:24] == (96).to_bytes(4, "big") * 2,
+                        "Homepage favicon must be served as a 96 by 96 PNG.")
                 require(f'property="og:image" content="{ORIGIN}{preview}"'.encode() in body, "Missing homepage share image.")
                 image_headers, image = read_url(origin, preview)
                 require(image_headers.get_content_type() == "image/jpeg" and image.startswith(b"\xff\xd8"),
@@ -147,8 +165,12 @@ def smoke(origin, expected, *, restoring=False):
         if restoring and path == "/sitemap.xml" and f"<loc>{ORIGIN}/contact-us/</loc>".encode() in body:
             contact_path = "/contact-us/"
     headers, contact = read_url(origin, contact_path)
-    require(b'id="contact-message"' in contact and b"mailto:" in contact and b'data-direct="0"' in contact,
-            "Missing static enquiry channel.")
+    require(b'id="contact-message"' in contact and b"mailto:" in contact, "Missing enquiry channel.")
+    direct = b'action="/api/enquiry.php"' in contact
+    require((b'data-direct="1"' if direct else b'data-direct="0"') in contact, "Missing enquiry delivery mode.")
+    if direct and origin.startswith("https://"):
+        read_url(origin, "/api/enquiry.php", 405)
+        read_url(origin, "/api/enquiry-settings.php", 403)
     require(headers.get("X-Content-Type-Options") == "nosniff" and headers.get("Content-Security-Policy"),
             "Missing contact page security headers.")
     _, missing = read_url(origin, "/axxis-release-smoke-missing-page/", 404)

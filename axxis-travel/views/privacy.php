@@ -36,7 +36,7 @@
 
     <section id="privacy-sharing">
         <h2>Who can access your information</h2>
-        <p>The website has no enquiry database. When direct email is enabled, Cloudflare verifies the request and our email provider processes the message for delivery to Axxis Travels. Our staff use the company inbox to respond.</p>
+        <p>The website has no enquiry database. When direct email is enabled, our hosting and email providers process the form details for delivery to Axxis Travels. Our staff use the company inbox to respond.</p>
         <p>Opening your email app prepares a draft. You decide whether to send it. WhatsApp links open a chat with a suggested topic. Information you add in the chat is handled by WhatsApp.</p>
         <p>If you later ask us to arrange travel, ask who will receive your information, where it will be processed and what safeguards apply before you provide booking documents. This notice covers the website and enquiry stage.</p>
     </section>

@@ -6,7 +6,7 @@
     <?php else: ?>
         Tell us where you want to fly from and prepare a free quote request.
     <?php endif ?></p>
-    <form class="airport-quote-form stack" method="post" action="/api/enquiry" aria-labelledby="airport-quote-heading">
+    <form class="airport-quote-form stack" method="post" action="<?=enquiryAction()?>" aria-labelledby="airport-quote-heading">
         <?php enquiryFields('Airport Quote') ?>
         <div class="fields">
             <label>Departure airport

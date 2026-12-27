@@ -43,11 +43,15 @@
     const spinner = feedback.querySelector('.enquiry-loader');
     const status = feedback.querySelector('[role=status]');
     const correction = feedback.querySelector('.enquiry-correct');
+    const emailFallback = feedback.querySelector('.enquiry-email-fallback');
     const draft = feedback.querySelector('textarea');
     const toast = document.querySelector('.enquiry-toast');
     const direct = options.dataset.direct === '1';
-    const mail = options.dataset.email;
+    const requiresTurnstile = options.dataset.turnstile === '1';
     const fields = form.elements;
+    function enquiryEmail(topic) {
+        return topic === 'Booking Support' ? options.dataset.supportEmail : options.dataset.email;
+    }
     if (form.matches('.quote')) {
         fields.date.min = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date());
         for (const key of ['date', 'destination', 'airport', 'adults', 'budget', 'category']) {
@@ -120,9 +124,13 @@
         if (invalidField && showValidation()) return;
         button.removeAttribute('data-sent');
         button.disabled = false;
+        emailFallback.hidden = true;
         status.textContent = '';
         draft.value = '';
         draft.hidden = true;
+    });
+    emailFallback.addEventListener('click', () => {
+        if (!pending && !showValidation()) prepareDraft(Object.fromEntries(new FormData(form)));
     });
     function showDraft(body) {
         draft.value = body;
@@ -139,11 +147,12 @@
             status.textContent = 'You’re offline. Your details are still here. Reconnect and try again.';
             return;
         }
-        if (direct && !data['cf-turnstile-response']) {
+        if (requiresTurnstile && !data['cf-turnstile-response']) {
             status.textContent = 'Please complete the security check before sending.';
             return;
         }
         dismissToast();
+        emailFallback.hidden = true;
         pending = true;
         editedDuringSend = false;
         status.textContent = direct ? 'Sending your enquiry…' : '';
@@ -165,6 +174,7 @@
     button.disabled = false;
 
     async function prepareDraft(data) {
+        const mail = enquiryEmail(data.topic);
         const subject = 'Axxis Travels enquiry – ' + data.topic;
         const body = Object.entries(data)
             .filter(
@@ -195,6 +205,7 @@
             );
         } catch {
             showDraft(body);
+            if (mail) status.textContent += ' Email it to ' + mail + '.';
         }
     }
 
@@ -212,6 +223,11 @@
                 redirect: 'error',
                 signal: controller.signal,
             });
+            if (response.status === 429) {
+                status.textContent = 'Too many recent enquiries. Please wait a few minutes or use email.';
+                emailFallback.hidden = !enquiryEmail(data.topic);
+                return;
+            }
             if (response.status !== 202 || (await response.json()).accepted !== true) throw new Error();
             if (editedDuringSend) {
                 button.disabled = false;
@@ -224,8 +240,10 @@
             button.disabled = false;
             status.textContent =
                 'We could not confirm delivery. Please check your details or use another contact method.';
+            emailFallback.hidden = !enquiryEmail(data.topic);
         } finally {
             clearTimeout(timeout);
+            if (!button.hasAttribute('data-sent')) button.disabled = false;
             button.removeAttribute('data-sending');
             window.turnstile?.reset?.(form.querySelector('.cf-turnstile'));
         }

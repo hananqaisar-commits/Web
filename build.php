@@ -32,6 +32,16 @@ prepareOutput();
 publishAssets($inventory);
 
 [$origin, $production, $verification] = searchSettings();
+$hostingerMail = $production && getenv('HOSTINGER_DIRECT_MAIL') === 'true';
+if ($hostingerMail) {
+    if (!$email || !$supportEmail || $siteKey) {
+        throw new RuntimeException('Hostinger mail requires both inboxes and cannot be combined with Turnstile delivery.');
+    }
+    publish('/api/enquiry.php', file_get_contents(__DIR__.'/deploy/hostinger-enquiry.php'));
+    publish('/api/enquiry-settings.php', '<?php return '.var_export([
+        'origin' => $origin, 'info' => $email, 'support' => $supportEmail,
+    ], true).";\n");
+}
 $agency = array_filter([
     '@context' => 'https://schema.org', '@type' => 'TravelAgency',
     '@id' => $origin.'/#agency', 'name' => SITE_NAME, 'url' => $origin.'/',

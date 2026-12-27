@@ -13,8 +13,10 @@ function siteSettings(): array {
         $settings[$field] = $override;
         if ($field === 'whatsapp') $settings['whatsapp_url'] = '';
     }
-    if ($settings['email'] !== '' && !filter_var($settings['email'], FILTER_VALIDATE_EMAIL)) {
-        throw new RuntimeException('Invalid public email');
+    foreach (['email', 'support_email'] as $field) {
+        if ($settings[$field] !== '' && !filter_var($settings[$field], FILTER_VALIDATE_EMAIL)) {
+            throw new RuntimeException('Invalid public '.$field);
+        }
     }
     if ($settings['whatsapp'] !== '' && !preg_match('/^[1-9][0-9]{6,14}$/D', $settings['whatsapp'])) {
         throw new RuntimeException('Use WhatsApp digits with country code');

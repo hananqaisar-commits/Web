@@ -7,6 +7,7 @@ const env = {
     RESEND_API_KEY: 'fixture',
     MAIL_FROM: 'test@example.invalid',
     MAIL_TO: 'inbox@example.invalid',
+    MAIL_TO_SUPPORT: 'support@example.invalid',
 };
 const input = {
     topic: 'Contact Us',
@@ -73,6 +74,9 @@ for (const mail of sent) {
     assert.equal(mail.reply_to, input.email);
     assert(!mail.text.includes('turnstile'));
 }
+await submit({ ...input, topic: 'Booking Support' }, 202);
+assert.deepEqual(sent.at(-1).to, [env.MAIL_TO_SUPPORT]);
+await submit({ ...input, topic: 'Booking Support' }, 503, origin, { ...env, MAIL_TO_SUPPORT: '' });
 accepted = false;
 await submit(input, 502);
-console.log('Seven mail topics, rejection paths and delivery failure passed with local mocks. No mail sent.');
+console.log('Eight mail topics, rejection paths and delivery failure passed with local mocks. No mail sent.');

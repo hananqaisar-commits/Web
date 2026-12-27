@@ -32,6 +32,7 @@ const months = new Set([
 ]);
 const topics = new Map([
     ['Contact Us', contact],
+    ['Booking Support', contact],
     ['Umrah', quote],
     ['Airport Quote', airportQuote],
     ['B2B Travel Agents', quote],
@@ -129,6 +130,8 @@ export async function onRequest({ request, env }) {
         return reply(400);
     }
 
+    const recipient = data.topic === 'Booking Support' ? env.MAIL_TO_SUPPORT : env.MAIL_TO;
+    if (!recipient) return reply(503);
     try {
         const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
             method: 'POST',
@@ -157,7 +160,7 @@ export async function onRequest({ request, env }) {
             headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 from: env.MAIL_FROM,
-                to: [env.MAIL_TO],
+                to: [recipient],
                 reply_to: data.email,
                 subject: 'Axxis Travels enquiry – ' + data.topic,
                 text,

@@ -62,15 +62,27 @@ async function run() {
             await form.getByLabel('Email').fill('traveller@example.invalid');
             await form.locator('[name=consent]').check();
             const email = await form.locator('.delivery-options').getAttribute('data-email');
+            const direct = await form.locator('.delivery-options').getAttribute('data-direct') === '1';
             if (email) {
-                assert.equal(email, process.env.PUBLIC_EMAIL);
+                assert.equal(email, process.env.PUBLIC_EMAIL || require('../content/site.json').email);
                 // Exercise the copy fallback without launching the runner's external mail client.
                 await form.getByLabel('Message (optional)').fill('Long enquiry '.repeat(150));
             }
-            const submit = form.getByRole('button', { name: email ? 'Open email app' : 'Copy enquiry' });
+            if (direct) {
+                await page.route('**/api/enquiry.php', route => route.fulfill({ status: 503, json: { accepted: false } }));
+            }
+            const submit = form.getByRole('button', { name: direct ? 'Send message' : email ? 'Open email app' : 'Copy enquiry' });
             await submit.scrollIntoViewIfNeeded();
-            const y = await page.evaluate(() => scrollY);
+            let y = await page.evaluate(() => scrollY);
             await submit.click();
+            if (direct) {
+                const fallback = form.getByRole('button', { name: 'Open email app' });
+                await fallback.waitFor();
+                assert.equal(await page.evaluate(() => scrollY), y);
+                await fallback.scrollIntoViewIfNeeded();
+                y = await page.evaluate(() => scrollY);
+                await fallback.click();
+            }
             const draft = form.getByRole('textbox', { name: 'Enquiry draft' });
             await draft.waitFor();
             assert.match(await draft.inputValue(), /Manchester[\s\S]+October/);

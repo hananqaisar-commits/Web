@@ -34,11 +34,11 @@ The existing restricted PHP LAN preview uses [index.php](axxis-travel/index.php)
 - Edit [packages.json](content/packages.json). Keep each package ID stable for bookmarked links. The catalogue contains 88 distinct offers with from-prices in GBP per person from the supplied price cards. Use `sample: false` only on approved offers. Build with `SHOW_SAMPLES=0 php build.php` for launch. Demo packages are kept in the CI fixture.
 - Package dropdowns show the stay split and hotel category from the catalogue. For an approved offer, use `hotels` with `makkah` and/or `madinah` entries, each with integer `stars` and optional `name`. Set `price_basis` to `per_person` or `per_package` when the offer states the price basis. For `inclusions`, use only the confirmed keys `document_guide`, `arabian_meals`, `transport`, `visa` and `return_flights`.
 - Edit [site.json](content/site.json) for **public** information only. Publish only approved reviews with permission. The email and WhatsApp number can also be supplied at build time via `PUBLIC_EMAIL` and `PUBLIC_WHATSAPP`. Use international digits including the country code without a plus sign. For an official WhatsApp URL, set `whatsapp_url` instead. The build-time number overrides either setting.
-- WhatsApp opens a chat with the public package or service topic. Visitors add personal details in the chat. Email opens a draft for the visitor to review and send in their email app. Long drafts can be copied. With no email or direct delivery configured, the form only prepares a copyable draft.
+- WhatsApp opens a chat with the public package or service topic. Visitors add personal details in the chat. With Hostinger SMTP enabled, forms send directly. The email draft flow remains available when direct delivery is disabled or a send fails.
 
 ## Launch on your .com domain
 
-GitHub Actions tests pull requests into `main` and pushes to `main`. It packages the live catalogue for `https://axxistravel.com` and defaults to `info@axxistravel.com` for email drafts. Hosting uses a static Hostinger website. The optional Cloudflare Function is excluded from the ZIP.
+GitHub Actions tests pull requests into `main` and pushes to `main`. It packages the live catalogue for `https://axxistravel.com`. Quotes go to `info@axxistravel.co.uk`. Contact enquiries about an existing booking or travel support go to `support@axxistravel.co.uk`. The optional Hostinger PHP endpoint sends via SMTP. The Cloudflare Function stays outside the Hostinger ZIP.
 
 Use **Actions → Axxis Travels CI and Hostinger** to check the connection, deploy or roll back. Automatic deployment is opt-in after the first verified release. Follow the [Hostinger deployment guide](docs/deployment.md) for setup, backup and recovery.
 

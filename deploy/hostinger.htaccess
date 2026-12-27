@@ -26,7 +26,7 @@ RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
     <FilesMatch "\.(html|xml|txt)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
-    <FilesMatch "\.(css|js|jpg|webp|svg)$">
+    <FilesMatch "\.(css|js|jpg|png|webp|svg)$">
         Header set Cache-Control "public, max-age=3600, must-revalidate"
     </FilesMatch>
     <FilesMatch "\.woff2$">

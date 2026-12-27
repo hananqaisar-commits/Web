@@ -6,7 +6,10 @@ from urllib.parse import urlsplit, urljoin
 root = Path('dist')
 pages = list(root.rglob('*.html'))
 assert pages and (root / '404.html').exists()
-assert not any(f.suffix in {'.pem', '.key', '.php', '.sql', '.env'} for f in root.rglob('*'))
+assert not any(f.suffix in {'.pem', '.key', '.sql', '.env'} for f in root.rglob('*'))
+assert {f.relative_to(root).as_posix() for f in root.rglob('*.php')} <= {
+    'api/enquiry.php', 'api/enquiry-settings.php',
+}
 class Links(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)

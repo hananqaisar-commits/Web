@@ -28,18 +28,27 @@
         <?php else: ?>
             <p><?=!$siteKey ? 'Prepare a message with your travel dates and questions.' : 'Send us your question using the form and we’ll reply using the contact details you provide.'?></p>
         <?php endif ?>
+        <?php if ($supportEmail): ?>
+            <p>For help with an existing booking, email <a href="mailto:<?=h($supportEmail)?>"><?=h($supportEmail)?></a>.</p>
+        <?php endif ?>
         <div class="contact-quote">
             <p>Looking for dates and prices for your group?</p>
             <?php quoteLink('Request a travel quote', [], 'contact-quote-link') ?>
         </div>
     </section>
 
-    <form id="contact-message" class="contact-form panel stack" action="/api/enquiry" method="post" aria-labelledby="message-title" tabindex="-1">
+    <form id="contact-message" class="contact-form panel stack" action="<?=enquiryAction()?>" method="post" aria-labelledby="message-title" tabindex="-1">
         <?php enquiryFields() ?>
         <div>
             <h2 id="message-title">Send a message</h2>
             <p>Share what you need help with and how to reach you.</p>
         </div>
+        <label>What can we help with?
+            <select name="topic">
+                <option value="Contact Us">General enquiry</option>
+                <option value="Booking Support">Existing booking or travel support</option>
+            </select>
+        </label>
         <label>Full name<input name="name" required maxlength="150" autocomplete="name"></label>
         <div class="contact-inputs">
             <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label>

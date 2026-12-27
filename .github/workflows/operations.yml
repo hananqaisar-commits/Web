@@ -76,7 +76,7 @@ jobs:
           node-version: '22'
       - name: Back up versioned site and test a clean restore
         env:
-          PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL }}
+          HOSTINGER_DIRECT_MAIL: ${{ vars.HOSTINGER_DIRECT_MAIL }}
           PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: bash deploy/backup.sh "$RUNNER_TEMP/recovery"
