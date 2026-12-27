@@ -123,3 +123,8 @@ if (!in_array($page, array_merge($pages,$policies,['Admin','Package']), true)) {
     $page = 'Not found';
 }
 $home = $page === 'Home';
+if (getenv('UMRAH_TRUST_EDGE') === '1' && $_SERVER['REQUEST_METHOD'] === 'GET'
+    && $upgraded && session_status() === PHP_SESSION_NONE && http_response_code() === 200
+    && ($home || $catalogSection !== null || $page === 'Package')) {
+    header('X-Axxis-Cacheable: guest');
+}

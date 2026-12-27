@@ -3,6 +3,10 @@ require __DIR__.'/app/bootstrap.php';
 require __DIR__.'/views/components.php';
 require __DIR__.'/views/contact-links.php';
 function assetVersion(string $file): string {
+    static $versions;
+    $manifest = '/usr/local/share/umrah-assets.php';
+    $versions ??= is_file($manifest) ? require $manifest : [];
+    if (isset($versions[$file])) return $file.'?v='.$versions[$file];
     $path = __DIR__.'/'.$file;
     return is_file($path) ? $file.'?v='.substr(hash_file('sha256',$path),0,12) : $file;
 }
