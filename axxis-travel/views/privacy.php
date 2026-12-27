@@ -22,8 +22,8 @@
         <ul>
             <li><strong>Contact details.</strong> Your name, email address and telephone number. A phone number is required for a quote request and optional on Contact Us.</li>
             <li><strong>Enquiry details.</strong> Your message and any preferences you provide, such as travel dates, departure airport, group size, accommodation or budget.</li>
-            <li><strong>Enquiry records.</strong> The reference number, submission date and status that staff use to find and manage your request.</li>
-            <li><strong>Technical information.</strong> A temporary session identifier supports form security. Our hosting and delivery services may process IP addresses and request information. We use a hashed network address to limit repeated submissions and sign-in attempts.</li>
+            <li><strong>Correspondence.</strong> We receive the information you choose to send us by email or WhatsApp.</li>
+            <li><strong>Technical information.</strong> Our hosting and security providers may process your IP address, browser details and request information to deliver the site and prevent spam.</li>
         </ul>
         <p>Package browsing requires no customer account. If you leave required fields blank, the form cannot send your enquiry. Please leave passport numbers, card details, medical records and other sensitive information out of the general enquiry forms.</p>
     </section>
@@ -36,19 +36,19 @@
 
     <section id="privacy-sharing">
         <h2>Who can access your information</h2>
-        <p>Authorised Axxis Travel staff can access enquiries to respond to them. Website hosting and infrastructure providers process the information needed to deliver their services. A website enquiry is saved for staff to review. When staff email alerts are enabled, the email provider processes the enquiry reference. We leave the message and traveller contact details out of that alert. The form does not send it directly to airlines, hotels or visa providers.</p>
-        <p>All enquiry forms accept details over HTTPS. We encrypt contact information, travel preferences and messages before saving new enquiries. Authorised staff can read those details in the staff area over HTTPS.</p>
+        <p>The website has no enquiry database. When direct email is enabled, Cloudflare verifies the request and our email provider processes the message for delivery to Axxis Travel. Our staff use the company inbox to respond.</p>
+        <p>Opening your email app prepares a draft. You decide whether to send it. WhatsApp links open a chat with a suggested topic. Information you add in the chat is handled by WhatsApp.</p>
         <p>If you later ask us to arrange travel, ask who will receive your information, where it will be processed and what safeguards apply before you provide booking documents. This notice covers the website and enquiry stage.</p>
     </section>
 
     <section id="privacy-retention">
         <h2>How long we keep it</h2>
-        <p>Submission limits use ten-minute windows. Expired counters are cleared periodically. Enquiry records and any linked notification history remain in the staff system until removed. How long an individual record needs to be kept depends on whether the request is still open, whether a complaint or dispute needs to be resolved and any record-keeping obligations. You can ask us about a specific record using your enquiry reference.</p>
+        <p>We retain correspondence in our email and messaging accounts for as long as needed to respond and meet our obligations. Contact us about access to or deletion of a message.</p>
     </section>
 
     <section id="privacy-cookies">
         <h2>Cookies and external links</h2>
-        <p>The website uses an essential session cookie for secure submissions. See our <a href="<?=h(linkpage('Cookie Policy'))?>">Cookie Policy</a> for expiry and browser storage details. The application loads no optional analytics or advertising trackers.</p>
+        <p>See our <a href="<?=h(linkpage('Cookie Policy'))?>">Cookie Policy</a> for browser preferences, package likes and security checks.</p>
         <p>Third-party links, such as WhatsApp or maps where available, take you to services with their own privacy notices.</p>
     </section>
 

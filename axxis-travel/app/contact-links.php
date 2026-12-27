@@ -4,9 +4,16 @@ function contactUrl(string $url): string {
     return filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https' ? $url : '';
 }
 
-function whatsappQueryPhone(string $query): string {
-    parse_str($query, $values);
-    return field($values, 'phone');
+function whatsappLink(string $url, string $number): string {
+    if (preg_match('~^https://wa\.me/(?:[1-9][0-9]{6,14}|message/[a-zA-Z0-9]+)/?(?:\?.*)?$~D', $url)) {
+        return explode('?', $url, 2)[0];
+    }
+    if (str_starts_with($url, 'https://api.whatsapp.com/send?')) {
+        parse_str(parse_url($url, PHP_URL_QUERY), $params);
+        $phone = field($params, 'phone');
+        if (preg_match('/^[1-9][0-9]{6,14}$/D', $phone)) $number = $phone;
+    }
+    return $number === '' ? '' : 'https://wa.me/'.$number;
 }
 
 $contactMethods = [];
@@ -15,25 +22,13 @@ $dialNumber = preg_replace('/[^+0-9]/', '', $phone);
 if (preg_match('/^\+?[0-9]{7,15}$/D', $dialNumber)) {
     $contactMethods['phone'] = ['Call us', $phone, 'tel:'.$dialNumber, field($cfg, 'office_hours')];
 }
-$whatsappNumber = preg_replace('/\D/', '', field($cfg, 'whatsapp'));
-$whatsappUrl = contactUrl(field($cfg, 'whatsapp_url'));
-$whatsappParts = $whatsappUrl !== '' ? parse_url($whatsappUrl) : [];
-$whatsappHost = strtolower($whatsappParts['host'] ?? '');
-$whatsappPath = $whatsappParts['path'] ?? '';
-if (isset($whatsappParts['user']) || isset($whatsappParts['port']) ||
-    !(($whatsappHost === 'wa.me' && preg_match('~^/(?:[1-9][0-9]{6,14}|message/[a-zA-Z0-9]+)/?$~D',$whatsappPath))
-        || ($whatsappHost === 'api.whatsapp.com' && $whatsappPath === '/send'
-            && preg_match('/^[1-9][0-9]{6,14}$/D',whatsappQueryPhone($whatsappParts['query'] ?? ''))))) {
-    $whatsappUrl = '';
-}
-if ($whatsappUrl === '' && preg_match('/^[1-9][0-9]{6,14}$/D', $whatsappNumber)) {
-    $whatsappUrl = 'https://wa.me/'.$whatsappNumber;
-}
+
+$whatsappUrl = whatsappLink(field($cfg, 'whatsapp_url'), $cfg['whatsapp']);
 if ($whatsappUrl !== '') {
     $contactMethods['whatsapp'] = ['WhatsApp', 'Chat on WhatsApp', $whatsappUrl, ''];
 }
 $email = field($cfg, 'email');
-if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($email !== '') {
     $contactMethods['mail'] = ['Email us', $email, 'mailto:'.$email, ''];
 }
 $address = field($cfg, 'address');

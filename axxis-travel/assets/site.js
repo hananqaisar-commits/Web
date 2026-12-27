@@ -195,17 +195,6 @@
         syncPackageLikes();
     }
 
-    const contactForm = document.querySelector('#contact-message');
-    if (contactForm) {
-        const send = contactForm.querySelector('.contact-send');
-        contactForm.addEventListener('input', () => send.removeAttribute('data-sent'));
-        contactForm.addEventListener('submit', () => {
-            send.removeAttribute('data-sent');
-            send.setAttribute('data-sending', '');
-        });
-        window.addEventListener('pageshow', () => send.removeAttribute('data-sending'));
-    }
-
     const hero = document.querySelector('.hero');
     if (!hero) return;
     const space = hero.querySelector('.booking-space');

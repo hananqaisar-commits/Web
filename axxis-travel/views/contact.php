@@ -26,7 +26,7 @@
                 <?php endforeach ?>
             </ul>
         <?php else: ?>
-            <p>Send us your question using the form and we’ll reply using the contact details you provide.</p>
+            <p><?=!$siteKey ? 'Prepare a message with your travel dates and questions.' : 'Send us your question using the form and we’ll reply using the contact details you provide.'?></p>
         <?php endif ?>
         <div class="contact-quote">
             <p>Looking for dates and prices for your group?</p>
@@ -34,24 +34,23 @@
         </div>
     </section>
 
-    <form id="contact-message" class="contact-form panel stack" action="<?=h(linkpage('Contact Us'))?>#contact-message" method="post" aria-labelledby="message-title" tabindex="-1">
-        <?php enquiryFields('contact') ?>
+    <form id="contact-message" class="contact-form panel stack" action="/api/enquiry" method="post" aria-labelledby="message-title" tabindex="-1">
+        <?php enquiryFields() ?>
         <div>
             <h2 id="message-title">Send a message</h2>
             <p>Share what you need help with and how to reach you.</p>
         </div>
-        <?php notice() ?>
-        <label>Full name<input name="name" required maxlength="150" autocomplete="name" value="<?=h(post('name'))?>"></label>
+        <label>Full name<input name="name" required maxlength="150" autocomplete="name"></label>
         <div class="contact-inputs">
-            <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" value="<?=h(post('email'))?>"></label>
-            <label>Phone or WhatsApp <span>(optional)</span><input name="phone" type="tel" maxlength="40" autocomplete="tel" value="<?=h(post('phone'))?>"></label>
+            <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+            <label>Phone or WhatsApp <span>(optional)</span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
         </div>
-        <label>Your message<textarea name="message" required maxlength="2000" rows="5" placeholder="Tell us what you’d like to know."><?=h(post('message'))?></textarea></label>
-        <label class="contact-consent"><input type="checkbox" name="consent" value="1" required <?=post('consent')==='1'?'checked':''?>>
+        <label>Your message<textarea name="message" required maxlength="2000" rows="5" placeholder="Tell us what you’d like to know."></textarea></label>
+        <label class="contact-consent"><input type="checkbox" name="consent" value="1" required>
             <span>I understand that Axxis Travel will use my details to reply to this message. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
         </label>
-        <?php $messageSent = !$error && str_starts_with($notice,'Message received.'); ?>
-        <button class="contact-send" type="submit" aria-label="Send message"<?=$messageSent ? ' data-sent' : ''?>>
+        <?php deliveryOptions(); ?>
+        <button class="contact-send" type="submit" aria-label="<?=deliveryLabel()?>" disabled>
             <span class="contact-send__outline" aria-hidden="true"></span>
             <span class="contact-send__state contact-send__default" aria-hidden="true">
                 <span class="contact-send__plane">
@@ -61,7 +60,7 @@
                     </svg>
                 </span>
                 <span class="contact-send__letters">
-                    <?php foreach (str_split('Send message') as $index => $letter): ?>
+                    <?php foreach (str_split(deliveryLabel()) as $index => $letter): ?>
                         <span style="--letter-index:<?=$index?>"><?=h($letter)?></span>
                     <?php endforeach ?>
                 </span>

@@ -6,9 +6,9 @@
     </header>
 
     <section aria-labelledby="essential-cookies">
-        <h2 id="essential-cookies">Essential session cookie</h2>
-        <p>When you open an enquiry form or the staff sign-in page, the website uses the <code><?=h(session_name())?></code> cookie to link your browser to a temporary server-side session. This helps protect form submissions, show your confirmation after submitting and maintain staff sign-in.</p>
-        <p>The cookie contains a session identifier. Form details remain on the server. The browser normally removes the session cookie when its session ends. The server also expires sessions after 30 minutes of inactivity or eight hours from the start of the session, whichever comes first.</p>
+        <h2 id="essential-cookies">Enquiry forms</h2>
+        <p>The catalogue does not require an account or a sign-in cookie. Where direct email is enabled, Cloudflare Turnstile checks the submission for automated abuse.</p>
+        <p>Drafts stay in the current form unless you copy them or choose to send them through an email or messaging service.</p>
     </section>
 
     <section aria-labelledby="notice-storage">
@@ -33,7 +33,7 @@
 
     <section aria-labelledby="manage-cookies">
         <h2 id="manage-cookies">Managing browser storage</h2>
-        <p>Use <strong>Cookie settings</strong> in the footer to reopen the notice. You can clear cookies and site data in your browser settings. If you block the session cookie, enquiry forms and staff sign-in may stop working.</p>
+        <p>Use <strong>Cookie settings</strong> in the footer to reopen the notice. You can clear cookies and site data in your browser settings.</p>
         <p>For questions, <a href="<?=h(linkpage('Contact Us'))?>">contact Axxis Travel</a>. See the <a href="https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-pecr-rules/">ICO guidance on cookies and browser storage</a>.</p>
     </section>
 </article>

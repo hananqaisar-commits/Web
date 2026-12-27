@@ -1,6 +1,5 @@
 /axxis-travel/config.php
 /axxis-travel/config.*.php
-!/axxis-travel/config.example.php
 /secrets/
 /backups/
 /output/
@@ -16,3 +15,8 @@
 *.pfx
 *.dump
 *.sql.gz
+
+/dist/
+/.wrangler/
+.dev.vars
+.dev.vars.*

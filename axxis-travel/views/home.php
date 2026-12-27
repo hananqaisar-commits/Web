@@ -2,10 +2,10 @@
     <div class="scenery">
         <div class="hero-sky" aria-hidden="true"></div>
         <picture>
-            <source media="(max-width: 759px)" srcset="assets/images/makkah-portrait.webp">
+            <source media="(max-width: 759px)" srcset="/assets/images/makkah-portrait.webp">
             <img alt="The Kaaba in Makkah at sunset" width="1774" height="887" fetchpriority="high"
-                 srcset="assets/images/hero-haram-sm.webp 1152w, assets/images/hero-haram.webp 1774w"
-                 sizes="100vw" src="assets/images/hero-haram.webp">
+                 srcset="/assets/images/hero-haram-sm.webp 1152w, /assets/images/hero-haram.webp 1774w"
+                 sizes="100vw" src="/assets/images/hero-haram.webp">
         </picture>
         <div class="hero-arch" aria-hidden="true"></div>
     </div>
@@ -42,8 +42,7 @@
     <div class="booking-space">
         <div class="booking">
             <button type="button" class="booking-toggle" aria-controls="search" aria-expanded="false"><?php icon('date')?>Find Your Package<?php icon('down')?></button>
-            <form method="get" id="search" aria-label="Find your package">
-                <input type="hidden" name="page" value="Umrah Packages">
+            <form method="get" action="<?=h(linkpage('Umrah Packages'))?>" id="search" aria-label="Find your package">
                 <div class="booking-picker">
                     <label><?php icon('plane')?><span>From</span><select name="airport"><option value="">Any UK airport</option><?php options($airports)?></select><?php icon('down')?></label>
                     <button type="button" class="booking-picker-trigger" aria-haspopup="dialog" aria-controls="departure-picker" hidden>
@@ -81,7 +80,6 @@
     </div>
 </section>
 <?php require __DIR__.'/booking-pickers.php' ?>
-<?php notice() ?>
 <section id="packages" class="featured wrap" aria-labelledby="packages-title">
     <div class="section-copy">
         <p class="eyebrow">Our packages</p>
@@ -129,11 +127,11 @@
                 <?php endforeach ?>
             </nav>
         </div>
-        <img src="assets/images/tower.webp" width="780" height="390" loading="lazy" decoding="async" alt="Illustration of the Makkah Clock Tower and surrounding buildings">
+        <img src="/assets/images/tower.webp" width="780" height="390" loading="lazy" decoding="async" alt="Illustration of the Makkah Clock Tower and surrounding buildings">
     </div>
 </section>
 <section class="destination" id="destinations">
-    <div class="city"><img width="1536" height="511" loading="lazy" src="assets/images/madinah.webp" alt="The Green Dome and minarets of the Prophet’s Mosque in Madinah"></div>
+    <div class="city"><img width="1536" height="511" loading="lazy" src="/assets/images/madinah.webp" alt="The Green Dome and minarets of the Prophet’s Mosque in Madinah"></div>
     <div class="section-copy">
         <p class="eyebrow">Our destinations</p>
         <h2>Makkah &amp; Madinah</h2>

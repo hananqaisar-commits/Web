@@ -1,85 +1,32 @@
 <?php
-require __DIR__.'/app/bootstrap.php';
-require __DIR__.'/views/components.php';
-require __DIR__.'/views/contact-links.php';
-function assetVersion(string $file): string {
-    static $versions;
-    $manifest = '/usr/local/share/umrah-assets.php';
-    $versions ??= is_file($manifest) ? require $manifest : [];
-    if (isset($versions[$file])) return $file.'?v='.$versions[$file];
-    $path = __DIR__.'/'.$file;
-    return is_file($path) ? $file.'?v='.substr(hash_file('sha256',$path),0,12) : $file;
+// The existing LAN preview router accepts only "/" and "/assets/*".
+// Serve the same generated pages as production, with a query parameter for nested routes.
+if (PHP_SAPI !== 'cli-server' || !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+    http_response_code(404);
+    exit;
 }
-?>
-<!doctype html>
-<html lang="en-GB">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#fbe9d7">
-    <title><?=h($home ? 'Umrah packages from the UK' : ($package['title'] ?? $page))?> | Axxis Travel</title>
-    <meta name="description" content="<?=$page === 'Contact Us' ? 'Contact Axxis Travel with questions about your Umrah journey, travel dates, visas or accommodation.' : 'Explore Umrah journeys from the UK. Compare packages, plan your stay in Makkah and Madinah and request a personalised quote.'?>">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/brand/axxis-travels-burgundy.svg">
-    <script defer src="<?=assetVersion('assets/motion-preference.js')?>"></script>
-    <link rel="preload" href="assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <?php if ($home): ?>
-    <link rel="preload" href="assets/fonts/newsreader-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/vendor/lenis.css">
-    <?php endif ?>
-    <?php if ($home || $catalogSection !== null): ?>
-    <script defer src="assets/vendor/gsap.min.js"></script>
-    <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
-    <?php endif ?>
-    <?php if ($home): ?>
-    <script defer src="assets/vendor/lenis.min.js"></script>
-    <script defer src="<?=assetVersion('assets/carousel.js')?>"></script>
-    <script defer src="<?=assetVersion('assets/motion.js')?>"></script>
-    <script defer src="<?=assetVersion('assets/booking-pickers.js')?>"></script>
-    <?php endif ?>
-    <link rel="stylesheet" href="<?=assetVersion('assets/style.css')?>">
-    <script defer src="<?=assetVersion('assets/site.js')?>"></script>
-    <?php if ($catalogSection !== null): ?>
-    <script defer src="<?=assetVersion('assets/catalog.js')?>"></script>
-    <?php endif ?>
-</head>
-<body class="<?=$home?'home':'inside'?>">
-<a class="skip" href="#content">Skip to content</a>
-<header class="site-header">
-    <div class="header-inner">
-        <a class="header-brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travel home">
-            <img src="assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
-        </a>
-        <nav class="navigation" id="navigation" aria-label="Main navigation">
-            <span class="navigation__glider" aria-hidden="true"></span>
-            <?php pageLink('Home') ?>
-            <details>
-                <summary<?=$catalogSection !== null || $page === 'Package' ? ' data-current' : ''?>>Packages<?php icon('down') ?></summary>
-                <div class="navigation__dropdown">
-                    <?php foreach (array_keys($catalogSections) as $sectionName) pageLink($sectionName) ?>
-                </div>
-            </details>
-            <?php foreach (['International Tours','Visa Assistance','Hotels'] as $service) pageLink($service); ?>
-            <?php pageLink('About Us','About'); pageLink('Contact Us','Contact','contact-message') ?>
-        </nav>
-        <a class="booking-link" href="<?=h(linkpage('Get a Quote'))?>"<?=$page === 'Get a Quote' ? ' aria-current="page"' : ''?>>
-            Plan my Umrah <span class="booking-link__arrow" aria-hidden="true"><?php icon('arrow') ?></span>
-        </a>
-        <button type="button" class="menu-switch" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><?php icon('menu'); icon('close') ?></button>
-    </div>
-</header>
-<main id="content">
-<?php if ($home): ?>
-    <?php require __DIR__.'/views/home.php' ?>
-<?php elseif ($page === 'Contact Us'): ?>
-    <?php require __DIR__.'/views/contact.php' ?>
-<?php else: ?>
-    <div class="inner wrap<?=$catalogSection !== null ? ' catalog-page' : ''?>">
-        <?php if (!$personalPage) notice(); ?>
-        <?php require __DIR__.'/views/pages.php' ?>
-    </div>
-<?php endif ?>
-</main>
-<?php require __DIR__.'/views/footer.php' ?>
-<?php require __DIR__.'/views/cookie-notice.php' ?>
-</body>
-</html>
+
+$view = $_GET['view'] ?? '';
+if (!is_string($view) || !preg_match('~^(?:[a-z0-9-]+/)*$~D', $view)) {
+    http_response_code(404);
+    exit;
+}
+$root = dirname(__DIR__).'/dist/';
+$file = $root.$view.'index.html';
+if (!is_file($file)) {
+    http_response_code(404);
+    $file = $root.'404.html';
+}
+if (!is_file($file)) exit('Run php build.php before previewing.');
+
+$html = file_get_contents($file);
+$html = preg_replace_callback('~href="/((?:[a-z0-9-]+/)+)([?#"])~', static function ($match) {
+    $separator = $match[2] === '?' ? '&amp;' : $match[2];
+    return 'href="/?view='.$match[1].$separator;
+}, $html);
+// A GET form needs its route in a hidden field, as the browser replaces the query string.
+echo preg_replace(
+    '~(<form\b[^>]*method="get"[^>]*action=")/((?:[a-z0-9-]+/)+)("[^>]*>)~',
+    '$1/$3<input type="hidden" name="view" value="$2">',
+    $html
+);

@@ -10,8 +10,7 @@ $copy = [
 if ($catalogSection !== null): ?>
     <?php require __DIR__.'/catalog.php' ?>
 <?php elseif ($page === 'Package'): ?>
-    <?php $returnParams = ['pg'=>max(1,(int)get('pg'))]+$filters; ?>
-    <a class="back" href="<?=h(linkpage($fromPage,$returnParams))?>#package-results">← Back to packages</a>
+    <a class="back" href="<?=h(linkpage('Umrah Packages'))?>#package-results">← Back to packages</a>
     <article class="detail">
         <?php packageImage($package, true) ?>
         <div>
@@ -24,14 +23,12 @@ if ($catalogSection !== null): ?>
             <p class="catalog-note">Cover image is illustrative.<?php if (!empty($package['sample'])): ?> Request a quote for actual prices, dates and inclusions.<?php endif ?></p>
             <p><?=nl2br(h($package['details']))?></p>
             <div class="package-detail-actions">
-                <?php quoteLink(empty($package['sample'])?'Enquire now':'Request a tailored quote', ['package'=>$package['id']]+$filters) ?>
-                <?php packageWhatsapp() ?>
+                <?php quoteLink(empty($package['sample'])?'Enquire now':'Request a tailored quote', ['package'=>$package['id']]) ?>
+                <?php packageWhatsapp(false,$package) ?>
                 <?php packageLike($package) ?>
             </div>
         </div>
     </article>
-<?php elseif ($page === 'Admin'): ?>
-    <?php require __DIR__.'/admin.php' ?>
 <?php elseif ($page === 'Not found'): ?>
     <h1>Page unavailable</h1><p>We couldn’t find that page or package.</p>
     <?php buttonLink(linkpage('Umrah Packages'),'Explore Packages') ?>

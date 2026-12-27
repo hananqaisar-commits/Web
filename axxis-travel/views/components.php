@@ -8,7 +8,6 @@ function icon(string $id): void {
         'phone'=>'M4 3h4l2 5-2 2c1 3 3 5 6 6l2-2 5 2v4c-1 3-7 1-11-2S3 11 3 7q0-3 1-4Z',
         'chat'=>'M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-3a3 3 0 0 1-1-3V7a3 3 0 0 1 3-3Zm2 5h8m-8 4h5',
         'down'=>'m6 9 6 6 6-6',
-        'person'=>'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2c0-8 16-8 16 0v2Z',
         'people'=>'M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 20v-2c0-7 12-7 12 0v2ZM6 6a3 3 0 1 0 0 6M4 14q-3 0-3 5h2M18 6a3 3 0 1 1 0 6m2 2q3 0 3 5h-2',
         'pin'=>'M12 22C10 19 4 13 4 9a8 8 0 0 1 16 0c0 4-6 10-8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 1 0 0 6Z',
         'plane'=>'m3 5 9 3 6-6c3-2 5 0 3 3l-6 6 3 9-2 2-5-8-5 4v3l-1 1-2-4-3-2 1-1h3l5-5-8-4Z',
@@ -24,12 +23,12 @@ function icon(string $id): void {
         'close'=>'M5 5l14 14M5 19 19 5',
         'quote'=>'M10 4Q3 6 3 14v5h7v-7H6q0-3 4-5ZM21 4q-7 2-7 10v5h7v-7h-4q0-3 4-5Z',
     ];
-    $filled = in_array($id,['person','people','pin'],true);
+    $filled = in_array($id,['people', 'pin'],true);
     echo '<svg class="icon icon-'.$id.'" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="'.($filled?'currentColor':'none').'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path fill-rule="evenodd" d="'.$paths[$id].'"/></svg>';
 }
 function brand(): void { ?>
-    <a class="brand" href="?page=Home" aria-label="Axxis Travel home">
-        <img src="assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
+    <a class="brand" href="<?=h(linkpage('Home'))?>" aria-label="Axxis Travel home">
+        <img src="/assets/brand/axxis-travels-burgundy.svg" width="127" height="84" alt="">
     </a>
 <?php }
 function buttonLink(string $href, string $text, string $class=''): void { ?>
@@ -47,7 +46,7 @@ function enquirySubmitButton(): void { ?>
     From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/smart-moth-68
     MIT License, Copyright (c) adamgiebl (Adam Giebl)
     -->
-    <button class="enquiry-send" type="submit">
+    <button class="enquiry-send" type="submit" disabled>
         <span class="enquiry-send__flight" aria-hidden="true">
             <span class="enquiry-send__bob">
                 <svg class="enquiry-send__plane" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
@@ -55,7 +54,7 @@ function enquirySubmitButton(): void { ?>
                 </svg>
             </span>
         </span>
-        <span class="enquiry-send__label">Submit enquiry</span>
+        <span class="enquiry-send__label"><?=deliveryLabel()?></span>
     </button>
 <?php }
 function pageLink(string $name, string $label='', string $fragment=''): void {
@@ -64,9 +63,7 @@ function pageLink(string $name, string $label='', string $fragment=''): void {
     echo '<a href="'.h($href).'"'.($page===$name?' aria-current="page"':'').'>'.h($label ?: $name).'</a>';
 }
 function packagePhoto(array $package): string {
-    global $packagePhotos;
-    if (isset($packagePhotos[$package['photo'] ?? ''])) return $package['photo'];
-    if (isset($package['id'])) return packageCoverKey((max(1,(int)$package['id']) - 1) % UMRAH_COVER_COUNT + 1);
+    if (isset($package['photo'])) return $package['photo'];
     return match ($package['category']) {
         'Family' => 'courtyard',
         'Luxury' => 'hotels',
@@ -77,9 +74,9 @@ function packageImage(array $package, bool $detail = false): void {
     global $catalogSection;
     $photo = packagePhoto($package);
     $catalogCover = str_starts_with($photo,'cover-');
-    $path = 'assets/images/'.($catalogCover ? 'package-covers/' : '').$photo;
+    $path = coverPath($photo);
     $width = $catalogCover ? 500 : 780;
-    $hasCompact = is_file(dirname(__DIR__).'/'.$path.'-420.webp');
+    $hasCompact = is_file(dirname(__DIR__).$path.'-420.webp');
     $sizes = match (true) {
         $detail => '(max-width:759px) 89vw, 41vw',
         $catalogSection !== null => '(max-width:759px) 89vw, (max-width:999px) 44vw, (max-width:1800px) 34vw, 610px',
@@ -95,38 +92,28 @@ function hotelStars(int $stars): void {
     ?>
     <span class="hotel-stars"><span class="stars-symbol" aria-hidden="true"><?=str_repeat('★',$stars)?></span> <span><?=$stars?>-star hotel</span></span>
 <?php }
-function packageOptionFields(array $package = []): void {
-    global $packagePhotos;
-    ?>
-    <div class="fields">
-        <label>Hotel class<select name="hotel_stars">
-            <option value="">Use category if it gives a star class</option>
-            <?php foreach ([3,4,5] as $stars): ?><option value="<?=$stars?>" <?=($package['configured_stars']??null)==$stars?'selected':''?>><?=$stars?>-star</option><?php endforeach ?>
-        </select></label>
-        <label>Travellers<select name="party_size">
-            <option value="">Flexible / unspecified</option>
-            <?php for ($size=2;$size<=7;$size++): ?><option value="<?=$size?>" <?=($package['party_size']??null)==$size?'selected':''?>><?=h(partyLabel($size))?></option><?php endfor ?>
-        </select></label>
-        <label>Illustrative cover photo<select name="photo">
-            <option value="">Use category cover</option>
-            <?php foreach ($packagePhotos as $file=>$label): ?><option value="<?=h($file)?>" <?=($package['photo']??null)===$file?'selected':''?>><?=h($label)?></option><?php endforeach ?>
-        </select></label>
-    </div>
-<?php }
 function whatsappGlyph(bool $interactive = true): void {
     ?>
     <span class="whatsapp-glyph" aria-hidden="true">
-        <img class="whatsapp-glyph-default" src="assets/brand/Digital_Glyph_Green_RGB_2026.svg" width="22" height="22" alt="" draggable="false">
+        <img class="whatsapp-glyph-default" src="/assets/brand/Digital_Glyph_Green_RGB_2026.svg" width="22" height="22" alt="" draggable="false">
         <?php if ($interactive): ?>
-            <img class="whatsapp-glyph-white" src="assets/brand/Digital_Glyph_White_RGB_2026.svg" width="22" height="22" alt="" draggable="false">
+            <img class="whatsapp-glyph-white" src="/assets/brand/Digital_Glyph_White_RGB_2026.svg" width="22" height="22" alt="" draggable="false">
         <?php endif ?>
     </span>
 <?php }
-function packageWhatsapp(bool $iconOnly = false): void {
+function packageWhatsapp(bool $iconOnly = false, array $item = []): void {
     global $whatsappUrl;
+    $chat = $whatsappUrl;
+    if ($chat && $item) {
+        $description = $item['title'];
+        if (isset($item['id'])) {
+            $description .= ' ('.$item['id'].', '.$item['nights'].' nights, '.$item['hotel_stars'].'-star hotel)';
+        }
+        $chat .= '?text='.rawurlencode('Hello Axxis Travel, please send me a quote for '.$description.'.');
+    }
     $class = 'package-whatsapp'.($iconOnly ? ' package-whatsapp-icon' : '');
     if ($whatsappUrl): ?>
-        <a class="<?=$class?> whatsapp-action" href="<?=h($whatsappUrl)?>" aria-label="Chat on WhatsApp" draggable="false"<?=$iconOnly?' title="Chat on WhatsApp"':''?>>
+        <a class="<?=$class?> whatsapp-action" href="<?=h($chat)?>" aria-label="Chat on WhatsApp" draggable="false"<?=$iconOnly?' title="Chat on WhatsApp"':''?>>
             <?php whatsappGlyph() ?><?php if (!$iconOnly): ?><span>WhatsApp</span><?php endif ?>
         </a>
     <?php else: ?>
@@ -153,13 +140,18 @@ function packageLike(array $package): void { ?>
     </button>
 <?php }
 function card(array $p): void {
-    global $filters,$catalogSection,$page,$currentPage;
+    global $catalogSection, $page;
     $listed = isset($p['id']);
     $sample = !empty($p['sample']);
-    $return = $catalogSection === null ? [] : ['from'=>$page, 'pg'=>$currentPage];
-    $url = $listed ? linkpage('Package',['id'=>$p['id']]+$return+$filters) : linkpage('Get a Quote',['category'=>$p['category']]+$filters);
+    $return = $catalogSection === null ? [] : ['from' => $page];
+    $url = $listed
+        ? linkpage('Package', ['id' => $p['id']] + $return)
+        : linkpage('Get a Quote', ['category' => $p['category']]);
     ?>
-    <article class="package-tile" data-package-id="<?=h($p['id'] ?? $p['category'])?>">
+    <article class="package-tile" <?php if ($listed && $catalogSection !== null): ?>
+        data-airport="<?=h($p['airport'])?>" data-category="<?=h($p['category'])?>" data-price="<?=h($p['price'])?>"
+        data-stars="<?=$p['hotel_stars']?>" data-nights="<?=$p['nights']?>" data-party="<?=$p['party_size']?>"
+        <?php endif ?>data-package-id="<?=h($p['id'] ?? $p['category'])?>">
     <a class="package-card" href="<?=h($url)?>" draggable="false">
         <span class="card-photo">
             <?php packageImage($p) ?>
@@ -173,7 +165,7 @@ function card(array $p): void {
             <span class="card-bottom"><span><?=$listed ? ($sample ? 'Example ' : 'From ').'<b>'.price($p['price']).'</b>' : 'Request a quote'?></span><span class="round"><?php icon('arrow')?></span></span>
         </span>
     </a>
-    <?php packageWhatsapp(true) ?>
+    <?php packageWhatsapp(true,$p) ?>
     <?php if ($listed) packageLike($p) ?>
     </article>
 <?php }
@@ -186,7 +178,3 @@ function packageNavigation(bool $includeAll = true): void {
         <?php foreach ($sections as $section) pageLink($section) ?>
     </nav>
 <?php }
-function notice(): void {
-    global $notice,$error;
-    if ($notice || $error) echo '<p class="notice" role="'.($error?'alert':'status').'">'.h($error ?: $notice).'</p>';
-}

@@ -2,7 +2,6 @@
     const results = document.querySelector('#package-results');
     const output = results.querySelector('.catalog-results-content');
     const status = results.querySelector('.catalog-results-status');
-    const loading = results.querySelector('.catalog-loading');
     const trigger = results.querySelector('.catalog-dialog-trigger');
     const toolbar = trigger.parentElement;
     const dialog = document.querySelector('#catalog-search-dialog');
@@ -12,8 +11,7 @@
     const reduced = window.siteMotion;
     const { gsap, ScrollTrigger } = window;
     const seenCards = new Set();
-    let reveals, request, transition, loadingTimer;
-    let displayedQuery = location.search;
+    let reveals, transition;
 
     if (dialog.showModal) {
         const content = dialog.querySelector('.catalog-dialog-content');
@@ -28,7 +26,7 @@
                 slot.append(form);
                 slot.hidden = false;
                 trigger.hidden = true;
-                if (wasOpen) form.querySelector('[type=search]').focus({preventScroll:true});
+                if (wasOpen) form.querySelector('[type=search]').focus({ preventScroll: true });
             }
         }
         trigger.addEventListener('click', () => dialog.showModal());
@@ -42,178 +40,294 @@
         gsap.registerPlugin(ScrollTrigger);
         const cards = [...output.querySelectorAll('.package-tile')];
         if (skipVisible || reduced.matches) {
-            cards.forEach(card => {
+            cards.forEach((card) => {
                 if (card.getBoundingClientRect().top < innerHeight) seenCards.add(card.dataset.packageId);
             });
         }
         reveals?.revert();
         if (reduced.matches) return;
-        reveals = gsap.context(context => {
+        reveals = gsap.context((context) => {
             let mounted = true;
-            const candidates = cards.filter(card => !seenCards.has(card.dataset.packageId));
-            if (candidates.length) ScrollTrigger.batch(candidates, {
-                start:'top 96%',
-                once:true,
-                interval:.025,
-                onEnter: batch => {
-                    if (!mounted) return;
-                    batch.forEach(card => seenCards.add(card.dataset.packageId));
-                    const targets = batch.filter(card => !card.contains(document.activeElement));
-                    if (!targets.length) return;
-                    context.add(() => gsap.from(targets,{
-                        y:compact.matches ? 8 : 20, opacity:0, duration:.5, stagger:.07,
-                        ease:'power3.out', clearProps:'transform,opacity'
-                    }));
-                }
-            });
-            return () => { mounted = false; };
+            const candidates = cards.filter((card) => !seenCards.has(card.dataset.packageId));
+            if (candidates.length)
+                ScrollTrigger.batch(candidates, {
+                    start: 'top 96%',
+                    once: true,
+                    interval: 0.025,
+                    onEnter: (batch) => {
+                        if (!mounted) return;
+                        batch.forEach((card) => seenCards.add(card.dataset.packageId));
+                        const targets = batch.filter((card) => !card.contains(document.activeElement));
+                        if (!targets.length) return;
+                        context.add(() =>
+                            gsap.from(targets, {
+                                y: compact.matches ? 8 : 20,
+                                opacity: 0,
+                                duration: 0.5,
+                                stagger: 0.07,
+                                ease: 'power3.out',
+                                clearProps: 'transform,opacity',
+                            })
+                        );
+                    },
+                });
+            return () => {
+                mounted = false;
+            };
         }, output);
         ScrollTrigger.refresh();
     }
-    watchCards();
-
-    function stopTransition() {
-        if (!transition) return;
-        transition.kill();
-        transition = null;
-        gsap.set(output,{clearProps:'opacity,transform'});
-        const cards = output.querySelectorAll('.package-tile');
-        if (cards.length) gsap.set(cards,{clearProps:'transform,opacity'});
+    const grid = output.querySelector('.results');
+    const cards = [...grid.children];
+    const empty = output.querySelector('[data-no-results]');
+    const count = toolbar.querySelector('.catalog-count');
+    const pager = output.querySelector('.catalog-pagination');
+    const badge = document.createElement('span');
+    badge.className = 'catalog-active-count';
+    trigger.append(badge);
+    const preferences = document.createElement('p');
+    preferences.className = 'catalog-preferences';
+    document.querySelector('.catalog-layout').before(preferences);
+    const airportLinks = [...document.querySelectorAll('.catalog-airports a')];
+    const base = new URL(location.href);
+    const filterKeys = [
+        'q',
+        'airport',
+        'category',
+        'min_price',
+        'budget',
+        'stars',
+        'nights',
+        'party',
+        'sort',
+    ];
+    const pageSize = 8;
+    let trip;
+    function setSearch(url, params) {
+        // Local previews may keep the page path in the query string.
+        const view = url.pathname === '/' && new URL(url.href).searchParams.get('view');
+        url.search = params;
+        if (view) {
+            const search = new URLSearchParams(url.search);
+            search.set('view', view);
+            url.search = search;
+        }
+    }
+    function destination(params) {
+        const url = new URL(base);
+        setSearch(url, params);
+        url.hash = 'package-results';
+        return url;
     }
 
-    function finishLoading() {
-        clearTimeout(loadingTimer);
-        loading.hidden = true;
-        output.removeAttribute('aria-busy');
+    function readFilters(params) {
+        const values = {};
+        for (const key of filterKeys) {
+            const field = form.elements.namedItem(key);
+            if (!field) continue;
+            const value = (params.get(key) || '').trim().slice(0, 100);
+            if (field instanceof RadioNodeList) field.value = '';
+            field.value = value;
+            if (field.validity?.valid === false) field.value = '';
+            if (field.value) values[key] = field.value;
+        }
+        const active = Object.keys(values).length;
+        badge.hidden = !active;
+        badge.textContent = active ? active + ' active' : '';
+        return values;
     }
 
-    function cancelResultsUpdate() {
-        request?.abort();
-        request = null;
-        stopTransition();
-        finishLoading();
-        status.textContent = '';
+    function readTrip(params) {
+        const trip = new URLSearchParams();
+        if (['Makkah', 'Madinah', 'Makkah & Madinah'].includes(params.get('destination')))
+            trip.set('destination', params.get('destination'));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('date'))) trip.set('date', params.get('date'));
+        if (/^[1-9]\d?$/.test(params.get('adults'))) trip.set('adults', params.get('adults'));
+        preferences.hidden = !trip.size;
+        preferences.textContent =
+            'Your request · ' +
+            [...trip]
+                .map(([key, value]) =>
+                    key === 'adults' ? value + (value === '1' ? ' pilgrim' : ' pilgrims') : value
+                )
+                .join(' · ') +
+            '. We’ll confirm dates and availability when you request a quote.';
+        for (const clear of document.querySelectorAll('[data-clear-filters]')) clear.href = destination(trip);
+        return trip;
     }
 
-    async function loadResults(url, addHistory) {
-        cancelResultsUpdate();
-        const controller = new AbortController();
-        request = controller;
-        output.setAttribute('aria-busy','true');
-        status.textContent = 'Updating packages';
-        if (dialog.open) dialog.close();
-        loadingTimer = setTimeout(() => { loading.hidden = false; }, 180);
-        try {
-            const response = await fetch(url, {signal:controller.signal});
-            if (!response.ok) throw new Error('Catalogue request failed');
-            const next = new DOMParser().parseFromString(await response.text(),'text/html');
-            const nextContent = next.querySelector('.catalog-results-content');
-            const nextForm = next.querySelector('.package-search-form');
-            const nextTrigger = next.querySelector('.catalog-dialog-trigger');
-            if (!nextContent || !nextForm || !nextTrigger) throw new Error('Catalogue results unavailable');
-            if (controller.signal.aborted) return;
-            clearTimeout(loadingTimer);
-
-            function render() {
-                if (controller.signal.aborted) return;
-                request = null;
-                const focused = document.activeElement;
-                const restoreFormFocus = form.contains(focused);
-                const focusedClearLink = focused.matches('[data-clear-filters]');
-                reveals?.revert();
-                const animate = gsap && !reduced.matches;
-                const previous = new Map();
-                if (animate) for (const card of output.querySelectorAll('.package-tile')) {
-                    previous.set(card.dataset.packageId,card.getBoundingClientRect());
-                }
-                form.replaceChildren(...nextForm.childNodes);
-                trigger.replaceChildren(...nextTrigger.childNodes);
-                toolbar.querySelector('.catalog-count')?.remove();
-                const count = next.querySelector('.catalog-count');
-                if (count) toolbar.append(count);
-                const airports = document.querySelector('.catalog-airports');
-                if (airports) airports.replaceChildren(...next.querySelector('.catalog-airports').childNodes);
-                document.querySelector('.catalog-preferences')?.remove();
-                const preferences = next.querySelector('.catalog-preferences');
-                if (preferences) document.querySelector('.catalog-layout').before(preferences);
-                output.replaceChildren(...nextContent.childNodes);
-                finishLoading();
-                status.textContent = count?.textContent.trim() || output.querySelector('h2').textContent;
-                if (restoreFormFocus) {
-                    const control = form.elements.namedItem(focused.name);
-                    const target = focusedClearLink ? form.querySelector('[data-clear-filters]') : control;
-                    (target?.focus ? target : form.querySelector('.catalog-search-actions button')).focus({preventScroll:true});
-                } else if (focusedClearLink) {
-                    results.focus({preventScroll:true});
-                }
-                if (addHistory && url.href !== location.href) history.pushState(null,'',url);
-                displayedQuery = url.search;
-                if (animate) {
-                    const cards = [...output.querySelectorAll('.package-tile')];
-                    const positions = cards.map(card => card.getBoundingClientRect());
-                    const limit = compact.matches ? 6 : 18;
-                    const delta = (i,axis) => {
-                        const old = previous.get(cards[i].dataset.packageId);
-                        if (!old) return axis === 'top' ? 6 : 0;
-                        return gsap.utils.clamp(-limit,limit,old[axis]-positions[i][axis]);
-                    };
-                    transition = gsap.timeline().fromTo(output,{opacity:0},{
-                        opacity:1,duration:.24,ease:'power2.out',clearProps:'opacity'
-                    });
-                    if (cards.length) transition.from(cards,{
-                        x:i=>delta(i,'left'), y:i=>delta(i,'top'), duration:.32,
-                        ease:'power3.out', clearProps:'transform'
-                    },0);
-                } else gsap?.set(output, {clearProps:'opacity,transform'});
-                watchCards(true);
-            }
-
-            if (gsap && !reduced.matches) {
-                transition = gsap.to(output,{opacity:0,duration:.14,ease:'power2.in',onComplete:render});
-            } else {
-                render();
-            }
-        } catch (error) {
-            if (controller.signal.aborted) return;
-            finishLoading();
-            if (addHistory) location.assign(url);
-            else location.reload();
+    function updateAirportLinks(filters) {
+        for (const link of airportLinks) {
+            const airport = link.textContent.trim();
+            const url = destination(filters);
+            url.searchParams.set('airport', airport);
+            link.href = url;
+            if (filters.get('airport') === airport) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
         }
     }
 
-    form.addEventListener('submit', event => {
+    function matchingCards(values) {
+        const search = values.q?.toLowerCase();
+        const matched = cards.filter((card) => {
+            const d = card.dataset;
+            return (
+                (!search || card.querySelector('strong').textContent.toLowerCase().includes(search)) &&
+                ['airport', 'category', 'stars', 'nights', 'party'].every(
+                    (key) => !values[key] || values[key] === d[key]
+                ) &&
+                (!values.min_price || +d.price >= +values.min_price) &&
+                (!values.budget || +d.price <= +values.budget)
+            );
+        });
+        if (values.sort)
+            matched.sort(
+                (a, b) => (a.dataset.price - b.dataset.price) * (values.sort === 'price-desc' ? -1 : 1)
+            );
+        return matched;
+    }
+
+    function render(animate = false) {
+        transition?.kill();
+        reveals?.revert();
+        const params = new URLSearchParams(location.search);
+        const values = readFilters(params);
+        trip = readTrip(params);
+        const filters = new URLSearchParams(trip);
+        for (const [key, value] of Object.entries(values)) filters.set(key, value);
+        updateAirportLinks(filters);
+
+        const matched = matchingCards(values);
+        const pages = Math.max(1, Math.ceil(matched.length / pageSize));
+        const page = Math.max(1, Math.min(pages, parseInt(params.get('pg'), 10) || 1));
+        const start = (page - 1) * pageSize;
+        const visible = matched.slice(start, start + pageSize);
+        const moving = animate && gsap && !reduced.matches && visible.length;
+        const previous = moving
+            ? new Map([...grid.children].map((card) => [card, card.getBoundingClientRect().top]))
+            : null;
+
+        const query = new URLSearchParams(filters);
+        query.set('from', document.querySelector('h1').textContent.trim());
+        if (page > 1) query.set('pg', page);
+        for (const card of visible) {
+            const link = card.querySelector('.package-card');
+            setSearch(link, query);
+            card.style.removeProperty('transform');
+            card.style.removeProperty('opacity');
+        }
+        grid.replaceChildren(...visible);
+        grid.hidden = !visible.length;
+        empty.hidden = !!visible.length;
+        if (count) {
+            count.hidden = !visible.length;
+            count.lastChild.textContent =
+                start + 1 + '–' + (start + visible.length) + ' of ' + matched.length + ' packages';
+        }
+        const note = output.querySelector('.catalog-note');
+        if (note) note.hidden = !visible.some((card) => card.querySelector('.sample-badge'));
+        if (!visible.length) updateEmptyState(values, filters);
+        updatePagination(filters, page, pages);
+        status.textContent = matched.length + ' packages found';
+        if (moving) animateResults(visible, previous);
+        watchCards(animate);
+    }
+
+    function updateEmptyState(values, filters) {
+        const reason = empty.querySelector('[data-reason]');
+        if (reason)
+            reason.textContent =
+                values.budget && +values.min_price > +values.budget
+                    ? 'Enter a minimum price below or equal to the maximum price.'
+                    : 'Try a different name, price range or group size.';
+        const quote = empty.querySelector('.raised-action');
+        const quoteParams = new URLSearchParams(quote.search);
+        for (const key of ['airport', 'category', 'budget', 'date', 'destination', 'adults']) {
+            if (filters.has(key)) quoteParams.set(key, filters.get(key));
+            else if (key !== 'category' || form.elements.namedItem(key)) quoteParams.delete(key);
+        }
+        quote.search = quoteParams;
+    }
+
+    function updatePagination(filters, page, pages) {
+        pager.hidden = pages <= 1;
+        pager.querySelector('span').textContent = 'Page ' + page + ' of ' + pages;
+        for (const [selector, number] of [
+            ['.previous', page - 1],
+            ['.next', page + 1],
+        ]) {
+            const link = pager.querySelector(selector);
+            const url = destination(filters);
+            if (number > 1) url.searchParams.set('pg', number);
+            link.hidden = number < 1 || number > pages;
+            link.href = url;
+        }
+    }
+
+    function animateResults(visible, previous) {
+        const limit = compact.matches ? 6 : 18;
+        const offsets = visible.map((card) => {
+            const distance = previous.has(card) ? previous.get(card) - card.getBoundingClientRect().top : 8;
+            return gsap.utils.clamp(-limit, limit, distance);
+        });
+        transition = gsap.fromTo(
+            visible,
+            { opacity: 0.35, y: (i) => offsets[i] },
+            {
+                opacity: 1,
+                y: 0,
+                stagger: 0.02,
+                duration: 0.32,
+                clearProps: 'opacity,transform',
+                ease: 'power2.out',
+            }
+        );
+    }
+
+    function navigate(url, paginate = false) {
+        if (dialog.open) dialog.close();
+        if (url.href !== location.href) history.pushState(null, '', url);
+        render(true);
+        if (paginate) {
+            results.focus({ preventScroll: true });
+            results.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' });
+        }
+    }
+    form.addEventListener('submit', (event) => {
         event.preventDefault();
-        const url = new URL(form.action);
-        url.search = new URLSearchParams(new FormData(form));
-        loadResults(url,true);
+        const params = new URLSearchParams(trip);
+        for (const [key, value] of new FormData(form)) if (value.trim()) params.set(key, value.trim());
+        navigate(destination(params));
     });
-    form.addEventListener('change', event => {
+    form.addEventListener('change', (event) => {
         if (!compact.matches && event.target.name === 'sort') form.requestSubmit();
     });
-    function followFilter(event) {
-        const link = event.target.closest('a');
-        if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('.catalog-pagination a, .catalog-airports a, [data-clear-filters]');
+        if (
+            !link ||
+            event.defaultPrevented ||
+            event.button ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.metaKey
+        )
+            return;
         event.preventDefault();
-        loadResults(new URL(link.href),true);
-    }
-    form.addEventListener('click',followFilter);
-    output.addEventListener('click',event => {
-        if (event.target.closest('[data-clear-filters]')) followFilter(event);
+        navigate(new URL(link.href), !!link.closest('.catalog-pagination'));
     });
-    document.querySelector('.catalog-airports')?.addEventListener('click',followFilter);
-    window.addEventListener('popstate', () => {
-        if (location.search !== displayedQuery) loadResults(new URL(location.href),false);
-        else if (request) cancelResultsUpdate();
-    });
-    reduced.addEventListener('change', () => {
-        if (reduced.matches) transition?.progress(1);
-        watchCards(true);
-    });
+    window.addEventListener('popstate', () => render(true));
     window.addEventListener('pagehide', () => {
-        cancelResultsUpdate();
+        transition?.progress(1);
         reveals?.revert();
     });
-    window.addEventListener('pageshow', event => {
-        if (event.persisted) watchCards(true);
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) render();
     });
+    reduced.addEventListener('change', () => {
+        transition?.progress(1);
+        watchCards(true);
+    });
+    render();
 })();

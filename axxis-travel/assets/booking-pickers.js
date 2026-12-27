@@ -53,6 +53,7 @@
     const shortMonth = new Intl.DateTimeFormat('en-GB', {...withUTC, month:'short'});
     const parse = value => new Date(value + 'T00:00:00Z');
     const firstOfMonth = value => new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), 1));
+    date.min = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/London'}).format(new Date());
     const earliest = parse(date.min);
     const minMonth = firstOfMonth(earliest);
     const maxMonth = new Date(Date.UTC(9999,11,1));

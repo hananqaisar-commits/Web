@@ -1,0 +1,146 @@
+(() => {
+    const params = new URLSearchParams(location.search);
+
+    // Only bring public travel preferences forward. Never use a caller-supplied return URL.
+    const back = document.querySelector('.detail')?.previousElementSibling;
+    if (back?.matches('a.back')) {
+        const section = [...document.querySelectorAll('.navigation__dropdown a')].find(
+            (link) => link.textContent === params.get('from')
+        );
+        const target = new URL(section?.href || back.href);
+        const quote = new URL(document.querySelector('.package-detail-actions .raised-action').href);
+        for (const key of [
+            'q',
+            'stars',
+            'party',
+            'nights',
+            'min_price',
+            'category',
+            'sort',
+            'pg',
+            'date',
+            'destination',
+            'airport',
+            'adults',
+            'budget',
+        ]) {
+            if (!params.has(key)) continue;
+            target.searchParams.set(key, params.get(key));
+            if (['date', 'destination', 'adults', 'budget'].includes(key))
+                quote.searchParams.set(key, params.get(key));
+        }
+        target.hash = 'package-results';
+        back.href = target;
+        document.querySelector('.package-detail-actions .raised-action').href = quote;
+    }
+    const options = document.querySelector('.delivery-options');
+    if (!options) return;
+    const form = options.closest('form');
+    const button = form.querySelector('button[type=submit]');
+    const status = options.querySelector('[role=status]');
+    const draft = options.querySelector('textarea');
+    const direct = options.dataset.direct === '1';
+    const mail = options.dataset.email;
+    const fields = form.elements;
+    if (form.matches('.quote')) {
+        fields.date.min = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date());
+        for (const key of ['date', 'destination', 'airport', 'adults', 'budget', 'category']) {
+            const value = params.get(key);
+            if (!value || (fields.package.value && ['airport', 'category'].includes(key))) continue;
+            if (key === 'category' && !/^[A-Za-z0-9 -]{1,60}$/.test(value)) continue;
+            const control = fields.namedItem(key);
+            const old = control.value;
+            control.value = value;
+            if (control.value !== value || !control.validity.valid) control.value = old;
+        }
+    }
+    let pending = false;
+    button.disabled = false;
+    form.addEventListener('input', () => {
+        if (pending) return;
+        button.removeAttribute('data-sent');
+        button.disabled = false;
+        status.textContent = '';
+        draft.value = '';
+        draft.hidden = true;
+    });
+    function showDraft(body) {
+        draft.value = body;
+        draft.hidden = false;
+        draft.focus();
+        draft.select();
+        status.textContent = 'Your draft is ready. Copy it and send it from your preferred app.';
+    }
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending || button.disabled) return;
+        const data = Object.fromEntries(new FormData(form));
+        if (data.company_website || data.consent !== '1') return;
+        if (direct) await submitEnquiry(data);
+        else await prepareDraft(data);
+    });
+
+    async function prepareDraft(data) {
+        const subject = 'Axxis Travel enquiry – ' + data.topic;
+        const body = Object.entries(data)
+            .filter(
+                ([key, value]) =>
+                    value && !['company_website', 'consent', 'cf-turnstile-response'].includes(key)
+            )
+            .map(([key, value]) => key[0].toUpperCase() + key.slice(1) + ': ' + value)
+            .join('\r\n');
+        if (mail) {
+            const href =
+                'mailto:' +
+                mail +
+                '?subject=' +
+                encodeURIComponent(subject) +
+                '&body=' +
+                encodeURIComponent(body);
+            if (href.length < 1900) {
+                status.textContent = 'Review your draft in your email app and press Send there.';
+                location.href = href;
+                return;
+            }
+        }
+        try {
+            await navigator.clipboard.writeText(body);
+            status.textContent = mail
+                ? 'Long enquiry copied. Paste it into an email to ' + mail + '.'
+                : 'Enquiry copied. Paste it into your preferred app to send it.';
+        } catch {
+            showDraft(body);
+        }
+    }
+
+    async function submitEnquiry(data) {
+        if (!data['cf-turnstile-response']) {
+            status.textContent = 'Please complete the security check before sending.';
+            return;
+        }
+        pending = button.disabled = true;
+        button.setAttribute('data-sending', '');
+        status.textContent = 'Sending your enquiry…';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+                credentials: 'omit',
+                redirect: 'error',
+                signal: AbortSignal.timeout(20000),
+            });
+            if (!response.ok || (await response.json()).accepted !== true) throw new Error();
+            status.textContent = 'Thank you. Your enquiry was accepted for email delivery.';
+            button.setAttribute('data-sent', '');
+        } catch {
+            button.disabled = false;
+            status.textContent =
+                'We could not confirm delivery. Please check your details or use another contact method.';
+        } finally {
+            pending = false;
+            button.removeAttribute('data-sending');
+            window.turnstile?.reset();
+        }
+    }
+})();

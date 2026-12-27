@@ -20,7 +20,7 @@
 
     <section id="enquiries">
         <h2>1. Enquiries and bookings</h2>
-        <p>Use this website to compare travel options and ask Axxis Travel for a quote. Submitting a contact or quote form sends an enquiry. An enquiry reference confirms receipt only. It does not reserve a flight, room or place on a trip.</p>
+        <p>Use this website to compare travel options and ask Axxis Travel for a quote. Preparing a draft does not send a message. An enquiry does not reserve a flight, room or place on a trip.</p>
         <p>This website does not collect payments. A booking should only be treated as confirmed when the named travel organiser or provider issues written confirmation under its booking terms.</p>
     </section>
 
@@ -50,7 +50,7 @@
 
     <section id="website-use">
         <h2>6. Using this website</h2>
-        <p>Provide accurate travel preferences and contact details. Leave passport scans, payment card details and medical records out of general enquiry forms. Use the <a href="<?=h(linkpage('Cookie Policy'))?>">Cookie Policy</a> to see how the session cookie supports secure submissions.</p>
+        <p>Provide accurate travel preferences and contact details. Leave passport scans, payment card details and medical records out of general enquiry forms. Use the <a href="<?=h(linkpage('Cookie Policy'))?>">Cookie Policy</a> for details of browser storage and form protection.</p>
     </section>
 
     <section id="help">
