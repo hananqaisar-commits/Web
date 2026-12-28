@@ -6,12 +6,24 @@ import subprocess
 import sys
 import time
 from http.client import HTTPConnection
+from email.message import Message
+from unittest import TestCase
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "deploy"))
 import release
+from monitor import check_search
+
+checks = TestCase()
+for route, blocked in [
+    ("/robots.txt", b"User-agent: *\nDisallow: /\n"),
+    ("/", b'<link rel="canonical" href="https://example.org/">'),
+    ("/", b'<link rel="canonical" href="https://axxistravel.com/"><meta name="robots" content="noindex">'),
+]:
+    with checks.assertRaises(ValueError):
+        check_search(release.ORIGIN, route, Message(), blocked)
 
 with TemporaryDirectory() as temp:
     root = Path(temp)
@@ -27,7 +39,8 @@ with TemporaryDirectory() as temp:
         port = sock.getsockname()[1]
     origin = f"http://127.0.0.1:{port}"
     modules = "\n".join(f"LoadModule {name}_module /usr/lib/apache2/modules/mod_{name}.so"
-                        for name in ("mpm_event", "authz_core", "mime", "dir", "headers", "autoindex", "alias", "rewrite"))
+                        for name in ("mpm_event", "authz_core", "mime", "dir", "headers", "autoindex",
+                                     "alias", "rewrite", "setenvif", "filter", "deflate"))
     config = root / "apache.conf"
     config.write_text(f"""
 ServerRoot "{root}"
@@ -55,6 +68,24 @@ DocumentRoot "{web}"
                     raise
                 time.sleep(0.1)
         release.smoke(origin, release.release_marker())
+        detail = "/" + next(web.glob("package/*/index.html")).parent.relative_to(web).as_posix() + "/"
+        for path in ("/", "/umrah-packages/?stars=4", detail, "/sitemap.xml", "/robots.txt"):
+            headers, body = release.read_url(origin, path)
+            assert headers.get("Cache-Control", "").startswith("public, max-age=0, s-maxage=60"), path
+            check_search(release.ORIGIN, path.split("?")[0], headers, body)
+        for path in ("/contact/", "/get-a-quote/", "/get-a-quote/hotels/", detail + "quote/",
+                     "/b2b-travel-agents/", "/release.json", "/500.html", "/503.html", "/missing/"):
+            headers, _ = release.read_url(origin, path, 404 if path == "/missing/" else 200)
+            assert "no-store" in headers.get("Cache-Control", ""), path
+        connection = HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            connection.request("GET", "/umrah-packages/", headers={"Accept-Encoding": "gzip"})
+            response = connection.getresponse()
+            assert response.getheader("Content-Encoding") == "gzip"
+            assert "Accept-Encoding" in response.getheader("Vary", "")
+            assert len(response.read()) < (web / "umrah-packages/index.html").stat().st_size
+        finally:
+            connection.close()
         for path in ("/", "/umrah-packages/?stars=4"):
             connection = HTTPConnection("127.0.0.1", port, timeout=5)
             try:

@@ -1,6 +1,6 @@
 # Axxis Travels on Hostinger
 
-The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. General enquiries and quotes go to `info@axxistravel.co.uk`. The Contact Us form sends existing booking and travel support enquiries to `support@axxistravel.co.uk`. Visitors can send directly once Hostinger SMTP is enabled. Otherwise, the form prepares an email draft.
+The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. Forms open a prefilled enquiry for the configured WhatsApp number. Visitors review it and press Send in WhatsApp. The .co.uk inboxes remain available as standalone email links.
 
 ## 1. Check the hosting account
 
@@ -58,14 +58,31 @@ Under [Settings → Secrets and variables → Actions → Variables](https://git
 | Variable | Default and purpose |
 | --- | --- |
 | `HOSTINGER_AUTO_DEPLOY` | Set to `true` after the first successful manual deployment to deploy passing pushes to main. Set to `false` to pause automatic releases. |
-| `HOSTINGER_DIRECT_MAIL` | Set to `true` after configuring Hostinger SMTP below. Unset or `false` keeps email drafts enabled. |
+| `HOSTINGER_DIRECT_MAIL` | Applies to builds with WhatsApp disabled. Set to `true` after configuring Hostinger SMTP below. |
 | `PUBLIC_WHATSAPP` | Optional international digits without +. If empty, use the contact settings in content/site.json. |
 | `GOOGLE_SITE_VERIFICATION` | Optional public Search Console token. |
 | `MONITOR_URL` | Optional `https://axxistravel.com` after a manual ZIP launch. Normally inferred from a successful production deployment. |
 
 The job checks that the commit is still at the tip of main. A GitHub concurrency group and server lock prevent concurrent writes. SSH requires Bash, rsync, flock, unzip, sha256sum, realpath and standard Unix utilities. Files stage privately under `~/.axxis-travel`. Local rsync delays replacements and stale-file removal until transfer finishes. The update is file-based, so a brief mix of versions is possible. The next deploy stops if the site has been edited outside CI. Keep unrelated files outside this root.
 
+### Check caching and Google indexing after a release
+
+The site publishes static HTML. Hostinger CDN can share public pages for 60 seconds while browsers revalidate. The response allows up to five minutes of stale HTML on origin errors where supported. Contact, quote and trade forms, release markers and error documents send `no-store`. Catalogue filters and the airport quote form run in the browser. Never embed personal data or visitor-specific tokens in shared HTML.
+
+1. Request the same public page twice and inspect the [Hostinger CDN headers](https://www.hostinger.com/support/how-hostinger-cdn-caching-works/). A warm edge should show `HIT`. For persistent `DYNAMIC`, check the response policy and CDN status in hPanel under **Performance → CDN**. Flush after urgent price changes or rollback. Recheck the actual page and assets.
+
+   ```sh
+   for attempt in 1 2; do
+       curl -fsS -D - -o /dev/null https://axxistravel.com/umrah-packages/ | grep -Ei '^(cache-control|x-hcdn-cache-status|age):'
+   done
+   ```
+
+2. Verify the .com property in [Google Search Console](https://search.google.com/search-console/). Submit `https://axxistravel.com/sitemap.xml`. Inspect the homepage, catalogue, Umrah guide and a package with **Test live URL**. Check Google's chosen canonical after indexing. Keep preview and quote URLs out of the index.
+3. Compare UK impressions, clicks and queries by landing page in Search Console. Review the scheduled monitor for blocked crawling, incorrect canonical URLs, response times and cache status. If cached pages still overload the origin, check hPanel resource usage and origin errors before considering a second synchronised origin and health-checked failover.
+
 ### Enable direct delivery
+
+These SMTP steps apply to builds with WhatsApp disabled. With WhatsApp configured, enquiry forms use the WhatsApp number.
 
 On Hostinger SSH, enter the .com site's verified `public_html`. Run the following from that directory. The password prompt takes the mailbox password for `info@axxistravel.co.uk`, which authenticates both routes. The password is stored beside `public_html` in a private directory. Use PHP 8.1 or newer with OpenSSL enabled.
 

@@ -184,15 +184,16 @@ def smoke(origin, expected, *, restoring=False):
 
 def verify_live(expected, *, restoring=False):
     origin = production_url()
-    for attempt in range(5):
+    # Allow one full edge cache lifetime before declaring a stale release failed.
+    for attempt in range(8):
         try:
             smoke(origin, expected, restoring=restoring)
             return
         except (ValueError, URLError, TimeoutError, OSError) as error:
-            if attempt == 4:
+            if attempt == 7:
                 raise
             print(f"Waiting for the published site: {error}", flush=True)
-            time.sleep(6)
+            time.sleep(10)
 
 
 if __name__ == "__main__":

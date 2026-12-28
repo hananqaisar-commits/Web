@@ -23,16 +23,36 @@ RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://*.tawk.to; frame-src https://*.tawk.to; connect-src 'self' https://*.tawk.to wss://*.tawk.to; img-src 'self' data: https://*.tawk.to https://tawk.link; style-src 'self' 'unsafe-inline' https://*.tawk.to; font-src 'self' https://*.tawk.to; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://*.tawk.to"
-    <FilesMatch "\.(html|xml|txt)$">
-        Header set Cache-Control "no-cache"
+    # Only generated, identical-for-everyone HTML is shared. Keep the browser
+    # revalidating and bound the edge lifetime of prices to one minute.
+    <IfModule mod_setenvif.c>
+        SetEnvIf Request_URI "^/(contact|b2b-travel-agents|get-a-quote|package/[^/]+/quote)(/|$)" enquiry_page
+    </IfModule>
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "private, no-store"
+        <IfModule mod_setenvif.c>
+            Header set Cache-Control "public, max-age=0, s-maxage=60, stale-if-error=300" env=!enquiry_page
+        </IfModule>
     </FilesMatch>
-    <FilesMatch "\.(css|js|jpg|png|webp|svg)$">
-        Header set Cache-Control "public, max-age=3600, must-revalidate"
+    <FilesMatch "^(robots\.txt|sitemap\.xml)$">
+        Header set Cache-Control "public, max-age=0, s-maxage=60"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=3600, stale-if-error=86400"
+    </FilesMatch>
+    <FilesMatch "\.(jpg|png|webp|svg)$">
+        Header set Cache-Control "public, max-age=86400, stale-if-error=604800"
     </FilesMatch>
     <FilesMatch "\.woff2$">
         Header set Cache-Control "public, max-age=604800, must-revalidate"
     </FilesMatch>
-    <Files "release.json">
-        Header set Cache-Control "no-store"
-    </Files>
+    <FilesMatch "^(release\.json|404\.html|500\.html|503\.html)$">
+        Header always set Cache-Control "no-store"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/xml image/svg+xml
+    </IfModule>
 </IfModule>
