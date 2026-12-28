@@ -144,7 +144,7 @@
 
     function readTrip(params) {
         const trip = new URLSearchParams();
-        if (['Makkah', 'Madinah', 'Makkah & Madinah'].includes(params.get('destination')))
+        if (['Jeddah', 'Madina', 'Riyadh', 'Dammam'].includes(params.get('destination')))
             trip.set('destination', params.get('destination'));
         if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('date'))) trip.set('date', params.get('date'));
         if (/^[1-9]\d?$/.test(params.get('adults'))) trip.set('adults', params.get('adults'));
@@ -226,7 +226,7 @@
                 const like = likeTemplate.cloneNode(true);
                 like.dataset.packageLike = card.dataset.packageId;
                 like.setAttribute('aria-label', 'Like ' + link.querySelector('.card-copy strong').textContent);
-                card.querySelector('.package-card-shell').append(like);
+                card.querySelector('.package-card-actions').prepend(like);
             }
             setSearch(link, query);
             setSearch(card.querySelector('.package-quote'), quotePreferences);

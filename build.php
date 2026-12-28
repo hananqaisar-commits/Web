@@ -25,14 +25,16 @@ require SOURCE.'/views/forms.php';
 $cfg = siteSettings();
 $siteKey = getenv('PUBLIC_TURNSTILE_SITE_KEY') ?: '';
 $reviews = $cfg['reviews'];
+$faqTopics = readContent('faqs');
 $inventory = loadPackages($cfg['show_samples']);
 require SOURCE.'/app/contact-links.php';
-
-prepareOutput();
-publishAssets($inventory);
+if ($whatsappUrl) $siteKey = '';
 
 [$origin, $production, $verification] = searchSettings();
-$hostingerMail = $production && getenv('HOSTINGER_DIRECT_MAIL') === 'true';
+prepareOutput();
+publishAssets($inventory, !$production);
+
+$hostingerMail = !$whatsappUrl && $production && getenv('HOSTINGER_DIRECT_MAIL') === 'true';
 if ($hostingerMail) {
     if (!$email || !$supportEmail || $siteKey) {
         throw new RuntimeException('Hostinger mail requires both inboxes and cannot be combined with Turnstile delivery.');
@@ -47,6 +49,13 @@ $agency = array_filter([
     '@id' => $origin.'/#agency', 'name' => SITE_NAME, 'url' => $origin.'/',
     'alternateName' => SITE_ALTERNATE_NAME, 'legalName' => 'Axxis Travel Ltd',
     'logo' => $origin.'/assets/brand/axxis-travels-burgundy.svg',
+    'image' => $origin.HOME_SHARE_IMAGE,
+    'description' => 'UK travel agency arranging Umrah packages, flights, hotel stays, transfers and international holidays.',
+    'identifier' => ['@type' => 'PropertyValue', 'propertyID' => 'Companies House', 'value' => '17582867'],
+    'contactPoint' => $supportEmail ? [
+        '@type' => 'ContactPoint', 'contactType' => 'customer support',
+        'email' => $supportEmail, 'url' => $origin.linkpage('Contact Us'),
+    ] : null,
     'areaServed' => 'United Kingdom', 'email' => $email, 'telephone' => $contactMethods['phone'][1] ?? null,
     'sameAs' => array_values(array_unique([COMPANY_REGISTER_URL, ...$socialLinks])),
 ]);
@@ -67,7 +76,7 @@ foreach (siteRoutes($inventory) as $path => $route) {
     $catalogSection = $catalogSections[$page] ?? null;
     $packages = [];
     if ($home) {
-        $packages = featuredPackages($inventory);
+        $featuredRows = featuredPackages($inventory);
     } elseif ($catalogSection) {
         $group = $catalogSection['group'] ?? null;
         $packages = array_filter($inventory, fn($item) => !$group || $item['group'] === $group);

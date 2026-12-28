@@ -6,14 +6,13 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
     const errors = [];
     try {
         for (const width of [320, 390, 768, 1024, 1366, 1920]) {
-            const p = await browser.newPage({ viewport: { width, height: 850 }, hasTouch: width < 1000 });
+            const p = await browser.newPage({ viewport: { width, height: 850 }, hasTouch: width < 1000, reducedMotion: 'reduce' });
             p.setDefaultTimeout(5000);
             p.on('pageerror', (e) => errors.push(e.message));
             p.on('response', (r) => {
                 if (r.status() >= 400) errors.push(r.url());
             });
             await p.addInitScript(() => {
-                localStorage.setItem('axxis-animation-preference', 'off');
                 localStorage.setItem('axxis-cookie-notice-v1', Date.now());
             });
             const check = async () => {
@@ -30,12 +29,19 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                     .locator('.header-inner')
                     .screenshot({ path: 'output/playwright/static-nav-' + width + '.png' });
             if (width === 390 || width === 1366) {
-                const track = p.locator('.carousel .track');
-                const before = await track.evaluate((el) => el.style.transform);
-                await p.locator('.carousel .next').click();
-                assert.notEqual(await track.evaluate((el) => el.style.transform), before);
-                await p.locator('.carousel .previous').click();
-                assert.equal(await track.evaluate((el) => el.style.transform), before);
+                const rows = p.locator('.featured');
+                assert.equal(await rows.count(), 3);
+                for (const [index, stars] of [3, 4, 5].entries()) {
+                    const row = rows.nth(index);
+                    const track = row.locator('.track');
+                    const labels = await track.locator('.hotel-stars').allTextContents();
+                    assert(labels.length && labels.every(text => text.includes(stars + '-star hotel')));
+                    const before = await track.evaluate(el => el.style.transform);
+                    await row.locator('.previous').click();
+                    assert.notEqual(await track.evaluate(el => el.style.transform), before);
+                    await row.locator('.next').click();
+                    assert.equal(await track.evaluate(el => el.style.transform), before);
+                }
                 await p.evaluate(() => window.scrollTo(0, 0));
             }
             if (width === 390) {
@@ -45,7 +51,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await p.locator('[aria-controls=departure-picker]').tap();
                 await p.locator('#departure-picker [data-value=Manchester]').tap();
                 await p.locator('[aria-controls=destination-picker]').tap();
-                await p.locator('#destination-picker [data-value=Madinah]').tap();
+                await p.locator('#destination-picker [data-value=Madina]').tap();
                 await p.locator('[aria-controls=travel-calendar]').tap();
                 await p.locator('.calendar-next').tap();
                 await p.locator('.calendar-days button').first().tap();
@@ -54,7 +60,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await p.locator('#search button[type=submit]').tap();
                 await p.waitForURL('**/umrah-packages/**');
                 await p.waitForSelector('.catalog-preferences');
-                assert.match(await p.locator('.catalog-preferences').innerText(), /Madinah.*3 pilgrims/);
+                assert.match(await p.locator('.catalog-preferences').innerText(), /Madina.*3 pilgrims/);
                 await p.locator('.package-card').first().click();
                 await p.waitForFunction(() => {
                     const quote = document.querySelector('.package-detail-actions .raised-action');
@@ -64,7 +70,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await p.waitForFunction(() => document.querySelector('.quote')?.noValidate);
                 for (const [key, value] of Object.entries({
                     adults: '3',
-                    destination: 'Madinah',
+                    destination: 'Madina',
                     airport: 'Manchester',
                 }))
                     assert.equal(await p.inputValue('.quote [name=' + key + ']'), value);
@@ -182,6 +188,35 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await quoteSubmit.click();
                 assert.match(await p.getByRole('status').innerText(), /name/i);
                 assert.equal(await scrollPosition(), quoteScroll);
+            }
+            if (width === 390 || width === 1366) {
+                // Removing the footer control must not undo an explicit choice on a reduced-motion device.
+                await p.evaluate(() => localStorage.setItem('axxis-animation-preference', 'on'));
+                await p.goto(site + '/');
+                assert.equal(await p.locator('#animation-settings, #animation-preference').count(), 0);
+                assert.equal(await p.getAttribute('html', 'data-motion'), 'on');
+                assert(await p.evaluate(() => ScrollTrigger.getAll().length > 0));
+                const arrow = p.locator('.hero-explore__arrow').first();
+                if (width === 1366) await p.locator('.hero-explore').hover();
+                else await p.locator('.hero-explore').focus();
+                await p.waitForFunction(() => {
+                    const el = document.querySelector('.hero-explore__arrow');
+                    return new DOMMatrix(getComputedStyle(el).transform).m41 > 0;
+                });
+                assert.notEqual(await arrow.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+                await p.reload();
+                assert.equal(await p.locator('.dot-spinner__dot').first().evaluate(
+                    el => getComputedStyle(el, '::before').animationName
+                ), 'dot-spinner-pulse');
+                await p.goto(site + '/?motion=system');
+                assert.equal(await p.getAttribute('html', 'data-motion'), 'off');
+                await p.goto(site + '/?motion=on');
+                await p.goto(site + '/faqs/');
+                const firstQuestion = p.locator('.faq-topic summary').first();
+                if (width === 390) await firstQuestion.tap();
+                else await firstQuestion.click();
+                const word = p.locator('.faq-answer span').first();
+                assert.equal(await word.evaluate(el => getComputedStyle(el).animationName), 'faq-word-in');
             }
             console.log('Static layout, package navigation, filters, likes and forms passed at', width);
             await p.close();

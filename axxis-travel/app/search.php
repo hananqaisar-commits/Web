@@ -22,25 +22,39 @@ function pageMetadata(string $page, ?array $package, string $service, ?array $se
     if ($page === 'Home') {
         return [
             SITE_NAME.' | Umrah Packages from the UK',
-            'Plan your Umrah with Axxis Travels. Compare packages from UK airports, explore hotels in Makkah and Madinah and request a personalised quote.',
+            'Compare Umrah packages from UK airports with Axxis Travels. Ask a UK Umrah travel agent about flights, Makkah and Madinah hotels, visas and transfers.',
             HOME_SHARE_IMAGE,
         ];
     }
     $subject = $package['title'] ?? ($service ?: 'your journey');
     $title = match ($page) {
+        'Umrah Packages' => 'Umrah Packages from the UK | 3, 4 & 5-Star Hotels',
+        'Umrah By Airport' => 'Umrah Packages by UK Departure Airport',
+        'Family Umrah Packages' => 'Family & Group Umrah Packages from the UK',
+        'Umrah and Holiday' => 'Umrah and Holiday Packages from the UK',
+        'Blogs & Umrah Guide' => 'How to Choose an Umrah Package from the UK',
+        'Hotels' => 'Hotels in Makkah, Madinah and Beyond',
+        'Visa Assistance' => 'Umrah and Tourist Visa Assistance',
+        'Flights' => 'Flights from the UK for Umrah and Holidays',
+        'Transportation' => 'Umrah Airport Transfers and Private Transport',
+        'Contact Us' => 'Contact a UK Umrah Travel Agent',
+        'FAQs' => 'Umrah and travel FAQs for UK travellers',
+        'About Us' => 'About our UK travel agency and Umrah services',
         'Package' => $subject,
         'Get a Quote' => 'Request a quote for '.$subject,
         default => $page,
     };
     $description = $section['description'] ?? $servicePage['intro'] ?? match ($page) {
-        'About Us' => 'Meet Axxis Travels and see how we help you plan Umrah, international tours, hotel stays and visa enquiries.',
+        'About Us' => 'Meet Axxis Travels, a UK travel agency helping individuals, couples and families plan Umrah, international flights, holidays, hotels and visa applications.',
+        'FAQs' => 'Find answers about Umrah packages from the UK, flights, hotels in Makkah and Madinah, visas, payments, cancellations and ATOL protection.',
         'Contact Us' => 'Contact Axxis Travels with questions about your Umrah journey, travel dates, visas or accommodation.',
-        'Package' => $subject.'. '.(!empty($package['sample']) ? 'Illustrative itinerary.' : 'From '.packagePrice($package).'.').' Compare your stay in Makkah and Madinah and request a quote.',
+        'Package' => $subject.'. '.implode(', ', packageStays($package)).'. '
+            .($package['sample'] ? 'Illustrative itinerary.' : 'From '.packagePrice($package).'.').' Request a quote for your dates.',
         'Get a Quote' => 'Tell the team your preferred dates and travel requirements for '.$subject.'.',
         'Flights' => 'Ask about flights from UK airports, connections, travel dates and baggage options.',
         'Transportation' => 'Plan airport transfers, private journeys and local transport during your pilgrimage.',
         'Other Travel Services' => 'Find hotel stays, international tours and guidance for a visa enquiry.',
-        'Blogs & Umrah Guide' => 'Prepare for Umrah with a checklist for travel documents, visas and hotel locations.',
+        'Blogs & Umrah Guide' => 'Compare UK Umrah prices, flights, hotel locations and nights in each city. Find out what to ask your travel agent before you book.',
         'B2B Travel Agents' => 'Discuss travel trade enquiries and supplier partnerships with Axxis Travels.',
         default => 'Read the Axxis Travels '.strtolower($page).' page and find how to contact our team.',
     };
@@ -50,6 +64,19 @@ function pageMetadata(string $page, ?array $package, string $service, ?array $se
         default => '/assets/images/madinah.webp',
     };
     return [$title.' | '.SITE_NAME, $description, $image];
+}
+
+function packageBreadcrumbs(string $origin, array $package): array {
+    $links = [
+        [SITE_NAME, linkpage('Home')],
+        ['Umrah Packages', linkpage('Umrah Packages')],
+        [$package['title'], linkpage('Package', ['id' => $package['id']])],
+    ];
+    $items = [];
+    foreach ($links as $i => [$label, $path]) {
+        $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $label, 'item' => $origin.$path];
+    }
+    return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
 }
 
 function publishSearch(string $origin, bool $production, array $urls): void {

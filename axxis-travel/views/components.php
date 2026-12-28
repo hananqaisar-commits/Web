@@ -16,6 +16,7 @@ function icon(string $id): void {
         'plane'=>'m3 5 9 3 6-6c3-2 5 0 3 3l-6 6 3 9-2 2-5-8-5 4v3l-1 1-2-4-3-2 1-1h3l5-5-8-4Z',
         'car'=>'m3 10 2-4h14l2 4v8H3v-8Zm0 1h18M6 18v2m12-2v2M6 14h2m8 0h2',
         'date'=>'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM7 2v5m10-5v5M3 10h18M7 14h1m4 0h1m4 0h.1M7 17.5h1m4 0h1',
+        'wallet'=>'M4 6h15V3H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h15v-5M4 6h14q2 0 2 2v3m-4 0h6v4h-6a2 2 0 0 1 0-4Zm1 2h.1',
         'shield'=>'M12 2q4 3 9 3v7q-1 7-9 10-8-3-9-10V5q5 0 9-3Zm-4 10 3 3 5-6',
         'support'=>'M3 13v-2a9 9 0 0 1 18 0v5q0 5-8 5M3 11h3v6H3q-2 0-2-3t2-3Zm18 0h-3v6h3q2 0 2-3t-2-3ZM10 21h3',
         'hotel'=>'M1 21h22M8 21V4l8-2v19m0-14h5v14M3 21V9h5m3-13m0 11h2m-2 4h2m-2 4h2m-1 4v2m6-10h.1m0 4h.1M5 13h.1m0 4h.1',
@@ -37,6 +38,28 @@ function brand(): void { ?>
 function buttonLink(string $href, string $text, string $class=''): void { ?>
     <a class="btn <?=h($class)?>" href="<?=h($href)?>"><?=h($text)?><?php icon('arrow')?></a>
 <?php }
+// Accordion and text reveal adapted from Ruixen UI, https://21st.dev/r/ruixen.ui/text-reveal-faqs
+function faqItems(array $questions): void {
+    foreach ($questions as $entry): ?>
+        <details name="travel-faq">
+            <summary><?=h($entry['question'])?><?php icon('down') ?></summary>
+            <div class="faq-answer">
+                <p><?=h($entry['answer'])?></p>
+                <?php if (isset($entry['link'])):
+                    $label = $entry['link'];
+                    $href = match ($label) {
+                        'Check an ATOL holder' => 'https://www.atol.org/check-for-atol/',
+                        'View Companies House record' => COMPANY_REGISTER_URL,
+                        'Contact Us' => linkpage('Contact Us').'#contact-message',
+                        'Get a Quote' => quoteUrl(),
+                        default => linkpage($label),
+                    }; ?>
+                    <a href="<?=h($href)?>"><?=h($label)?> <?php icon('arrow') ?></a>
+                <?php endif ?>
+            </div>
+        </details>
+    <?php endforeach;
+}
 function raisedActionLabel(string $text): void { ?>
     <!-- From Uiverse.io by 0xnihilism -->
     <span class="raised-action__top"><?=h($text)?><?php icon('arrow')?></span>
@@ -142,7 +165,7 @@ function packageWhatsapp(bool $iconOnly = false, array $item = []): void {
     }
     $class = 'package-whatsapp'.($iconOnly ? ' package-whatsapp-icon' : '');
     if ($whatsappUrl): ?>
-        <a class="<?=$class?> whatsapp-action" href="<?=h($chat)?>" aria-label="Chat on WhatsApp" draggable="false"<?=$iconOnly?' title="Chat on WhatsApp"':''?>>
+        <a class="<?=$class?> whatsapp-action" href="<?=h($chat)?>" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" draggable="false"<?=$iconOnly?' title="Chat on WhatsApp"':''?>>
             <?php whatsappGlyph() ?><?php if (!$iconOnly): ?><span>WhatsApp</span><?php endif ?>
         </a>
     <?php else: ?>
@@ -173,14 +196,24 @@ function packagePrice(array $package): string {
     return price($package['price']).($basis === '' ? '' : ' '.$basis);
 }
 
-function packageDisclosure(array $package, bool $withActions = false): void {
+function packageStays(array $package): array {
     $stays = [];
-    $hotels = $package['hotels'] ?? [];
     foreach (PACKAGE_CITIES as $city => $label) {
         $nights = $package[$city];
         if ($nights > 0) $stays[] = $nights.($nights === 1 ? ' night in ' : ' nights in ').$label;
     }
-    $rows = [implode(' · ', $stays)];
+    if (isset($package['stopover'])) {
+        $stopover = $package['stopover'];
+        $stays[] = $stopover['nights'].($stopover['nights'] === 1 ? ' night in ' : ' nights in ').$stopover['destination'];
+    }
+    return $stays;
+}
+
+function packageDisclosure(array $package, bool $withActions = false): void {
+    $hotels = $package['hotels'] ?? [];
+    $stays = packageStays($package);
+    $rows = [implode(' · ', array_slice($stays, 0, 2))];
+    if (isset($stays[2])) $rows[] = $stays[2];
     if (!empty($package['departures'])) {
         $rows[] = 'Departures · '.implode(', ', array_map(
             fn($day) => (new DateTimeImmutable($day))->format('j M Y'), $package['departures']
@@ -189,10 +222,6 @@ function packageDisclosure(array $package, bool $withActions = false): void {
     if ($hotels === []) {
         $rows[] = $package['hotel_stars'].'-star hotel category';
     }
-    if (isset($package['stopover'])) {
-        $stopover = $package['stopover'];
-        array_splice($rows, 1, 0, $stopover['nights'].($stopover['nights'] === 1 ? ' night in ' : ' nights in ').$stopover['destination']);
-    }
     foreach (PACKAGE_CITIES as $city => $label) {
         if (!isset($hotels[$city])) continue;
         $hotel = $hotels[$city];
@@ -200,6 +229,7 @@ function packageDisclosure(array $package, bool $withActions = false): void {
             .(isset($hotel['name']) ? ' · '.$hotel['name'] : '');
     }
     foreach ($package['inclusions'] ?? [] as $inclusion) {
+        if ($inclusion === 'arabian_meals') continue;
         $rows[] = PACKAGE_INCLUSIONS[$inclusion];
     }
     $sample = $package['sample'];
@@ -240,12 +270,12 @@ function packageContactActions(array $package): void {
 <?php }
 
 function card(array $p): void {
-    global $catalogSection, $page;
+    global $catalogSection;
     $listed = isset($p['id']);
     $sample = !empty($p['sample']);
-    $return = $catalogSection === null ? [] : ['from' => $page];
+    // The interactive catalogue adds return filters when it displays a card.
     $url = $listed
-        ? linkpage('Package', ['id' => $p['id']] + $return)
+        ? linkpage('Package', ['id' => $p['id']])
         : quoteUrl(['category' => $p['category']]);
     ?>
     <article class="package-tile" <?php if ($listed && $catalogSection !== null): ?>
@@ -274,8 +304,10 @@ function card(array $p): void {
                     </span>
                 </span>
             </a>
-            <?php packageWhatsapp(true, $p) ?>
-            <?php if ($listed && $catalogSection === null) packageLike($p) ?>
+            <div class="package-card-actions package-action-pair">
+                <?php if ($listed && $catalogSection === null) packageLike($p) ?>
+                <?php packageWhatsapp(true, $p) ?>
+            </div>
         </div>
         <?php if ($listed) packageDisclosure($p, true); ?>
     </article>

@@ -13,6 +13,8 @@ python3 -m http.server 18910 --bind 127.0.0.1 --directory dist
 
 Open [the local preview](http://127.0.0.1:18910/). Rebuild after editing templates, assets or content. The preview serves static pages only.
 
+Animations follow the device setting unless a visitor already chose On or Off in the old footer. For testing, open [full motion](http://127.0.0.1:18910/?motion=on) or [follow device](http://127.0.0.1:18910/?motion=system). This override lasts for the tab and leaves saved preferences unchanged.
+
 ## Project structure
 
 | Path | Responsibility |
@@ -34,17 +36,18 @@ The existing restricted PHP LAN preview uses [index.php](axxis-travel/index.php)
 - Edit [packages.json](content/packages.json). Keep each package ID stable for bookmarked links. The catalogue contains 88 distinct offers with from-prices in GBP per person from the supplied price cards. Use `sample: false` only on approved offers. Build with `SHOW_SAMPLES=0 php build.php` for launch. Demo packages are kept in the CI fixture.
 - Package dropdowns show the stay split and hotel category from the catalogue. For an approved offer, use `hotels` with `makkah` and/or `madinah` entries, each with integer `stars` and optional `name`. Set `price_basis` to `per_person` or `per_package` when the offer states the price basis. For `inclusions`, use only the confirmed keys `document_guide`, `arabian_meals`, `transport`, `visa` and `return_flights`.
 - Edit [site.json](content/site.json) for **public** information only. Publish only approved reviews with permission. The email and WhatsApp number can also be supplied at build time via `PUBLIC_EMAIL` and `PUBLIC_WHATSAPP`. Use international digits including the country code without a plus sign. For an official WhatsApp URL, set `whatsapp_url` instead. The build-time number overrides either setting.
-- WhatsApp opens a chat with the public package or service topic. Visitors add personal details in the chat. With Hostinger SMTP enabled, forms send directly. The email draft flow remains available when direct delivery is disabled or a send fails.
+- Edit [faqs.json](content/faqs.json) to maintain the seven topics on [the FAQ page](http://127.0.0.1:18910/faqs/). The build renders the complete answers in HTML. Search and text reveals use the page’s own script.
+- WhatsApp opens in a new tab on desktop. Android Chrome uses the WhatsApp app with a Google Play fallback for numeric links. Other mobile browsers use the official WhatsApp link. The WhatsApp icons open a chat with the package or service topic. Enquiry forms prefill the visitor’s completed details for review and sending in WhatsApp. If WhatsApp is disabled in a build, the email draft or configured direct email flow is available.
 
 ## Launch on your .com domain
 
-GitHub Actions tests pull requests into `main` and pushes to `main`. It packages the live catalogue for `https://axxistravel.com`. Quotes go to `info@axxistravel.co.uk`. Contact enquiries about an existing booking or travel support go to `support@axxistravel.co.uk`. The optional Hostinger PHP endpoint sends via SMTP. The Cloudflare Function stays outside the Hostinger ZIP.
+GitHub Actions tests pull requests into `main` and pushes to `main`. It packages the live catalogue for `https://axxistravel.com`. The default WhatsApp number comes from `content/site.json`. The .co.uk inboxes remain available through standalone email links.
 
 Use **Actions → Axxis Travels CI and Hostinger** to check the connection, deploy or roll back. Automatic deployment is opt-in after the first verified release. Follow the [Hostinger deployment guide](docs/deployment.md) for setup, backup and recovery.
 
 ## Live chat
 
-The shared footer loads the Tawk.to widget after the page finishes loading. Paste public JavaScript API settings and callbacks into [tawk-api.js](axxis-travel/assets/tawk-api.js) as plain JavaScript, without script tags. Put widget method calls inside `window.Tawk_API.onLoad`. Keep private API keys, REST API tokens and Secure Mode secrets in server-side configuration. Set the widget's colours and greeting in the Tawk.to dashboard. See the [JavaScript API documentation](https://developer.tawk.to/jsapi/).
+The shared layout loads Tawk.to after the page finishes loading. The minimised launcher hides while the footer is visible. Open conversations stay open. Paste public JavaScript API settings and callbacks into [tawk-api.js](axxis-travel/assets/tawk-api.js) as plain JavaScript, without script tags. Put widget method calls inside `window.Tawk_API.onLoad`. Keep private API keys, REST API tokens and Secure Mode secrets in server-side configuration. Set the widget's colours and greeting in the Tawk.to dashboard. See the [JavaScript API documentation](https://developer.tawk.to/jsapi/).
 
 ## Static checks
 

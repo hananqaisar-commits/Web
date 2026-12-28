@@ -17,7 +17,7 @@
                         <div>
                             <h3><?=h($label)?></h3>
                             <?php if ($icon === 'whatsapp' && $url): ?>
-                                <a class="btn whatsapp-button whatsapp-action" href="<?=h($url)?>"><?php whatsappGlyph() ?><?=h($value)?> <?php icon('arrow') ?></a>
+                                <a class="btn whatsapp-button whatsapp-action" href="<?=h($url)?>" target="_blank" rel="noopener noreferrer"><?php whatsappGlyph() ?><?=h($value)?> <?php icon('arrow') ?></a>
                             <?php elseif ($url): ?><a href="<?=h($url)?>"><?=h($value)?></a>
                             <?php else: ?><p><?=h($value)?></p><?php endif ?>
                             <?php if ($hours): ?><p class="contact-hours"><?=h($hours)?></p><?php endif ?>
@@ -31,6 +31,16 @@
         <?php if ($supportEmail): ?>
             <p>For help with an existing booking, email <a href="mailto:<?=h($supportEmail)?>"><?=h($supportEmail)?></a>.</p>
         <?php endif ?>
+        <!-- From Uiverse.io by Shell0110 -->
+        <a class="faq-shortcut" href="<?=h(linkpage('FAQs'))?>">
+            <span class="faq-button" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" width="15" height="23">
+                    <path d="M80 160c0-35.3 28.7-64 64-64h32c35.3 0 64 28.7 64 64v3.6c0 21.8-11.1 42.1-29.4 53.8l-42.2 27.1c-25.2 16.2-40.4 44.1-40.4 74V320c0 17.7 14.3 32 32 32s32-14.3 32-32v-1.4c0-8.2 4.2-15.8 11-20.2l42.2-27.1c36.6-23.6 58.8-64.1 58.8-107.7V160c0-70.7-57.3-128-128-128H144C73.3 32 16 89.3 16 160c0 17.7 14.3 32 32 32s32-14.3 32-32zm80 320a40 40 0 1 0 0-80 40 40 0 1 0 0 80z"/>
+                </svg>
+                <span class="faq-tooltip">FAQ</span>
+            </span>
+            Frequently asked questions
+        </a>
         <div class="contact-quote">
             <p>Looking for dates and prices for your group?</p>
             <?php quoteLink('Request a travel quote', [], 'contact-quote-link') ?>
@@ -51,7 +61,7 @@
         </label>
         <label>Full name<input name="name" required maxlength="150" autocomplete="name"></label>
         <div class="contact-inputs">
-            <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+            <?php if (!$whatsappUrl): ?><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><?php endif ?>
             <label>Phone or WhatsApp <span>(optional)</span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
         </div>
         <label>Your message<textarea name="message" required maxlength="2000" rows="5" placeholder="Tell us what you’d like to know."></textarea></label>

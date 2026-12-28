@@ -22,8 +22,8 @@
     </section>
 
     <section aria-labelledby="animation-storage">
-        <h2 id="animation-storage">Remembering your animation preference</h2>
-        <p>Animations are on by default. If you change the setting in the footer, this site saves your choice in this browser. Choose Follow device to use your device’s motion setting, or Off to disable animations.</p>
+        <h2 id="animation-storage">Animation preferences</h2>
+        <p>If you previously chose an animation setting, the site reads that choice from your browser. Otherwise, it follows your device’s motion setting. A motion preview link remembers your choice in session storage for the current tab.</p>
     </section>
 
     <section aria-labelledby="chat-storage">

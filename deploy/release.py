@@ -62,6 +62,7 @@ def public_files():
         require(not path.is_symlink(), f"Refusing symlink in public build: {name}")
         if path.is_dir() or name in {"_headers", "_routes.json"}:
             continue
+        require(not name.startswith("assets/footer-preview/"), "Footer reference assets cannot be published.")
         allowed = re.fullmatch(
             r"(?:[a-z0-9-]+/)*index\.html|(?:404|500|503)\.html|robots\.txt|sitemap\.xml"
             r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt"
@@ -86,9 +87,12 @@ def package():
     support = addresses["support_email"]
     require(all(re.fullmatch(r"[a-zA-Z0-9._+-]+@axxistravel\.co\.uk", address) for address in [email, support]),
             "Expected the approved .co.uk inboxes.")
-    require(f'href="mailto:{email}"' in contact and f'data-email="{email}"' in contact
-            and f'href="mailto:{support}"' in contact and f'data-support-email="{support}"' in contact,
-            "Missing public enquiry address in contact page.")
+    require(f'href="mailto:{email}"' in contact and f'href="mailto:{support}"' in contact,
+            "Missing public email links in contact page.")
+    whatsapp = os.environ.get("PUBLIC_WHATSAPP") or addresses["whatsapp"]
+    if whatsapp:
+        require(f'data-whatsapp="https://wa.me/{whatsapp}"' in contact and 'data-email=' not in contact,
+                "The contact form must use the configured WhatsApp number.")
     files = dict(public_files())
     direct = 'action="/api/enquiry.php"' in contact
     require(files.keys() & ENQUIRY_FILES == (ENQUIRY_FILES if direct else set()),

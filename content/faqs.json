@@ -1,0 +1,200 @@
+{
+  "Umrah packages": [
+    {
+      "question": "What Umrah packages does AXXIS Travels offer?",
+      "answer": "We offer economy, 3-star, 4-star, 5-star luxury, VIP and customised Umrah packages. We also help families and groups plan around their dates, accommodation preferences and budget.",
+      "link": "Umrah Packages"
+    },
+    {
+      "question": "What’s included in an Umrah package from the UK?",
+      "answer": "Your quote lists exactly what’s included. Depending on the package, we can arrange return flights from the UK, hotels in Makkah and Madinah, visa assistance and transfers in Saudi Arabia.",
+      "link": "Umrah Packages",
+      "featured": true
+    },
+    {
+      "question": "Can I customise my Umrah package?",
+      "featured": true,
+      "answer": "Yes. Tell us your departure airport, travel dates, hotel category, length of stay, number of travellers and budget. We’ll use these details to prepare a personal quotation.",
+      "link": "Get a Quote"
+    },
+    {
+      "question": "Do you offer 3-star, 4-star and 5-star Umrah packages?",
+      "answer": "Yes. You can compare different hotel categories to suit your budget and preferences. We’ll confirm hotel options and availability when preparing your quotation."
+    },
+    {
+      "question": "Do you offer family and group Umrah packages?",
+      "answer": "Yes. We help couples, families and larger groups plan their Umrah journeys. Let us know your group size and preferred travel dates.",
+      "link": "Family Umrah Packages"
+    },
+    {
+      "question": "Can I book an Umrah package for Ramadan?",
+      "answer": "Yes. You can enquire about Ramadan Umrah arrangements. Hotel options, availability and prices depend on your dates and travel requirements.",
+      "link": "Ramadan Umrah Packages"
+    },
+    {
+      "question": "Can I travel for Umrah during school holidays?",
+      "answer": "Yes. You can request a package for school holidays and other peak travel periods. We recommend enquiring early as flights and hotels can fill up quickly."
+    },
+    {
+      "question": "Can I book an Umrah package for December?",
+      "answer": "Yes. We can help you plan a December Umrah trip, subject to the availability of flights, accommodation and other travel services."
+    }
+  ],
+  "Flights, hotels and transport": [
+    {
+      "question": "Are flights included in your Umrah packages?",
+      "answer": "It depends on the package you choose. We can provide options with return flights or help you arrange flights separately."
+    },
+    {
+      "question": "Which airports can I depart from in the UK?",
+      "featured": true,
+      "answer": "We can help with flights from London Heathrow, London Gatwick, Manchester, Birmingham, Glasgow and other UK airports, subject to airline availability.",
+      "link": "Umrah By Airport"
+    },
+    {
+      "question": "Which hotels do you offer in Makkah and Madinah?",
+      "answer": "We offer a range of hotel categories in both cities. These may include hotels near Masjid al-Haram and Masjid an-Nabawi, depending on your budget and availability.",
+      "link": "Hotels"
+    },
+    {
+      "question": "Can I request a hotel close to the Haram?",
+      "answer": "Yes. Tell us how far you’d like to walk to the Haram. Our team will suggest suitable hotels and confirm their locations and distances."
+    },
+    {
+      "question": "Do you arrange private transportation in Saudi Arabia?",
+      "answer": "Yes. Private transport may be included or arranged separately, depending on your package. Please mention the journeys you need when you enquire."
+    },
+    {
+      "question": "Can I choose separate hotels for Makkah and Madinah?",
+      "answer": "Yes. You can request different hotels and accommodation categories for each city."
+    }
+  ],
+  "Umrah visas and travel documents": [
+    {
+      "question": "Do you provide Umrah visa assistance?",
+      "featured": true,
+      "answer": "Yes. AXXIS Travels can guide you through the application process and explain which documents you may need for your Umrah visa.",
+      "link": "Visa Assistance"
+    },
+    {
+      "question": "What documents are required for an Umrah visa?",
+      "answer": "The documents you need depend on your nationality, visa route and current Saudi regulations. Our team can help you check the requirements before you apply."
+    },
+    {
+      "question": "Is an Umrah visa guaranteed?",
+      "answer": "No. The relevant Saudi authorities decide whether to approve each application under the applicable immigration requirements. AXXIS Travels cannot guarantee approval."
+    },
+    {
+      "question": "How long does an Umrah visa take?",
+      "answer": "Processing times vary by application route, documentation and the authorities involved. Allow enough time before your planned departure."
+    },
+    {
+      "question": "Can children and infants travel for Umrah?",
+      "answer": "Yes. Families can enquire about arrangements for children and infants. Check age-specific visa, travel and accommodation requirements before booking."
+    },
+    {
+      "question": "Can I travel for Umrah if I hold a non-British passport but live in the UK?",
+      "answer": "You may be eligible depending on your nationality, residency status and the applicable Saudi visa requirements. Contact our team to discuss your circumstances."
+    }
+  ],
+  "Booking, payments and cancellations": [
+    {
+      "question": "How can I book an Umrah package with AXXIS Travels?",
+      "answer": "Send an enquiry through our website or contact us by WhatsApp or email. Tell us what you need and we’ll suggest suitable travel options and prepare a quotation.",
+      "link": "Get a Quote"
+    },
+    {
+      "question": "Does submitting an enquiry confirm my booking?",
+      "featured": true,
+      "answer": "No. An enquiry does not reserve your trip. Your booking is confirmed once the required arrangements and payment are complete and you have received written confirmation."
+    },
+    {
+      "question": "How can I make a payment?",
+      "answer": "Our team will explain the available payment methods during the booking process. Only use the authorised payment details provided by AXXIS Travels."
+    },
+    {
+      "question": "Can I pay in instalments?",
+      "answer": "Payment schedules depend on your travel arrangements, supplier conditions and booking terms. Please ask our team whether instalments are available for your trip."
+    },
+    {
+      "question": "Can I cancel or change my booking?",
+      "answer": "Cancellation and amendment conditions vary between airlines, hotels, visa services and other suppliers. Your booking terms will explain any charges and refund conditions.",
+      "link": "Booking Conditions"
+    },
+    {
+      "question": "Will I receive booking confirmation and travel documents?",
+      "answer": "Yes. Once your booking is confirmed, you’ll receive the confirmation and travel documents that apply to your arrangements."
+    }
+  ],
+  "ATOL protection and customer safety": [
+    {
+      "question": "What is ATOL protection?",
+      "answer": "ATOL stands for Air Travel Organiser’s Licence. The UK Civil Aviation Authority runs this financial protection scheme for qualifying air travel bookings. It can help if the ATOL holder responsible for your trip stops trading."
+    },
+    {
+      "question": "Are all AXXIS Travels bookings ATOL protected?",
+      "featured": true,
+      "answer": "Protection depends on the individual booking. Before paying, ask which parts of your trip are covered and who provides the protection. For a protected booking, you should receive an ATOL Certificate when you make your first payment."
+    },
+    {
+      "question": "How can I verify ATOL protection?",
+      "answer": "Use the Civil Aviation Authority’s official ATOL checker to look up the provider by name or ATOL number. Check that your ATOL Certificate lists the correct travellers and arrangements.",
+      "link": "Check an ATOL holder"
+    },
+    {
+      "question": "Is AXXIS Travels a registered UK company?",
+      "answer": "The registered company is AXXIS TRAVEL LTD, company number 17582867. You can check the company details on the official Companies House register.",
+      "link": "View Companies House record"
+    },
+    {
+      "question": "How can I contact AXXIS Travels if I need assistance?",
+      "answer": "You can reach us through our website enquiry form, by email or on WhatsApp. Our customer service hours are 8 am to 9 pm UK time.",
+      "link": "Contact Us"
+    }
+  ],
+  "International travel and other services": [
+    {
+      "question": "Does AXXIS Travels offer international flight tickets?",
+      "answer": "Yes. We help with international flight enquiries and tickets for destinations around the world, subject to airline and supplier availability."
+    },
+    {
+      "question": "Can I book flights without an Umrah package?",
+      "answer": "Yes. Send us a separate flight enquiry with your destination, travel dates and passenger details."
+    },
+    {
+      "question": "Do you offer international holiday packages?",
+      "answer": "Yes. We can help plan holidays to destinations including Turkey, Dubai, Azerbaijan, Thailand and Malaysia.",
+      "link": "International Tours"
+    },
+    {
+      "question": "Do you provide hotel reservations without flights?",
+      "answer": "Yes. You can request accommodation separately. Tell us your destination and travel dates.",
+      "link": "Hotels"
+    },
+    {
+      "question": "Do you provide visa assistance for destinations other than Saudi Arabia?",
+      "answer": "Yes. We help with visa enquiries for selected international destinations. The relevant authorities set the requirements and decide whether to approve an application."
+    },
+    {
+      "question": "Do you currently offer Hajj packages?",
+      "answer": "We’re currently accepting Hajj enquiries only. Contact our team to register your interest and discuss your requirements. Any future arrangements are subject to the relevant authorisations and regulations.",
+      "link": "Contact Us"
+    }
+  ],
+  "Customer support and enquiries": [
+    {
+      "question": "How do I request an Umrah quotation?",
+      "answer": "Complete our online Umrah enquiry form with your travel month, length of stay, number of travellers and contact details. Our team will review your request and contact you.",
+      "link": "Get a Quote"
+    },
+    {
+      "question": "How quickly will your team respond?",
+      "answer": "We aim to respond as soon as possible during customer service hours. Response times vary with the number of enquiries and how quickly suppliers confirm details."
+    },
+    {
+      "question": "Can I speak to a travel consultant before booking?",
+      "answer": "Yes. Contact our team to ask questions, discuss what you need and compare your travel options before you book.",
+      "link": "Contact Us"
+    }
+  ]
+}

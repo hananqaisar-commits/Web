@@ -22,28 +22,28 @@ const PACKAGE_PRICE_BASIS = [
 
 $catalogSections = [
     'Umrah Packages' => [
-        'description' => 'Compare Umrah packages from UK airports by duration and budget.',
+        'description' => 'Compare 3, 4 and 5-star Umrah packages from UK airports. Check prices, nights in Makkah and Madinah, and what each package includes.',
         'icon' => 'pin',
     ],
     'Umrah By Airport' => [
-        'description' => 'Choose the airport that works best for your journey.',
+        'description' => 'Compare Umrah packages from London, Birmingham, Manchester and Edinburgh. Choose a UK departure airport and check prices for your travel dates.',
         'icon' => 'plane',
         'group' => 'airport',
     ],
     'Ramadan Umrah Packages' => [
-        'description' => 'Explore stays planned around the different parts of Ramadan.',
+        'description' => 'Ask about Umrah from the UK during Ramadan, including the last ten nights. Tell us your dates, departure airport and hotel preferences.',
         'icon' => 'date',
         'group' => 'ramadan',
         'category' => 'Ramadan',
     ],
     'Family Umrah Packages' => [
-        'description' => 'Compare itineraries for families travelling together.',
+        'description' => 'Compare UK Umrah packages for couples, families and groups. Choose your party size, hotel category and stay length in Makkah and Madinah.',
         'icon' => 'people',
         'group' => 'family',
         'category' => 'Family',
     ],
     'Umrah and Holiday' => [
-        'description' => 'Explore itineraries that combine Umrah with time in another destination.',
+        'description' => 'Combine Umrah with a holiday in Dubai, Istanbul, Cairo or another destination. Compare prices and see how many nights you spend in each city.',
         'icon' => 'house',
         'group' => 'holiday',
         'category' => 'Umrah and Holiday',
@@ -55,7 +55,7 @@ $categories = [
     'Umrah and Holiday', 'December', 'Easter', 'School Holiday', 'Last-Minute', 'Tailor-Made',
 ];
 $airports = ['London', 'London Heathrow', 'London Gatwick', 'Manchester', 'Birmingham', 'Edinburgh', 'Glasgow'];
-$destinations = ['Makkah', 'Madinah', 'Makkah & Madinah'];
+$destinations = ['Jeddah', 'Madina', 'Riyadh', 'Dammam'];
 $choices = [
     'hotel' => ['3-Star', '4-Star', '5-Star'],
     'room' => ['Double', 'Triple', 'Quad', 'Single'],

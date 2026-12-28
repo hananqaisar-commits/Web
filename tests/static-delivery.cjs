@@ -1,5 +1,5 @@
 // Exercise the generated markup without touching the working preview or contacting a provider.
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const { execFileSync } = require('node:child_process');
 const { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync, existsSync } = require('node:fs');
 const { tmpdir } = require('node:os');
@@ -42,7 +42,8 @@ function build(env) {
         assert.doesNotMatch(emptyHome, /sample-airport-1/);
         build({});
         browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN || undefined });
-        const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true,
+            userAgent: devices['iPhone 13'].userAgent });
         await page.addInitScript(() => localStorage.setItem('axxis-cookie-notice-v1', Date.now()));
         page.setDefaultTimeout(5000);
         let sent = 0;
@@ -50,6 +51,7 @@ function build(env) {
         let delayedResponse;
         await page.route('**/*', async (route) => {
             const url = new URL(route.request().url());
+            if (url.origin === 'https://wa.me') return route.fulfill({ body: 'WhatsApp handoff' });
             if (url.host === 'challenges.cloudflare.com')
                 return route.fulfill({
                     contentType: 'application/javascript',
@@ -74,12 +76,34 @@ function build(env) {
         assert.equal(chat.origin, 'https://wa.me');
         assert.equal(chat.pathname, '/' + settings.PUBLIC_WHATSAPP);
         assert.match(chat.searchParams.get('text'), /sample-airport-1.*7 nights/);
+        // Inspect Android app links without asking the host OS to open a native app.
+        const android = await browser.newPage(devices['Pixel 7']);
+        await android.route('**/*', route => {
+            const url = new URL(route.request().url());
+            if (url.origin !== origin) return route.abort();
+            return route.fulfill({ path: join(tmp, 'dist', url.pathname, url.pathname.endsWith('/') ? 'index.html' : '') });
+        });
+        await android.goto(origin + '/umrah-packages/');
+        const androidLink = android.locator('a.package-whatsapp').first();
+        assert.equal(await androidLink.getAttribute('target'), '_self');
+        const intent = new URL(await androidLink.getAttribute('href'));
+        assert.equal(intent.protocol, 'intent:');
+        assert.equal(intent.searchParams.get('phone'), settings.PUBLIC_WHATSAPP);
+        assert.equal(intent.searchParams.get('text'), chat.searchParams.get('text'));
+        const store = 'https://play.google.com/store/apps/details?id=com.whatsapp';
+        assert.equal(intent.hash, '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(store) + ';end');
+        const message = 'Room for 2 & breakfast?\n£900 #1; شكرًا';
+        const draft = await android.evaluate(({ number, text }) => {
+            const url = new URL('https://wa.me/' + number);
+            url.searchParams.set('text', text);
+            return whatsappHandoff(url);
+        }, { number: settings.PUBLIC_WHATSAPP, text: message });
+        assert.equal(new URL(draft.href).searchParams.get('text'), message);
+        assert.equal(new URL(draft.href).hash, intent.hash);
+        await android.close();
         await page.goto(origin + '/get-a-quote/hotels/');
-        assert.match(
-            new URL(await page.locator('.delivery-options a').getAttribute('href')).searchParams.get('text'),
-            /Hotels/
-        );
-        assert.equal(await page.locator('.enquiry-send__label').textContent(), 'Open email app');
+        assert.equal(await page.locator('.delivery-options').getAttribute('data-whatsapp'), 'https://wa.me/' + settings.PUBLIC_WHATSAPP);
+        assert.equal(await page.locator('.enquiry-send__label').textContent(), 'Continue on WhatsApp');
         assert.equal(
             await page.locator('footer a[href^="mailto:"]').getAttribute('href'),
             'mailto:' + settings.PUBLIC_EMAIL
@@ -113,7 +137,24 @@ function build(env) {
             await loader.waitFor({ state: 'hidden' });
             assert.equal(await loader.isVisible(), false);
         }
-        build({ PUBLIC_TURNSTILE_SITE_KEY: 'fixture' });
+        await page.goto(origin + '/contact/');
+        await page.locator('.contact-send').tap();
+        await page.getByRole('button', { name: 'Go to field' }).waitFor();
+        assert.equal(await page.locator('[name=email]').count(), 0);
+        await page.selectOption('[name=topic]', 'Booking Support');
+        await page.fill('[name=name]', 'QA Traveller');
+        await page.fill('[name=message]', 'Please help with my booking & hotel.');
+        await page.check('[name=consent]');
+        const [whatsappRequest] = await Promise.all([
+            page.waitForRequest(request => new URL(request.url()).origin === 'https://wa.me'),
+            page.locator('.contact-send').tap(),
+        ]);
+        const whatsapp = new URL(whatsappRequest.url());
+        assert.equal(whatsapp.pathname, '/' + settings.PUBLIC_WHATSAPP);
+        assert.match(whatsapp.searchParams.get('text'), /Booking Support[\s\S]+QA Traveller[\s\S]+booking & hotel/);
+        assert.equal(sent, 0);
+
+        build({ PUBLIC_WHATSAPP: '', PUBLIC_TURNSTILE_SITE_KEY: 'fixture' });
         await page.goto(origin + '/contact/');
         await page.fill('[name=name]', 'QA');
         await page.fill('[name=email]', 'qa@example.invalid');
@@ -196,7 +237,7 @@ function build(env) {
         const settingsFixture = JSON.parse(readFileSync(siteConfig, 'utf8'));
         writeFileSync(siteConfig, JSON.stringify({ ...settingsFixture, phone: '+44 7700 900123' }));
         build({ SHOW_SAMPLES: '0' });
-        await page.goto(origin + '/umrah-packages/?destination=Madinah&adults=3&budget=1000');
+        await page.goto(origin + '/umrah-packages/?destination=Riyadh&adults=3&budget=1000');
         const expanded = page.locator('.results .package-disclosure');
         await expanded.locator('summary').tap();
         assert.deepEqual(await expanded.locator('li').allTextContents(), [
@@ -215,7 +256,7 @@ function build(env) {
         await page.waitForURL('**/package/qa-itinerary/quote/**');
         assert.equal(await page.inputValue('[name=adults]'), '3');
         assert.equal(await page.inputValue('[name=budget]'), '1000');
-        assert.equal(await page.inputValue('[name=destination]'), 'Madinah');
+        assert.equal(await page.inputValue('[name=destination]'), 'Riyadh');
         assert.equal(sent, 3);
         console.log('Approved package details, inclusions, contact actions and quote preferences passed.');
     } finally {

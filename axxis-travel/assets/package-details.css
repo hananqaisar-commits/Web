@@ -107,7 +107,3 @@
 .detail .package-disclosure {
   max-width: 42rem;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .package-disclosure > summary > .icon { transition: none; }
-}

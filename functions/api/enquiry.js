@@ -87,7 +87,7 @@ function valid(data) {
         return false;
     return (
         !!data.airport?.trim() &&
-        ['Makkah', 'Madinah', 'Makkah & Madinah'].includes(data.destination) &&
+        ['Jeddah', 'Madina', 'Riyadh', 'Dammam'].includes(data.destination) &&
         ['Double', 'Triple', 'Quad', 'Single'].includes(data.room) &&
         ['visa', 'transport'].every((k) => ['Required', 'Not required'].includes(data[k]))
     );
@@ -151,7 +151,7 @@ export async function onRequest({ request, env }) {
                 ([key, value]) =>
                     value && !['company_website', 'cf-turnstile-response', 'consent'].includes(key)
             )
-            .map(([key, value]) => key[0].toUpperCase() + key.slice(1) + ': ' + value)
+            .map(([key, value]) => (key === 'destination' ? 'Destination airport' : key[0].toUpperCase() + key.slice(1)) + ': ' + value)
             .join('\n');
         const result = await fetch('https://api.resend.com/emails', {
             method: 'POST',

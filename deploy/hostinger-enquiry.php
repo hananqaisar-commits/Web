@@ -76,7 +76,7 @@ function validEnquiry(array $data): bool
     $parsedDate = $date === '' ? null : DateTimeImmutable::createFromFormat('!Y-m-d', $date);
     return ($date === '' || ($parsedDate && $parsedDate->format('Y-m-d') === $date))
         && trim($data['airport'] ?? '') !== ''
-        && in_array($data['destination'], ['Makkah', 'Madinah', 'Makkah & Madinah'], true)
+        && in_array($data['destination'], ['Jeddah', 'Madina', 'Riyadh', 'Dammam'], true)
         && in_array($data['room'] ?? '', ['Double', 'Triple', 'Quad', 'Single'], true)
         && in_array($data['visa'] ?? '', ['Required', 'Not required'], true)
         && in_array($data['transport'] ?? '', ['Required', 'Not required'], true);
@@ -158,7 +158,9 @@ try {
     unset($data['company_website'], $data['consent']);
     $lines = [];
     foreach ($data as $key => $value) {
-        if ($value !== '') $lines[] = ucfirst(str_replace('_', ' ', $key)).': '.$value;
+        if ($value === '') continue;
+        $label = $key === 'destination' ? 'Destination airport' : ucfirst(str_replace('_', ' ', $key));
+        $lines[] = $label.': '.$value;
     }
     $mailer->Body = implode("\n", $lines);
     respond($mailer->send() ? 202 : 502);

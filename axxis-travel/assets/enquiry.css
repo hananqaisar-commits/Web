@@ -288,9 +288,8 @@
   }
 
 .delivery-options{display:grid;gap:8px;min-width:0}
-.delivery-options .btn{justify-self:start}
 .delivery-options p{color:var(--wine);font-size:.92rem;overflow-wrap:anywhere}
-.delivery-options:empty,.delivery-options:not(:has(.btn)){display:none}
+.delivery-options:not(:has(p)){display:none}
 .enquiry-feedback{min-width:0;color:var(--wine);font-size:.92rem;overflow-wrap:anywhere}
 .enquiry-feedback:has(.enquiry-status:empty){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .enquiry-progress{display:flex;align-items:center;gap:.6rem}
@@ -348,6 +347,39 @@ body:has(.cookie-notice:not([hidden])) .enquiry-toast{
   45%{transform:scale(1.05)}
   100%{transform:scale(1)}
 }
-@media(prefers-reduced-motion:reduce){
-  .enquiry-toast,.enquiry-toast__badge,.enquiry-toast__burst,.enquiry-toast__copy strong{transition:none!important;animation:none!important}
+
+/* From Uiverse.io by Shell0110 */
+.faq-shortcut {
+  display: inline-flex; gap: 12px; align-items: center; min-height: 48px;
+  color: var(--wine); font-weight: 650; margin-top: 18px;
+}
+.faq-button {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; background: var(--wine); border-radius: 50%;
+  fill: var(--cream); box-shadow: var(--shadow);
+}
+.faq-tooltip {
+  position: absolute; bottom: calc(100% + 8px); opacity: 0; pointer-events: none;
+  color: var(--cream); background: var(--dark); padding: 4px 10px;
+  font-size: .78rem; border-radius: 5px; letter-spacing: .04em; transform: translateY(5px);
+}
+.faq-tooltip::before {
+  content: ""; position: absolute; width: 8px; height: 8px;
+  background: inherit; left: calc(50% - 4px); bottom: -3px; transform: rotate(45deg);
+}
+.faq-shortcut:focus-visible .faq-tooltip { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .faq-shortcut:hover .faq-tooltip { opacity: 1; transform: none; }
+}
+@media (hover: hover) {
+  .faq-tooltip { transition: opacity .2s, transform .2s; }
+  .faq-shortcut:hover .faq-button { animation: faq-jello .65s both; }
+  @keyframes faq-jello {
+    0%, 100% { transform: scale(1); }
+    30% { transform: scale(.87, 1.13); }
+    40% { transform: scale(1.13, .87); }
+    50% { transform: scale(.92, 1.08); }
+    65% { transform: scale(1.04, .96); }
+    75% { transform: scale(.98, 1.02); }
+  }
 }

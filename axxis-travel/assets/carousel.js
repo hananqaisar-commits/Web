@@ -13,19 +13,24 @@ window.mountPackages = function mountPackages(root) {
 
     const setX = gsap.quickSetter(track, 'x', 'px');
     const state = { x: 0 };
-    let step = 0, width = 0, tween, pointer, suppressClick = false;
+    let step = 0, width = 0, lastViewportWidth = 0, tween, pointer, suppressClick = false;
     function draw() {
         // Keep the position in one cycle, including while dragging backwards.
         setX(-gsap.utils.wrap(0, width, state.x));
     }
     function resize() {
         const fraction = step ? state.x / step : 0;
-        tween?.kill();
         const gap = parseFloat(getComputedStyle(track).columnGap);
-        step = cards[0].getBoundingClientRect().width + gap;
+        const nextStep = cards[0].getBoundingClientRect().width + gap;
+        if (nextStep === step && viewport.clientWidth === lastViewportWidth) return;
+        lastViewportWidth = viewport.clientWidth;
+        tween?.kill();
+        step = nextStep;
         width = step * cards.length;
         if (!width) return;
-        const extra = Math.ceil(viewport.clientWidth / step) + 1;
+        const fits = width - gap <= viewport.clientWidth + 1;
+        controls.hidden = fits;
+        const extra = fits ? 0 : Math.ceil(viewport.clientWidth / step) + 1;
         const target = cards.length + extra;
         while (track.childElementCount > target) track.lastElementChild.remove();
         while (track.childElementCount < target) {
@@ -36,7 +41,7 @@ window.mountPackages = function mountPackages(root) {
             copy.setAttribute('aria-hidden', 'true');
             track.append(copy);
         }
-        state.x = fraction * step;
+        state.x = fits ? 0 : fraction * step;
         draw();
     }
     function go(index, instant = false) {
@@ -49,7 +54,12 @@ window.mountPackages = function mountPackages(root) {
             tween = gsap.to(state, { x, duration: .42, ease: 'power3.out', onUpdate: draw });
         }
     }
+    function closeDetails() {
+        const details = track.querySelector('.package-disclosure[open]');
+        if (details) details.open = false;
+    }
     function move(dir) {
+        closeDetails();
         const at = state.x / step;
         go(dir > 0 ? Math.floor(at + .03) + 1 : Math.ceil(at - .03) - 1);
     }
@@ -57,7 +67,6 @@ window.mountPackages = function mountPackages(root) {
         if (reduced.matches) go(Math.round(state.x / step), true);
     }
     root.classList.add('enhanced');
-    controls.hidden = false;
     viewport.scrollLeft = 0;
     resize();
     updateMotion();
@@ -66,6 +75,7 @@ window.mountPackages = function mountPackages(root) {
     sizes.observe(cards[0]);
     on(reduced, 'change', updateMotion);
     on(root, 'focusin', e => {
+        if (controls.hidden) return;
         const focused = e.target.matches(':focus-visible');
         const index = cards.indexOf(e.target.closest('.package-tile'));
         if (focused && index >= 0) go(index, true);
@@ -73,7 +83,7 @@ window.mountPackages = function mountPackages(root) {
     on(root.querySelector('.previous'), 'click', () => move(-1));
     on(root.querySelector('.next'), 'click', () => move(1));
     on(viewport, 'pointerdown', e => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (controls.hidden || !e.isPrimary || e.button !== 0) return;
         tween?.kill();
         suppressClick = false;
         pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, origin: state.x, dragging: false };
@@ -83,6 +93,7 @@ window.mountPackages = function mountPackages(root) {
         const dx = pointer.x - e.clientX;
         if (!pointer.dragging) {
             if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(pointer.y - e.clientY)) return;
+            closeDetails();
             pointer.dragging = true;
             viewport.setPointerCapture(e.pointerId);
         }

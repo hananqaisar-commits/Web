@@ -38,12 +38,13 @@ if ($address !== '' || $mapsUrl !== '') {
     $contactMethods['pin'] = ['Visit us', $address ?: 'Open in Maps', $mapsUrl, ''];
 }
 
-$faqUrl = contactUrl(field($cfg, 'faq_url'));
 $privacyUrl = contactUrl(field($cfg, 'privacy_url')) ?: linkpage('Privacy Policy');
 $termsUrl = contactUrl(field($cfg, 'terms_url')) ?: linkpage('Terms and Conditions');
 $socialLinks = [];
 foreach (($cfg['social_links'] ?? []) as $name => $url) {
     if (is_string($name) && trim($name) !== '' && is_string($url) && contactUrl(trim($url))) {
+        $host = strtolower(parse_url(trim($url), PHP_URL_HOST) ?? '');
+        if (strcasecmp(trim($name), 'TikTok') === 0 || $host === 'tiktok.com' || str_ends_with($host, '.tiktok.com')) continue;
         $socialLinks[$name] = trim($url);
     }
 }

@@ -2,13 +2,15 @@
     <header class="about-intro">
         <div class="about-copy">
             <p class="about-label">About Axxis Travels</p>
-            <h1>Travel with<br>purpose.</h1>
-            <p class="about-lead">From sacred journeys to new discoveries, we help you plan travel with care, clarity and confidence.</p>
-            <p>At Axxis Travels, we help travellers explore Umrah, international tours, hotels and visa guidance, with practical support and a focus on a smooth, well-planned travel experience.</p>
+            <h1>Your Trusted Travel Partner for <em>Umrah and Beyond</em></h1>
+            <p class="about-lead">AXXIS TRAVEL LTD is a UK-registered travel company dedicated to making travel planning straightforward, comfortable and reassuring.</p>
+            <p>We specialise in Umrah travel arrangements, helping individuals, couples and families plan their spiritual journeys with care and attention to detail.</p>
+            <p>Beyond Umrah, we also assist customers with international flights, hotel accommodation, holiday packages and visa assistance.</p>
+            <p>Our approach is built around understanding your requirements, providing clear travel options and supporting you throughout your booking journey.</p>
             <aside class="about-registration" aria-label="UK company registration">
                 <?php icon('checklist') ?>
                 <div>
-                    <p><strong>Axxis Travel Ltd</strong> is registered in England and Wales.</p>
+                    <p>Registered in England and Wales · Company number <strong>17582867</strong></p>
                     <a href="<?=h(COMPANY_REGISTER_URL)?>">View Companies House record <?php icon('arrow') ?></a>
                 </div>
             </aside>
@@ -24,21 +26,20 @@
         <div class="about-values-copy">
             <h2 id="about-values-title">What matters to us</h2>
             <div class="about-principles">
-                <div>
-                    <?php icon('support') ?>
-                    <h3>Personal guidance</h3>
-                    <p>We take time to understand your travel plans and help you choose options that suit your needs.</p>
-                </div>
-                <div>
-                    <?php icon('date') ?>
-                    <h3>Thoughtful planning</h3>
-                    <p>From travel arrangements to details like hotels and visas, we help you put the pieces together with care.</p>
-                </div>
-                <div>
-                    <?php icon('chat') ?>
-                    <h3>Clear communication</h3>
-                    <p>We keep you informed at every step, so you know what to expect and can travel with peace of mind.</p>
-                </div>
+                <?php foreach ([
+                    ['shield', 'Travel protection & transparency', 'We explain which parts of your trip are covered and how to check the details before you pay.'],
+                    ['support', 'Personal customer support', 'Speak to our team about your plans or get help with an existing booking.'],
+                    ['date', 'Carefully planned journeys', 'We plan flight times, transfers and hotel stays around your dates and pace.'],
+                    ['wallet', 'Clear pricing & quotations', 'Your quote sets out what’s included and which extras you can choose.'],
+                    ['hotel', 'Carefully selected accommodation', 'Compare hotels by location, walking distance and the room arrangements you need.'],
+                    ['group', 'Family & group travel assistance', 'We help coordinate rooms and transport for families and groups travelling together.'],
+                ] as [$symbol, $heading, $copy]): ?>
+                    <div>
+                        <?php icon($symbol) ?>
+                        <h3><?=h($heading)?></h3>
+                        <p><?=h($copy)?></p>
+                    </div>
+                <?php endforeach ?>
             </div>
         </div>
         <div class="about-values-art">

@@ -67,7 +67,8 @@ async function checkLayout(page, expected) {
             }
             if (width === 390 || width === 1366) {
                 await page.goto(site + '/about-us/');
-                await page.getByRole('heading', { name: 'Travel with purpose.' }).waitFor();
+                await page.getByRole('heading', { name: 'Your Trusted Travel Partner for Umrah and Beyond' }).waitFor();
+                assert.equal(await page.locator('.about-principles h3').count(), 6);
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
                 const plan = page.getByRole('link', { name: 'Plan your journey', exact: true });
                 const contact = page.getByRole('link', { name: 'Get in touch', exact: true });
@@ -87,6 +88,58 @@ async function checkLayout(page, expected) {
                 }
             }
         }
+        for (const width of [320, 390, 768, 1366, 1920]) {
+            await page.setViewportSize({width, height: 820});
+            await page.goto(site + '/#faqs');
+            const preview = page.locator('#journey + #faqs:has(+ #reviews)');
+            const questions = preview.locator('summary');
+            assert.equal(await questions.count(), 6);
+            const featured = await questions.allTextContents();
+            assert.equal(new Set(featured).size, 6);
+            if (width < 800) await questions.first().tap();
+            else await questions.first().press('Enter');
+            await preview.locator('.faq-answer span').first().waitFor();
+            await questions.nth(1).click();
+            assert.equal(await preview.locator('details[open]').count(), 1);
+            assert(await preview.locator('details').nth(1).locator('.faq-answer').isVisible());
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+            await preview.getByRole('link', {name: 'View all FAQs', exact: true}).click();
+            await page.waitForURL('**/faqs/');
+            const search = page.getByRole('searchbox', {name: 'Search FAQs'});
+            const rows = page.locator('.faq-topic details');
+            assert.equal(await rows.count(), 40);
+            const all = await rows.locator('summary').allTextContents();
+            assert(featured.every(question => all.includes(question)));
+            assert.equal(await page.locator('.faq-topic').count(), 7);
+            assert.equal(await page.getAttribute('html', 'data-motion'), 'on');
+            assert.equal(await page.locator('.footer-marks-group li').count(), 11);
+            const marks = await page.locator('.footer-marks-group li').evaluateAll(items => items.map(item => {
+                const { top, width, height } = item.getBoundingClientRect();
+                return [top, width, height];
+            }));
+            assert(marks.every(box => box.every((value, i) => Math.abs(value - marks[0][i]) < 1)));
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+            const first = rows.first().locator('summary');
+            await first.focus();
+            await page.keyboard.press('Enter');
+            await rows.first().locator('.faq-answer span').first().waitFor();
+            await rows.nth(1).locator('summary').click();
+            assert.equal(await page.locator('.faq-topic details[open]').count(), 1);
+            await search.fill('Ramadan');
+            assert.equal(await page.locator('.faq-topic details:visible').count(), 1);
+            assert.equal(await page.locator('.faq-topic details[open]').count(), 0);
+            await search.fill('no such question');
+            await page.getByRole('button', {name: 'clear the search'}).click();
+            assert.equal(await page.locator('.faq-topic details:visible').count(), 40);
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.waitForFunction(() => window.siteMotion.matches);
+            await search.fill('17582867');
+            await page.locator('.faq-topic details:visible summary').tap();
+            const answer = page.locator('.faq-topic details[open] .faq-answer');
+            assert.match(await answer.innerText(), /AXXIS TRAVEL LTD/);
+            assert.equal(await answer.locator('span').count(), 0);
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+        }
         // The image CDN loses one export, then all images and scripts become unavailable.
         await page.setViewportSize({width: 1366, height: 800});
         await page.route('**/hotels-1080.webp*', route => route.abort());
@@ -101,6 +154,9 @@ async function checkLayout(page, expected) {
         basic.setDefaultTimeout(5000);
         await basic.route('**/*.webp*', route => route.abort());
         await basic.goto(site + '/');
+        await basic.locator('#faqs summary').first().tap();
+        assert(await basic.locator('#faqs .faq-answer').first().isVisible());
+        await basic.evaluate(() => window.scrollTo(0, 0));
         for (const item of services) {
             await basic.locator('.menu-switch').tap();
             await basic.locator('.navigation > a[href="/' + item[0] + '/"]').tap();
@@ -109,8 +165,13 @@ async function checkLayout(page, expected) {
         }
         await basic.locator('.service-action').last().tap();
         await basic.waitForURL('**/get-a-quote/visa-assistance/#personal-enquiry');
+        await basic.goto(site + '/faqs/');
+        assert.equal(await basic.locator('.faq-topic details').count(), 40);
+        await basic.locator('.faq-topic summary').first().tap();
+        assert(await basic.locator('.faq-answer').first().isVisible());
+        assert(!await basic.locator('.faq-search').isVisible());
         assert.deepEqual(errors, []);
-        console.log('Service pages, About Us, quotation links, image recovery and no-script browsing passed.');
+        console.log('Services, About Us, FAQs, logo alignment, quotation links, image recovery and no-script browsing passed.');
     } finally {
         await browser.close();
     }

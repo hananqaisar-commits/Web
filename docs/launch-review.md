@@ -18,7 +18,7 @@ The privacy, cookie, terms and booking pages are explicitly marked for review. T
 | --- | --- |
 | Responsible business | Legal name, company and trading addresses, registration information, privacy contact, organiser or agent role and actual contracting party |
 | Handling data | Document lawful grounds, retention and deletion periods for email and WhatsApp enquiries, logs and backups. Confirm hosting, email, CDN and other processors, destination countries and transfer safeguards. Review any processing that could reveal religious beliefs or health information with a qualified adviser. |
-| Cookies and storage | Verify the production CDN and integrations in a clean browser. Update the notice and implement any required choices before adding optional technologies. The site stores likes, animation settings and a 180-day acknowledgement locally. Check Turnstile on the deployed forms if direct email is enabled. |
+| Cookies and storage | Verify the production CDN and integrations in a clean browser. Update the notice and implement any required choices before adding optional technologies. The site stores likes and a 180-day acknowledgement locally. Check Turnstile on the deployed forms if direct email is enabled. |
 | Travel contracts | Supply the payment and deposit schedule, quotation validity, cancellation charges, refund deadlines, complaints, dispute resolution and assistance contacts for each organiser. Check the applicable pre-contract information and forms. |
 | Protection | Verify the organiser, actual coverage, certificate procedure and any required insolvency arrangements. Do not publish a licence number or claim without evidence. |
 

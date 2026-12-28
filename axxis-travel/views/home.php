@@ -12,7 +12,7 @@
     <div class="hero-copy">
         <p class="eyebrow">A blessed journey</p>
         <a class="hero-registration" href="<?=h(COMPANY_REGISTER_URL)?>"><?php icon('checklist') ?> <span>UK registered company</span></a>
-        <h1 id="hero-heading"><span>Your Umrah</span><em>Our Priority</em></h1>
+        <h1 id="hero-heading"><span>Your Umrah</span> <em>Our Priority</em></h1>
         <p class="intro">Travel with faith, comfort and complete peace of mind. <br>Let us be part of your spiritual journey.</p>
         <div class="hero-actions">
             <!--
@@ -33,7 +33,7 @@
             <div class="hero-contact-actions">
                 <a class="btn hero-contact" href="<?=h(linkpage('Contact Us'))?>#contact-message"><?php icon('mail') ?>Contact Us</a>
                 <?php if ($whatsappUrl): ?>
-                    <a class="btn hero-whatsapp whatsapp-action" href="<?=h($whatsappUrl)?>" aria-label="Chat on WhatsApp"><?php whatsappGlyph() ?>WhatsApp</a>
+                    <a class="btn hero-whatsapp whatsapp-action" href="<?=h($whatsappUrl)?>" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><?php whatsappGlyph() ?>WhatsApp</a>
                 <?php else: ?>
                     <span class="btn hero-whatsapp" role="link" aria-disabled="true" aria-label="WhatsApp unavailable"><?php whatsappGlyph(false) ?>WhatsApp</span>
                 <?php endif ?>
@@ -51,9 +51,9 @@
                     </button>
                 </div>
                 <div class="booking-picker">
-                    <label><?php icon('pin')?><span>To</span><select name="destination"><?php options($destinations)?></select><?php icon('down')?></label>
+                    <label><?php icon('pin')?><span>Destination airport</span><select name="destination"><?php options($destinations)?></select><?php icon('down')?></label>
                     <button type="button" class="booking-picker-trigger" aria-haspopup="dialog" aria-controls="destination-picker" hidden>
-                        <?php icon('pin')?><span><span>To</span><strong><?=h($destinations[0])?></strong></span><?php icon('down')?>
+                        <?php icon('pin')?><span><span>Destination airport</span><strong><?=h($destinations[0])?></strong></span><?php icon('down')?>
                     </button>
                 </div>
                 <div class="booking-picker">
@@ -74,44 +74,69 @@
             </form>
         </div>
     </div>
-    <div class="trust">
-        <?php foreach (['shield'=>['Personalised','Planning'],'support'=>['Customer','Support'],'plane'=>['UK Airport','Departures'],'hotel'=>['Hotel','Assistance']] as $symbol=>$text): ?>
-            <div><?php icon($symbol)?><span><?=$text[0]?><br><?=$text[1]?></span></div>
-        <?php endforeach ?>
-    </div>
 </section>
 <?php require __DIR__.'/booking-pickers.php' ?>
-<section id="packages" class="featured wrap" aria-labelledby="packages-title">
-    <div class="section-copy">
-        <p class="eyebrow">Our packages</p>
-        <h2 id="packages-title">Choose Your <br>Perfect <em>Umrah</em> Package</h2>
-        <p>Flexible options for every pilgrim.</p>
-        <?php buttonLink(linkpage('Umrah Packages'),'View All Packages') ?>
-    </div>
-    <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Umrah packages">
-        <div class="window">
-            <div class="track">
-                <?php if ($packages) {
-                    foreach ($packages as $p) card($p);
-                } else {
-                    // Preserve the starter's quote-only options. No invented offers, dates or prices.
-                    foreach (['Economy','Family','Luxury'] as $category) card(['title'=>$category.' Umrah','category'=>$category]);
-                } ?>
+<div id="packages" class="home-packages wrap">
+    <section class="ramadan-offers" aria-labelledby="ramadan-heading">
+        <h2 id="ramadan-heading">Ramadan <em>Special</em> Offers</h2>
+        <div class="ramadan-cards">
+            <?php foreach (['kaaba-evening' => 'Ramadan', 'madinah-dawn' => 'Last 10 Nights'] as $photo => $period): ?>
+                <a class="ramadan-offer" href="<?=h(quoteUrl(['category' => $period === 'Ramadan' ? 'Ramadan Umrah' : 'Last 10 Nights of Ramadan']))?>">
+                    <span class="card-photo"><?php packageImage(['photo' => $photo]) ?></span>
+                    <span class="ramadan-offer-copy">
+                        <strong><em><?=h($period)?></em> Umrah</strong>
+                        <span>Request a quote</span>
+                        <span class="round"><?php icon('arrow') ?></span>
+                    </span>
+                </a>
+            <?php endforeach ?>
+        </div>
+    </section>
+    <?php
+    $rowDescriptions = [
+        3 => 'Flexible options for every pilgrim.',
+        4 => 'Comfort and convenience for a rewarding journey.',
+        5 => 'A premium experience with added comfort and service.',
+    ];
+    if (!$featuredRows) {
+        foreach (['Economy', 'Family', 'Luxury'] as $category) {
+            $featuredRows[0][] = ['title' => $category.' Umrah', 'category' => $category];
+        }
+    }
+    foreach ($featuredRows as $stars => $offers): ?>
+        <section class="featured" aria-labelledby="packages-<?=$stars?>-title">
+            <div class="section-copy">
+                <p class="eyebrow">Our packages</p>
+                <?php if ($stars): ?>
+                    <h2 id="packages-<?=$stars?>-title"><?=$stars?>-Star <em>Umrah</em> Packages</h2>
+                    <p><?=h($rowDescriptions[$stars])?></p>
+                    <?php buttonLink(linkpage('Umrah Packages', ['stars' => $stars]).'#package-results', 'View All Packages') ?>
+                <?php else: ?>
+                    <h2 id="packages-0-title">Choose Your Perfect <em>Umrah</em> Package</h2>
+                    <?php quoteLink('Request a quote') ?>
+                <?php endif ?>
             </div>
-        </div>
-        <div class="carousel-controls" hidden>
-            <button class="circle previous" aria-label="Previous package"><?php icon('arrow')?></button>
-            <button class="circle next" aria-label="Next package"><?php icon('arrow')?></button>
-        </div>
-    </div>
+            <div class="carousel" role="region" aria-roledescription="carousel" aria-labelledby="packages-<?=$stars?>-title">
+                <div class="window">
+                    <div class="track">
+                        <?php foreach ($offers as $offer) card($offer) ?>
+                    </div>
+                </div>
+                <div class="carousel-controls" hidden>
+                    <button type="button" class="circle previous" aria-label="Previous package"><?php icon('arrow')?></button>
+                    <button type="button" class="circle next" aria-label="Next package"><?php icon('arrow')?></button>
+                </div>
+            </div>
+        </section>
+    <?php endforeach ?>
     <?php packageNavigation(false) ?>
-</section>
+</div>
 <section class="package-overview wrap" id="package-overview" aria-labelledby="package-overview-title">
     <div class="package-overview-intro">
         <p class="eyebrow">Umrah packages</p>
         <h2 id="package-overview-title">Umrah from the UK, tailored to your budget</h2>
         <div class="package-overview-rule" aria-hidden="true"></div>
-        <p>Axxis Travels can arrange flights, hotels in Makkah and Madinah, visa assistance and transfers. Your quote will show exactly what’s included.</p>
+        <p>Our UK Umrah travel agents can arrange flights, hotels in Makkah and Madinah, visa assistance and transfers. Your quote will show exactly what’s included.</p>
         <ul class="package-overview-inclusions" aria-label="Available package options">
             <?php foreach (['plane'=>'Return flights','hotel'=>'Makkah & Madinah hotels','passport'=>'Visa assistance','car'=>'Private transfers'] as $symbol=>$label): ?>
                 <li><?php icon($symbol) ?><?=h($label)?></li>
@@ -161,6 +186,20 @@
             <li><span><?php icon($symbol)?></span><?=$text[0]?><br><?=$text[1]?></li>
         <?php endforeach ?>
     </ol>
+</section>
+<?php
+$allQuestions = array_merge(...array_values($faqTopics));
+$featuredQuestions = array_filter($allQuestions, fn($question) => !empty($question['featured']));
+?>
+<section id="faqs" class="home-faqs wrap" aria-labelledby="home-faq-heading">
+    <div class="section-copy">
+        <p class="eyebrow">Before you book</p>
+        <h2 id="home-faq-heading">Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-topic">
+        <?php faqItems($featuredQuestions) ?>
+    </div>
+    <?php buttonLink(linkpage('FAQs'), 'View all FAQs', 'home-faqs-all') ?>
 </section>
 <section id="reviews" class="reviews wrap" aria-labelledby="reviews-heading">
     <div class="section-copy">

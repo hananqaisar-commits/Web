@@ -12,8 +12,8 @@ function enquiryFields(?string $topic = null): void {
     <input type="hidden" name="itinerary" value="<?=h($package['title']??'')?>">
     <label hidden>Leave blank<input name="company_website" autocomplete="off" tabindex="-1"></label>
     <noscript><p>Enable JavaScript to prepare your enquiry.
-        <?php if ($email): ?><a href="mailto:<?=h($email)?>">Email us</a><?php endif ?>
-        <?php if ($whatsappUrl): ?><a href="<?=h($whatsappUrl)?>">Open WhatsApp</a><?php endif ?>
+        <?php if ($whatsappUrl): ?><a href="<?=h($whatsappUrl)?>" target="_blank" rel="noopener noreferrer">Open WhatsApp</a><?php endif ?>
+        <?php if (!$whatsappUrl && $email): ?><a href="mailto:<?=h($email)?>">Email us</a><?php endif ?>
     </p></noscript>
     <?php if (!$siteKey && !$hostingerMail && !$email && !$whatsappUrl): ?>
         <p class="catalog-note">Online enquiries are not available yet. You can prepare and copy a draft below.</p>
@@ -21,40 +21,40 @@ function enquiryFields(?string $topic = null): void {
 }
 
 function deliveryLabel(): string {
-    global $siteKey, $email, $hostingerMail;
+    global $siteKey, $email, $hostingerMail, $whatsappUrl;
+    if ($whatsappUrl) return 'Continue on WhatsApp';
     if ($siteKey || $hostingerMail) return 'Send message';
     return $email ? 'Open email app' : 'Copy enquiry';
 }
 
-function deliveryOptions(?string $description = null): void {
-    global $siteKey,$email,$supportEmail,$whatsappUrl,$page,$enquiryService,$package,$hostingerMail;
-    $description ??= $package ? $package['title'].' ('.$package['id'].')' :
-        ($enquiryService ?: ($page === 'Get a Quote' ? 'Umrah' : $page));
+function deliveryOptions(): void {
+    global $siteKey, $email, $supportEmail, $whatsappUrl, $hostingerMail;
     ?>
     <?php if ($siteKey): ?>
         <div class="cf-turnstile" data-sitekey="<?=h($siteKey)?>" data-action="enquiry" data-size="flexible"></div>
         <script async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
     <?php endif ?>
-    <div class="delivery-options" data-email="<?=h($email)?>" data-support-email="<?=h($supportEmail)?>"
+    <div class="delivery-options" data-whatsapp="<?=h($whatsappUrl)?>"
+         <?php if (!$whatsappUrl): ?> data-email="<?=h($email)?>" data-support-email="<?=h($supportEmail)?>"<?php endif ?>
          data-direct="<?=$siteKey || $hostingerMail ? '1' : '0'?>" data-turnstile="<?=$siteKey ? '1' : '0'?>">
         <?php if ($whatsappUrl): ?>
-            <a class="btn whatsapp-action" href="<?=h($whatsappUrl.'?text='.rawurlencode('Hello Axxis Travels, I would like to ask about '.$description.'.'))?>">
-                <?php whatsappGlyph() ?> Ask on WhatsApp
-            </a>
-            <p>WhatsApp opens with the enquiry topic only. Add your details in the chat.</p>
+            <p>Review your completed enquiry in WhatsApp and tap Send when you’re ready.</p>
         <?php endif ?>
     </div>
     <?php
 }
 
 function enquiryFeedback(): void { ?>
+    <?php global $whatsappUrl ?>
     <div class="enquiry-feedback">
         <div class="enquiry-progress">
             <span class="enquiry-loader" hidden><?php loadingDots() ?></span>
             <p class="enquiry-status" role="status"></p>
         </div>
         <button class="enquiry-correct" type="button" hidden>Go to field</button>
-        <button class="enquiry-correct enquiry-email-fallback" type="button" hidden>Open email app</button>
+        <?php if (!$whatsappUrl): ?>
+            <button class="enquiry-correct enquiry-email-fallback" type="button" hidden>Open email app</button>
+        <?php endif ?>
         <textarea aria-label="Enquiry draft" readonly hidden rows="6"></textarea>
     </div>
 <?php }

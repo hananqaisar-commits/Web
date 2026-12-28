@@ -3,7 +3,7 @@
 $pages = [
     'Home', ...array_keys($catalogSections), ...array_keys($travelServices),
     'Flights', 'Transportation', 'Other Travel Services', 'About Us',
-    'Blogs & Umrah Guide', 'Contact Us', 'Get a Quote', 'B2B Travel Agents',
+    'Blogs & Umrah Guide', 'FAQs', 'Contact Us', 'Get a Quote', 'B2B Travel Agents',
 ];
 $policies = [
     'Privacy Policy', 'Terms and Conditions', 'Booking Conditions',

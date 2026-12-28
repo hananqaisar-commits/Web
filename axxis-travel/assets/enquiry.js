@@ -2,12 +2,13 @@
     const params = new URLSearchParams(location.search);
 
     // Only bring public travel preferences forward. Never use a caller-supplied return URL.
-    const back = document.querySelector('.detail')?.previousElementSibling;
-    if (back?.matches('a.back')) {
+    const back = document.querySelector('.package-trail a.back');
+    if (back) {
         const section = [...document.querySelectorAll('.navigation__dropdown a')].find(
             (link) => link.textContent === params.get('from')
         );
         const target = new URL(section?.href || back.href);
+        if (section) back.textContent = section.textContent.trim();
         const quote = new URL(document.querySelector('.package-detail-actions .raised-action').href);
         for (const key of [
             'q',
@@ -46,6 +47,7 @@
     const emailFallback = feedback.querySelector('.enquiry-email-fallback');
     const draft = feedback.querySelector('textarea');
     const toast = document.querySelector('.enquiry-toast');
+    const whatsapp = options.dataset.whatsapp;
     const direct = options.dataset.direct === '1';
     const requiresTurnstile = options.dataset.turnstile === '1';
     const fields = form.elements;
@@ -62,6 +64,11 @@
             const old = control.value;
             control.value = value;
             if (control.value !== value || !control.validity.valid) control.value = old;
+        }
+        const preference = form.querySelector('.quote-preference');
+        if (preference && fields.category.value) {
+            preference.textContent = 'Your request · ' + fields.category.value;
+            preference.hidden = false;
         }
     }
     if (form.matches('.airport-quote-form')) {
@@ -124,12 +131,12 @@
         if (invalidField && showValidation()) return;
         button.removeAttribute('data-sent');
         button.disabled = false;
-        emailFallback.hidden = true;
+        if (emailFallback) emailFallback.hidden = true;
         status.textContent = '';
         draft.value = '';
         draft.hidden = true;
     });
-    emailFallback.addEventListener('click', () => {
+    emailFallback?.addEventListener('click', () => {
         if (!pending && !showValidation()) prepareDraft(Object.fromEntries(new FormData(form)));
     });
     function showDraft(body) {
@@ -143,7 +150,7 @@
         if (showValidation()) return;
         const data = Object.fromEntries(new FormData(form));
         if (data.company_website || data.consent !== '1') return;
-        if (direct && !navigator.onLine) {
+        if ((direct || whatsapp) && !navigator.onLine) {
             status.textContent = 'You’re offline. Your details are still here. Reconnect and try again.';
             return;
         }
@@ -152,7 +159,16 @@
             return;
         }
         dismissToast();
-        emailFallback.hidden = true;
+        if (whatsapp) {
+            const url = new URL(whatsapp);
+            url.search = '?text=' + encodeURIComponent('Hello Axxis Travels, I’d like to enquire.\n\n' + enquiryDetails(data));
+            status.textContent = 'Review your enquiry in WhatsApp and tap Send.';
+            const handoff = typeof whatsappHandoff === 'function' ? whatsappHandoff(url) : url;
+            if (handoff.target === '_blank') window.open(handoff.href, '_blank', 'noopener,noreferrer');
+            else location.assign(handoff.href);
+            return;
+        }
+        if (emailFallback) emailFallback.hidden = true;
         pending = true;
         editedDuringSend = false;
         status.textContent = direct ? 'Sending your enquiry…' : '';
@@ -173,16 +189,20 @@
     form.noValidate = true;
     button.disabled = false;
 
-    async function prepareDraft(data) {
-        const mail = enquiryEmail(data.topic);
-        const subject = 'Axxis Travels enquiry – ' + data.topic;
-        const body = Object.entries(data)
+    function enquiryDetails(data) {
+        return Object.entries(data)
             .filter(
                 ([key, value]) =>
                     value && !['company_website', 'consent', 'cf-turnstile-response'].includes(key)
             )
-            .map(([key, value]) => key[0].toUpperCase() + key.slice(1) + ': ' + value)
-            .join('\r\n');
+            .map(([key, value]) => (key === 'destination' ? 'Destination airport' : key[0].toUpperCase() + key.slice(1)) + ': ' + value)
+            .join('\n');
+    }
+
+    async function prepareDraft(data) {
+        const mail = enquiryEmail(data.topic);
+        const subject = 'Axxis Travels enquiry – ' + data.topic;
+        const body = enquiryDetails(data);
         if (mail) {
             const href =
                 'mailto:' +

@@ -3,13 +3,15 @@ $copy = [
     'Flights'=>'Request flight options from UK airports, including direct and connecting itineraries.',
     'Transportation'=>'Enquire about airport transfers, private transport and Ziyarat arrangements.',
     'Other Travel Services'=>'Ask about international holidays, tourist visa assistance and group travel.',
-    'Blogs & Umrah Guide'=>'Check passport validity, confirm current visa requirements, review hotel locations and prepare your travel documents.',
     'B2B Travel Agents'=>'Contact us to discuss trade enquiries and supplier partnerships.',
 ];
 if ($catalogSection !== null): ?>
     <?php require __DIR__.'/catalog.php' ?>
 <?php elseif ($page === 'Package'): ?>
-    <a class="back" href="<?=h(linkpage('Umrah Packages'))?>#package-results">← Back to packages</a>
+    <nav class="package-trail" aria-label="Breadcrumb">
+        <?php pageLink('Home') ?><span aria-hidden="true">/</span>
+        <a class="back" href="<?=h(linkpage('Umrah Packages'))?>#package-results">Umrah Packages</a>
+    </nav>
     <article class="detail">
         <?php packageImage($package, true) ?>
         <div>
@@ -26,13 +28,17 @@ if ($catalogSection !== null): ?>
                 <?php if (isset($contactMethods['phone'])): ?>
                     <a class="btn package-call" href="<?=h($contactMethods['phone'][2])?>"><?php icon('phone') ?> Call</a>
                 <?php endif ?>
-                <?php if ($whatsappUrl) packageWhatsapp(false, $package); ?>
-                <?php packageLike($package) ?>
+                <div class="package-action-pair">
+                    <?php packageLike($package) ?>
+                    <?php if ($whatsappUrl) packageWhatsapp(true, $package); ?>
+                </div>
             </div>
         </div>
     </article>
 <?php elseif ($page === 'Terms and Conditions'): ?>
     <?php require __DIR__.'/terms.php' ?>
+<?php elseif ($page === 'Blogs & Umrah Guide'): ?>
+    <?php require __DIR__.'/umrah-guide.php' ?>
 <?php elseif ($page === 'Cookie Policy'): ?>
     <?php require __DIR__.'/cookie-policy.php' ?>
 <?php elseif ($page === 'Privacy Policy'): ?>
@@ -48,7 +54,7 @@ if ($catalogSection !== null): ?>
         <?php require __DIR__.'/quote.php' ?>
     <?php elseif ($page === 'Other Travel Services'): ?>
         <ul class="travel-services-links">
-            <?php foreach (array_keys($travelServices) as $service): ?>
+            <?php foreach (['Flights', 'Transportation', ...array_keys($travelServices)] as $service): ?>
                 <li><?php pageLink($service) ?></li>
             <?php endforeach ?>
         </ul>

@@ -137,11 +137,18 @@ function validatePackageDetails(array $item, string $id): void {
 }
 
 // Show one package from each group first, then fill remaining carousel spaces.
+// Start each row with a mix of airport, seasonal, family and holiday offers.
 function featuredPackages(array $inventory): array {
-    $firstByGroup = [];
-    foreach ($inventory as $item) {
-        $firstByGroup[$item['group']] ??= $item;
+    $rows = [];
+    foreach ([3, 4, 5] as $stars) {
+        $matches = array_filter($inventory, fn($item) => $item['hotel_stars'] === $stars);
+        if (!$matches) continue;
+        $firstByGroup = [];
+        foreach ($matches as $item) {
+            $firstByGroup[$item['group']] ??= $item;
+        }
+        $featured = array_column($firstByGroup, null, 'id');
+        $rows[$stars] = array_slice($featured + $matches, 0, 6);
     }
-    $featured = array_column($firstByGroup, null, 'id');
-    return array_slice($featured + $inventory, 0, 4);
+    return $rows;
 }

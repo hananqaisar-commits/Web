@@ -2,21 +2,24 @@
     const root = document.documentElement;
     const system = matchMedia('(prefers-reduced-motion: reduce)');
     const hoverDevice = matchMedia('(any-hover: hover) and (any-pointer: fine)');
-    const storageKey = 'axxis-animation-preference';
     const preferences = new EventTarget();
-    const validValues = ['system', 'on', 'off'];
     let inputType;
-    let choice = 'on';
+
+    // Keep the choice made with the old footer control. An explicit preview
+    // link can override it for this tab without changing the device setting.
+    const key = 'axxis-animation-preference';
+    const requested = new URLSearchParams(location.search).get('motion');
+    let choice = ['on', 'off', 'system'].includes(requested) ? requested : null;
     try {
-        const saved = localStorage.getItem(storageKey);
-        if (validValues.includes(saved)) choice = saved;
+        if (choice) sessionStorage.setItem(key, choice);
+        else choice = sessionStorage.getItem(key) || localStorage.getItem(key);
     } catch {
-        // Motion can still be configured for this page.
+        // Storage can be blocked. A direct preview link still works.
     }
 
     function updateMotion() {
-        const reduced = choice === 'off' || (choice === 'system' && system.matches);
         const previous = root.dataset.motion;
+        const reduced = choice === 'off' || (choice !== 'on' && system.matches);
         root.dataset.motion = reduced ? 'off' : 'on';
         if (previous && previous !== root.dataset.motion) preferences.dispatchEvent(new Event('change'));
     }
@@ -30,17 +33,8 @@
 
     Object.defineProperties(preferences, {
         matches: { get: () => root.dataset.motion === 'off' },
-        hover: { get: () => root.hasAttribute('data-hover') },
-        choice: { get: () => choice }
+        hover: { get: () => root.hasAttribute('data-hover') }
     });
-    preferences.setChoice = value => {
-        if (!validValues.includes(value)) return;
-        choice = value;
-        try {
-            localStorage.setItem(storageKey, value);
-        } catch {}
-        updateMotion();
-    };
     window.siteMotion = preferences;
     updateMotion();
     updateHover();

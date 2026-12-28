@@ -17,7 +17,7 @@ $pageStyles = match (true) {
     <meta name="theme-color" content="#fbe9d7">
     <title><?=h($title)?></title>
     <link rel="canonical" href="<?=h($canonical)?>">
-    <?php if (!$production || !$indexable): ?><meta name="robots" content="noindex,follow"><?php endif ?>
+    <meta name="robots" content="<?=$production && $indexable ? 'max-image-preview:large' : 'noindex,follow'?>">
     <?php if ($home && $production && $verification): ?><meta name="google-site-verification" content="<?=h($verification)?>"><?php endif ?>
     <meta property="og:site_name" content="<?=h(SITE_NAME)?>">
     <meta property="og:type" content="website">
@@ -36,6 +36,9 @@ $pageStyles = match (true) {
     <?php if ($home || $page === 'About Us'): ?>
     <script type="application/ld+json"><?=json_encode($agency, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
     <?php endif ?>
+    <?php if ($page === 'Package' && $indexable): ?>
+    <script type="application/ld+json"><?=json_encode(packageBreadcrumbs($origin, $package), JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
+    <?php endif ?>
     <?php if ($home): ?>
     <script type="application/ld+json"><?=json_encode($website, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
     <link rel="preload" as="image" href="/assets/images/makkah-portrait.webp" media="(max-width:759px)" fetchpriority="high">
@@ -47,6 +50,9 @@ $pageStyles = match (true) {
     <?php if ($pageStyles): ?>
     <link rel="stylesheet" href="<?=assetUrl($pageStyles)?>">
     <?php endif ?>
+    <?php if ($home || $page === 'FAQs'): ?>
+    <link rel="stylesheet" href="<?=assetUrl('faqs.css')?>">
+    <?php endif ?>
     <?php if ($catalogSection !== null): ?>
     <link rel="stylesheet" href="<?=assetUrl('enquiry.css')?>">
     <?php endif ?>
@@ -57,6 +63,9 @@ $pageStyles = match (true) {
     <script defer src="<?=assetUrl('page-loading.js')?>"></script>
     <script defer src="<?=assetUrl('motion-preference.js')?>"></script>
     <script defer src="<?=assetUrl('site.js')?>"></script>
+    <?php if ($home || $page === 'FAQs'): ?>
+    <script defer src="<?=assetUrl('faqs.js')?>"></script>
+    <?php endif ?>
     <?php if ($page === 'Package' || $hasEnquiry): ?>
     <script defer src="<?=assetUrl('enquiry.js')?>"></script>
     <?php endif ?>
@@ -123,6 +132,8 @@ $pageStyles = match (true) {
     <?php require __DIR__.'/travel-service.php' ?>
 <?php elseif ($page === 'Contact Us'): ?>
     <?php require __DIR__.'/contact.php' ?>
+<?php elseif ($page === 'FAQs'): ?>
+    <?php require __DIR__.'/faqs.php' ?>
 <?php elseif ($page === 'About Us'): ?>
     <?php require __DIR__.'/about.php' ?>
 <?php else: ?>

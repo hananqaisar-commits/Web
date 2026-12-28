@@ -37,7 +37,7 @@
     <section id="privacy-sharing">
         <h2>Who can access your information</h2>
         <p>The website has no enquiry database. When direct email is enabled, our hosting and email providers process the form details for delivery to Axxis Travels. Our staff use the company inbox to respond.</p>
-        <p>Opening your email app prepares a draft. You decide whether to send it. WhatsApp links open a chat with a suggested topic. Information you add in the chat is handled by WhatsApp.</p>
+        <p>When you continue to WhatsApp from a form, WhatsApp receives the details you entered to prepare your message. You can review it before sending. Package links open a chat with the package name and offer details.</p>
         <p>Tawk.to powers live chat. It processes technical information to run the widget and any information you share in the chat so our team can respond. See the <a href="https://www.tawk.to/privacy-policy/">Tawk.to privacy policy</a>.</p>
         <p>If you later ask us to arrange travel, ask who will receive your information, where it will be processed and what safeguards apply before you provide booking documents. This notice covers the website and enquiry stage.</p>
     </section>

@@ -1,11 +1,13 @@
 (() => {
     if (!window.gsap || !window.ScrollTrigger || !window.siteMotion) return;
     gsap.registerPlugin(ScrollTrigger);
-    let featuredCardsRevealed = false, heroShown = false;
+    const revealed = new WeakSet();
+    let heroShown = false;
 
     function mount() {
         const root = document.querySelector('main');
-        const disposeCarousel = window.mountPackages?.(root.querySelector('.carousel'));
+        const carousels = [...root.querySelectorAll('.carousel')];
+        const disposers = carousels.map(carousel => window.mountPackages?.(carousel));
         const preferences = window.siteMotion;
         let media;
         function configureMotion() {
@@ -48,12 +50,13 @@
                       .to('.scenery picture',{y:9},0)
                       .to('.hero-arch',{x:-18},0);
                 }
-                if (!featuredCardsRevealed) {
-                    const viewport = root.querySelector('.carousel .window');
+                for (const carousel of carousels) {
+                    if (revealed.has(carousel)) continue;
+                    const viewport = carousel.querySelector('.window');
                     ScrollTrigger.create({
                         trigger:viewport, start:'top 96%', once:true,
                         onEnter: () => {
-                            featuredCardsRevealed = true;
+                            revealed.add(carousel);
                             const windowBounds = viewport.getBoundingClientRect();
                             const cards = [...viewport.querySelectorAll('.package-tile')].filter(card => {
                                 const { left, right } = card.getBoundingClientRect();
@@ -83,7 +86,7 @@
             preferences.removeEventListener('change', configureMotion);
             preferences.removeEventListener('pointerchange', configureMotion);
             media?.revert();
-            disposeCarousel?.();
+            for (const dispose of disposers) dispose?.();
         },{ once:true });
     }
     mount();

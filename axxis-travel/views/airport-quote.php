@@ -31,12 +31,12 @@
             </label>
             <label>Full name<input name="name" autocomplete="name" required maxlength="150"></label>
             <label>Contact number<input type="tel" name="phone" autocomplete="tel" required maxlength="40" minlength="6" pattern="[+0-9 .\(\)\-]{6,40}"></label>
-            <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+            <?php if (!$whatsappUrl): ?><label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label><?php endif ?>
         </div>
         <label>Message (optional)<textarea name="message" rows="4" maxlength="2000" placeholder="Preferred dates, hotel class or anything else we should know."></textarea></label>
         <label class="consent"><input type="checkbox" name="consent" required value="1">
             <span>I understand that Axxis Travels will use my details to respond to this enquiry. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
         </label>
-        <?php deliveryOptions('an airport quote'); enquirySubmitButton(); enquiryFeedback() ?>
+        <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
     </form>
 </section>

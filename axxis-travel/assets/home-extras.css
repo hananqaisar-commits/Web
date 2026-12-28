@@ -153,11 +153,95 @@
     text-underline-offset: 3px;
 }
 
+.home-faqs {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 14px 3vw;
+  padding-block: clamp(36px, 3.8vw, 72px);
+  border-bottom: 1px solid var(--line);
+}
+.home-faqs .section-copy { padding-top: 15px; }
+.home-faqs .faq-topic { grid-area: 1 / 2 / 3 / 3; }
+.home-faqs .faq-topic details:last-child { border-bottom: 0; }
+.home-faqs-all { justify-self: start; }
+
 /* Skip layout and paint for distant editorial sections on small screens. */
 @media (max-width: 759px) {
-  .package-overview, .destination, .journey, .reviews, .site-footer {
+  .home-faqs { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 12px; }
+  .home-faqs .section-copy { padding-top: 0; }
+  .home-faqs .faq-topic { grid-area: auto; border-top: 1px solid var(--line); }
+  .package-overview, .destination, .journey, .home-faqs, .reviews, .site-footer {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 420px;
   }
   .package-overview { contain-intrinsic-block-size: auto 850px; }
+  .home-faqs { contain-intrinsic-block-size: auto 660px; }
+}
+
+.home-packages { position: relative; padding-block: clamp(32px, 4vw, 70px) 24px; }
+.ramadan-offers { max-width: 920px; margin: 0 auto clamp(18px, 2.8vw, 42px); }
+.ramadan-offers h2 { text-align: center; margin-bottom: .65em; }
+.ramadan-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 28px);
+}
+.ramadan-offer {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #fffbefb0;
+  border-radius: 18px;
+  background: #ffedda;
+  box-shadow: var(--shadow);
+  transition: translate 280ms var(--ease-out);
+}
+.ramadan-offer img { aspect-ratio: 2.45; }
+.ramadan-offer-copy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: clamp(16px, 1.6vw, 25px);
+  flex: 1;
+}
+.ramadan-offer strong {
+  font: 530 clamp(24px, 2.2vw, 36px)/1.05 var(--serif);
+  letter-spacing: -.04em;
+}
+.ramadan-offer .round { grid-area: 1 / 2 / 3; }
+.ramadan-offer:is(:focus-visible, :active) .round,
+html[data-hover] .ramadan-offer:hover .round { color: white; background: var(--wine); }
+html[data-motion="on"][data-hover] .ramadan-offer:hover { translate: 0 -4px; }
+html[data-motion="on"][data-hover] .ramadan-offer:hover img { transform: scale(1.04); }
+.home-packages .featured h2 { max-width: 12ch; }
+@media (min-width: 760px) {
+  .home-packages .featured { column-gap: max(50px, 3.6vw); }
+  .home-packages .featured .section-copy { align-self: start; padding-top: 100px; }
+  .home-packages .carousel-controls .circle { top: 180px; }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .home-packages .carousel { --shown: 2; }
+}
+.home-packages .catalog-nav { margin-top: 12px; }
+@media (max-width: 759px) {
+  .home-packages .featured h2 { max-width: none; font-size: clamp(27px, 6.8vw, 34px); }
+  .featured .section-copy .btn { margin-top: 12px; min-height: 44px; }
+  .home-packages .window { padding-block: 18px 14px; }
+  .featured + .featured { border-top: 1px solid var(--line); }
+  .ramadan-offers h2 { font-size: clamp(28px, 7vw, 34px); }
+  .ramadan-offer-copy { gap: 6px; padding: 12px; font-size: .84rem; }
+  .ramadan-offer strong { font-size: 22px; }
+}
+@media (max-width: 560px) {
+  .ramadan-offers h2 { text-wrap: initial; font-size: clamp(23px, 6.7vw, 32px); }
+  .ramadan-cards { gap: 10px; }
+  .ramadan-offer { border-radius: 12px; }
+  .ramadan-offer img { aspect-ratio: 1.55; }
+  .ramadan-offer strong { grid-column: 1 / -1; align-self: start; font-size: clamp(20px, 5.4vw, 26px); text-wrap: balance; }
+  .ramadan-offer strong em { display: block; }
+  .ramadan-offer-copy { padding: 12px 9px; font-size: clamp(11px, 3.2vw, 14px); grid-template-rows: 1fr auto; }
+  .ramadan-offer .round { grid-area: 2 / 2; width: 1.7em; height: 1.7em; }
 }

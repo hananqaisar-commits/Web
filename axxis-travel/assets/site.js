@@ -1,13 +1,32 @@
+// Keep the public wa.me URL as the static and mobile browser fallback.
+function whatsappHandoff(url) {
+    const agent = navigator.userAgent;
+    const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(agent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const phone = url.pathname.slice(1).replace(/\/$/, '');
+    if (/Android/.test(agent) && /Chrome\//.test(agent) && !/; wv\)|SamsungBrowser|EdgA|OPR\//.test(agent)
+        && url.origin === 'https://wa.me' && /^\d{7,15}$/.test(phone)) {
+        // Only the store listing goes to Google Play. Never include an enquiry in the fallback URL.
+        const store = encodeURIComponent('https://play.google.com/store/apps/details?id=com.whatsapp');
+        const text = url.searchParams.get('text');
+        const query = 'phone=' + phone + (text ? '&text=' + encodeURIComponent(text) : '');
+        return {
+            href: 'intent://send?' + query + '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + store + ';end',
+            target: '_self',
+        };
+    }
+    return { href: url.href, target: mobile ? '_self' : '_blank' };
+}
+
 (() => {
     document.documentElement.classList.add('js');
     const reducedMotion = window.siteMotion || { matches: true };
-    const animationSettings = document.querySelector('.animation-settings');
-    if (animationSettings && window.siteMotion) {
-        const select = animationSettings.querySelector('select');
-        select.value = reducedMotion.choice;
-        select.addEventListener('change', () => reducedMotion.setChoice(select.value));
-        animationSettings.hidden = false;
+    for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
+        const { href, target } = whatsappHandoff(new URL(link.href));
+        link.target = target;
+        if (link.href !== href) link.href = href;
     }
+
     const cookieNotice = document.querySelector('.cookie-notice');
     const cookieSettings = document.querySelector('.cookie-settings');
     if (cookieNotice && cookieSettings) {
@@ -22,18 +41,18 @@
         }
         function showCookieNotice(visible) {
             cookieNotice.hidden = !visible;
-            cookieSettings.setAttribute('aria-expanded',String(visible));
+            cookieSettings.setAttribute('aria-expanded', String(visible));
         }
         cookieSettings.hidden = false;
         showCookieNotice(!acknowledged);
         cookieSettings.addEventListener('click', () => {
             showCookieNotice(true);
-            cookieNotice.querySelector('h2').focus({preventScroll:true});
+            cookieNotice.querySelector('h2').focus({ preventScroll: true });
         });
         cookieNotice.querySelector('.cookie-notice-dismiss').addEventListener('click', () => {
-            try { localStorage.setItem(acknowledgementKey, String(Date.now())); } catch {}
+            try { localStorage.setItem(acknowledgementKey, String(Date.now())); } catch { }
             showCookieNotice(false);
-            if (cookieSettings.getBoundingClientRect().top < innerHeight) cookieSettings.focus({preventScroll:true});
+            if (cookieSettings.getBoundingClientRect().top < innerHeight) cookieSettings.focus({ preventScroll: true });
         });
     }
 
@@ -97,9 +116,9 @@
         if (event.relatedTarget === menu) restoreTab();
         else closeMenu();
     });
-    nav.setAttribute('data-lenis-prevent','');
+    nav.setAttribute('data-lenis-prevent', '');
     disclosure.addEventListener('toggle', () => {
-        if (disclosure.open) (currentTab || tabs[0]).focus({preventScroll:true});
+        if (disclosure.open) (currentTab || tabs[0]).focus({ preventScroll: true });
         else closeMenu();
     });
     groups.forEach(group => group.addEventListener('toggle', () => {
@@ -112,8 +131,8 @@
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
         const open = groups.find(group => group.open);
-        if (open) { open.open = false; open.querySelector('summary').focus({preventScroll:true}); }
-        else if (disclosure.open) { closeMenu(); menu.focus({preventScroll:true}); }
+        if (open) { open.open = false; open.querySelector('summary').focus({ preventScroll: true }); }
+        else if (disclosure.open) { closeMenu(); menu.focus({ preventScroll: true }); }
     });
     matchMedia('(max-width:1099px)').addEventListener('change', closeMenu);
 
@@ -135,15 +154,15 @@
             '.btn, .booking-link, .menu-switch, .hero-explore, .destination-learn, .package-card, form button, .circle, .booking-toggle, .catalog-dialog-trigger, .catalog-pagination a, .package-star-links a, .whatsapp-action, .navigation__dropdown a'
         );
         pressedControl?.classList.add('touch-pressed');
-    }, {passive:true});
+    }, { passive: true });
     window.addEventListener('pointerup', event => {
         if (event.isPrimary && event.pointerType === 'touch' && pressedControl) {
             pressTimer = setTimeout(clearTouchPress, tapFeedbackMs);
         }
-    }, {passive:true});
+    }, { passive: true });
     window.addEventListener('pointercancel', event => {
         if (event.isPrimary && event.pointerType === 'touch') clearTouchPress();
-    }, {passive:true});
+    }, { passive: true });
     document.addEventListener('click', event => {
         const link = event.target.closest('a.hero-explore, a.destination-learn, a.raised-action, a.booking-link, .navigation > a, .navigation__dropdown a');
         const touch = event.pointerType ? event.pointerType === 'touch' : link === pressedControl;
@@ -169,7 +188,7 @@
     });
     window.addEventListener('pageshow', restoreTab);
 
-    const packageArea = document.querySelector('.carousel, #package-results, .package-detail-actions');
+    const packageArea = document.querySelector('.home-packages, #package-results, .package-detail-actions');
     if (packageArea) {
         const likeSelector = '[data-package-like]';
         const likePrefix = 'axxis-package-like:';
@@ -178,7 +197,7 @@
             for (const button of packageArea.querySelectorAll(likeSelector)) {
                 const key = likePrefix + button.dataset.packageLike;
                 let liked = temporaryLikes.get(key) ?? false;
-                try { liked = localStorage.getItem(key) === '1'; } catch {}
+                try { liked = localStorage.getItem(key) === '1'; } catch { }
                 button.setAttribute('aria-pressed', String(liked));
                 button.hidden = false;
             }
@@ -192,7 +211,7 @@
             try {
                 if (liked) localStorage.setItem(key, '1');
                 else localStorage.removeItem(key);
-            } catch {}
+            } catch { }
             syncPackageLikes();
             button.classList.toggle('is-celebrating', liked && !reducedMotion.matches);
         });
@@ -215,7 +234,7 @@
     const date = bar.querySelector('[type=date]');
     const syncDate = () => date.parentNode.classList.toggle('has-date', !!date.value);
     date.addEventListener('input', syncDate);
-    window.addEventListener('pageshow',syncDate);
+    window.addEventListener('pageshow', syncDate);
     syncDate();
     const mobile = matchMedia('(max-width:759px)');
     const copy = hero.querySelector('.hero-copy');
@@ -227,25 +246,25 @@
     });
     dimensions.observe(copy);
     dimensions.observe(bar);
-    const collapse = () => toggle.setAttribute('aria-expanded','false');
-    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded') !== 'true')));
+    const collapse = () => toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true')));
     document.addEventListener('click', event => {
         if (!bar.contains(event.target) && !event.target.closest('dialog.booking-choice')) collapse();
     });
     bar.addEventListener('keydown', e => {
         if (e.key === 'Escape' && mobile.matches && bar.classList.contains('sticky')) {
             collapse();
-            toggle.focus({preventScroll:true});
+            toggle.focus({ preventScroll: true });
         }
     });
     new IntersectionObserver(([entry]) => {
         const sticky = entry.boundingClientRect.bottom <= 0;
         if (sticky === bar.classList.contains('sticky')) return;
-        bar.classList.toggle('sticky',sticky);
-        toggle.setAttribute('aria-expanded',String(sticky && bar.contains(document.activeElement)));
+        bar.classList.toggle('sticky', sticky);
+        toggle.setAttribute('aria-expanded', String(sticky && bar.contains(document.activeElement)));
         if (sticky && !reducedMotion.matches) {
-            bar.animate([{ opacity: .3, translate:'0 -8px' },{ opacity:1, translate:'0 0' }],
-                { duration:200, easing:'cubic-bezier(.23,1,.32,1)' });
+            bar.animate([{ opacity: .3, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }],
+                { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' });
         }
     }).observe(hero);
     // Measure the natural bar in its slot again after a breakpoint change.
@@ -253,7 +272,7 @@
         const sticky = bar.classList.contains('sticky');
         bar.classList.remove('sticky');
         space.style.minHeight = bar.offsetHeight + 'px';
-        bar.classList.toggle('sticky',sticky);
+        bar.classList.toggle('sticky', sticky);
         collapse();
     });
 })();

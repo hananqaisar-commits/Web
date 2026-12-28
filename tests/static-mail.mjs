@@ -52,7 +52,7 @@ await submit(input, 403);
 assert.equal(sent.length, 0);
 checked = token;
 await submit(input, 202);
-const travel = { ...input, adults: '2', phone: '000000000', destination: 'Makkah' };
+const travel = { ...input, adults: '2', phone: '000000000', destination: 'Dammam' };
 for (const topic of ['Visa Assistance', 'Hotels', 'International Tours'])
     await submit({ ...travel, topic, country: 'UK', reply: 'Email' }, 202);
 for (const topic of ['Umrah', 'B2B Travel Agents'])

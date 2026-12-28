@@ -3,6 +3,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
+from html import unescape
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,6 +18,9 @@ assert not production or 'Disallow: /' not in robots.splitlines()
 assert not any('/quote/' in u or '/get-a-quote/' in u for u in urls)
 contacts = set()
 seen = set()
+links = {}
+titles = set()
+descriptions = set()
 
 
 class Metadata(HTMLParser):
@@ -25,9 +29,15 @@ class Metadata(HTMLParser):
         self.meta = {}
         self.canonical = []
         self.headings = self.main = 0
+        self.links = set()
+        self.landmarks = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'header' and attrs.get('class') == 'site-header':
+            self.landmarks.append('header')
+        if tag == 'main' or (tag == 'footer' and attrs.get('class') == 'site-footer'):
+            self.landmarks.append(tag)
         if tag == 'meta':
             self.meta[attrs.get('name') or attrs.get('property')] = attrs.get('content')
         if tag == 'link' and attrs.get('rel') == 'canonical':
@@ -40,6 +50,8 @@ class Metadata(HTMLParser):
             self.main += 1
         if tag == 'a':
             href = attrs.get('href', '')
+            if href.startswith('/') and '?' not in href:
+                self.links.add(origin + urlsplit(href).path)
             if href.startswith('mailto:'):
                 assert re.fullmatch(r'mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+', href)
                 contacts.add('email')
@@ -57,6 +69,22 @@ for page in root.rglob('*.html'):
         assert 'noindex' in data.meta['robots'], page
         continue
     url = origin + '/' + str(page.relative_to(root)).removesuffix('index.html')
+    assert data.landmarks == ['header', 'main', 'footer'], page
+    assert '<html lang="en-GB">' in html and 'id="content"' in html, page
+    links[url] = data.links
+    entities = [json.loads(item) for item in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)]
+    if url in urls:
+        title, = re.findall(r'<title>(.*?)</title>', html)
+        assert unescape(title) == data.meta['og:title'] and title not in titles, page
+        assert data.meta['description'] and data.meta['description'] not in descriptions, page
+        titles.add(title)
+        descriptions.add(data.meta['description'])
+        if urlsplit(url).path.startswith('/package/'):
+            trail, = [item for item in entities if item['@type'] == 'BreadcrumbList']
+            items = trail['itemListElement']
+            assert [item['position'] for item in items] == [1, 2, 3], page
+            assert [item['item'] for item in items] == [origin + '/', origin + '/umrah-packages/', url], page
+            assert items[-1]['name'] == unescape(re.search(r'<h1>(.*?)</h1>', html)[1]), page
     assert data.canonical == [url] and data.meta['og:url'] == url, page
     assert data.meta['og:title'] and data.meta['og:description'], page
     image_url = urlsplit(data.meta['og:image'])
@@ -67,7 +95,6 @@ for page in root.rglob('*.html'):
         assert url in urls and 'Axxis Travels' in data.meta['description']
         assert data.meta['og:title'] == 'Axxis Travels | Umrah Packages from the UK'
         assert f"<title>{data.meta['og:title']}</title>" in html
-        entities = [json.loads(item) for item in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)]
         agency, = [item for item in entities if item['@type'] == 'TravelAgency']
         website, = [item for item in entities if item['@type'] == 'WebSite']
         assert website['url'] == agency['url'] == url
@@ -86,4 +113,15 @@ for page in root.rglob('*.html'):
     assert (url in urls and production) == ('noindex' not in data.meta.get('robots','')), page
     seen.add(url)
 assert set(urls) <= seen
+# A crawler following ordinary HTML links must find every canonical page
+# without submitting filters, running JavaScript or traversing a noindex page.
+reachable = set()
+indexable = set(urls)
+pending = {origin + '/'}
+while pending:
+    current = pending.pop()
+    reachable.add(current)
+    pending.update((links[current] & indexable) - reachable)
+assert indexable == reachable, indexable - reachable
+assert {u for u in urls if '/package/' in u} <= links.get(origin + '/umrah-packages/', set())
 print(f'Checked {len(seen)} pages and {len(urls)} sitemap URLs. Contact link types found: {sorted(contacts)}')
