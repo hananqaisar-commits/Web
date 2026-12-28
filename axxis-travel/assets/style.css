@@ -602,6 +602,17 @@ html[data-motion="off"], html[data-motion="off"] *, html[data-motion="off"] *::b
 .footer-marks-group img[alt="Companies House"]{scale:1.45}
 .footer-marks-group img[alt="American Express"]{scale:.84}
 .footer-marks-note{text-align:center;font-size:.83rem;font-style:italic;margin-top:5px;color:#f6dec7}
+@media (max-width: 1080px){
+  .footer-marks-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .footer-marks-row .footer-marks-group{grid-column:auto}
+  .footer-marks-group ul{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
+  .footer-marks-group li{height:58px}
+  .footer-marks-group:first-child li:nth-child(n+4){translate:calc(50% + var(--badge-gap) / 2) 0}
+}
+@media (max-width: 680px){
+  .footer-marks-row{grid-template-columns:1fr;gap:16px}
+  .footer-marks-note{text-align:left;line-height:1.5}
+}
 .footer-base{background:var(--wine)}
 .footer-bottom{
   display:flex;flex-wrap:wrap;gap:5px 18px;align-items:center;justify-content:space-between;

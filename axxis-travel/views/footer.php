@@ -43,7 +43,7 @@
                 <a href="<?=h(linkpage('Contact Us'))?>#contact-message">Send a message</a>
             </div>
         </div>
-        <?php if (!$production) require __DIR__.'/footer-preview-marks.php'; ?>
+        <?php require __DIR__.'/footer-marks.php'; ?>
         <div class="footer-base">
             <div class="wrap footer-bottom">
                 <small class="footer-company">&copy; <?=date('Y')?> Axxis Travels. All rights reserved.

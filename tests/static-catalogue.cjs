@@ -72,6 +72,11 @@ async function run() {
             ));
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+            await page.waitForFunction(() => {
+                const logos = [...document.querySelectorAll('.footer-marks img')];
+                return logos.length === 11 && logos.every(image => image.complete && image.naturalWidth > 0);
+            });
+            assert(await page.locator('.footer-marks-row').evaluate(row => row.scrollWidth <= row.clientWidth + 1));
             assert.equal(await page.locator('#animation-settings, #animation-preference').count(), 0);
             await page.waitForFunction(() => Tawk_API.hidden);
             await page.evaluate(() => window.scrollTo(0, 0));
@@ -136,11 +141,53 @@ async function run() {
             const whatsapp = await form.locator('.delivery-options').getAttribute('data-whatsapp');
             if (whatsapp) {
                 assert.equal(whatsapp, 'https://wa.me/' + (process.env.PUBLIC_WHATSAPP || require('../content/site.json').whatsapp));
-                assert.equal(await formEmail.count(), 0);
+                const dual = await form.locator('.delivery-options').getAttribute('data-direct') === '1';
+                assert.equal(await formEmail.count(), dual ? 1 : 0);
+                if (dual) {
+                    let submissions = 0;
+                    await page.route('**/api/enquiry.php', route => {
+                        const data = route.request().postDataJSON();
+                        assert.equal(data.topic, 'Airport Quote');
+                        assert.equal(data.email, 'traveller@example.invalid');
+                        assert.equal(data.airport, 'Manchester');
+                        submissions++;
+                        return route.fulfill({ status: submissions === 1 ? 503 : 202, json: { accepted: submissions === 2 } });
+                    });
+                    const send = form.getByRole('button', { name: 'Send by email' });
+                    await formEmail.fill('');
+                    await send.click();
+                    assert.equal(await formEmail.getAttribute('aria-invalid'), 'true');
+                    await formEmail.fill('traveller@example.invalid');
+                    await send.click();
+                    await form.getByText(/could not confirm/).waitFor();
+                    assert.equal(await formEmail.inputValue(), 'traveller@example.invalid');
+                    await send.click();
+                    await form.getByText(/submitted successfully/).waitFor();
+                    assert.equal(submissions, 2);
+                    assert(await send.isDisabled());
+                    assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+                }
                 await form.getByLabel('Message (optional)').fill('A room for 3 & breakfast, please.');
                 const destination = await handoff(form.getByRole('button', { name: 'Continue on WhatsApp' }));
                 assert.equal(destination.origin + destination.pathname, whatsapp);
                 assert.match(destination.searchParams.get('text'), /Manchester[\s\S]+October[\s\S]+A room for 3 & breakfast/);
+                assert.match(destination.searchParams.get('text'), /\*Travel details\*\n\*Departure airport:\* Manchester/);
+                assert.doesNotMatch(destination.searchParams.get('text'), /example.invalid|company_website|consent/);
+                if (dual) {
+                    await page.goto(site + '/contact/?channel=support#contact-message');
+                    assert.equal(await page.locator('[name=topic]').inputValue(), 'Booking Support');
+                    await page.locator('[name=name]').fill('Test Traveller');
+                    await page.locator('[name=email]').fill('traveller@example.invalid');
+                    await page.locator('[name=message]').fill('Test only');
+                    await page.locator('[name=consent]').check();
+                    await page.route('**/api/enquiry.php', route => {
+                        assert.equal(route.request().postDataJSON().topic, 'Booking Support');
+                        return route.fulfill({status: 202, json: {accepted: true}});
+                    });
+                    await page.locator('.email-submit').click();
+                    await page.locator('.enquiry-status').filter({hasText: 'submitted successfully'}).waitFor();
+                    assert.equal(new URL(page.url()).pathname, '/contact/');
+                }
                 assert.deepEqual(errors, []);
                 await context.close();
                 console.log('Approved catalogue, package controls and WhatsApp airport quote passed at', width);

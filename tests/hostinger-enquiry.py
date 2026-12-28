@@ -1,5 +1,6 @@
 """Exercise the PHP endpoint with a local SMTP stand-in. No network mail is sent."""
 import json
+from email import message_from_bytes
 import shutil
 import socket
 import subprocess
@@ -21,7 +22,11 @@ with TemporaryDirectory() as tmp:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    server = subprocess.Popen(["php", "-S", f"127.0.0.1:{port}", "-t", str(api.parent)],
+    capture = root / "message.eml"
+    sendmail = root / "sendmail"
+    sendmail.write_text(f'#!/bin/sh\ncat > "{capture}"\ntest ! -e "{root}/fail"\n')
+    sendmail.chmod(0o700)
+    server = subprocess.Popen(["php", "-d", f"sendmail_path={sendmail}", "-S", f"127.0.0.1:{port}", "-t", str(api.parent)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
     def request(data=None, *, method="POST", origin="https://axxistravel.com"):
@@ -47,6 +52,18 @@ with TemporaryDirectory() as tmp:
         assert request({**message, "company_website": "spam"}) == (422, False)
         assert request({**message, "message": "x" * 16500}) == (413, False)
         assert request(message) == (503, False)
+        settings = api / "enquiry-settings.php"
+        settings.write_text(settings.read_text().replace("return [", "return ['native_mail' => true,"))
+        assert request({**message, "email": "bad@example.invalid\r\nBcc: x@example.invalid"}) == (422, False)
+        assert request({**message, "message": "Umrah – £800"}) == (202, True)
+        email = message_from_bytes(capture.read_bytes())
+        assert email["To"] == "info@example.invalid" and email["Reply-To"] == message["email"]
+        assert "Umrah – £800" in email.get_payload(decode=True).decode()
+        assert request({**message, "topic": "Booking Support"}) == (202, True)
+        assert message_from_bytes(capture.read_bytes())["To"] == "support@example.invalid"
+        (root / "fail").touch()
+        assert request(message) == (502, False)
+        (private / "attempts.json").unlink()
         (private / "vendor").mkdir(parents=True)
         (private / "smtp-password").write_text("local-test-fixture")
         (private / "vendor/autoload.php").write_text("""<?php
@@ -83,11 +100,11 @@ with TemporaryDirectory() as tmp:
             "info@example.invalid", "support@example.invalid", "info@example.invalid",
         ]
         assert sent[0][:3] == ["info@example.invalid", "info@example.invalid", "traveller@example.invalid"]
-        assert "Airport: Manchester" in sent[2][4]
+        assert "Departure airport: Manchester" in sent[2][4]
         assert "Test question" not in (private / "attempts.json").read_text()
     finally:
         server.terminate()
         if server.wait(timeout=5) not in (0, -15):
             print(server.stderr.read().decode())
 
-print("Verified info and support routing, SMTP failure, request validation and rate limits. No email sent.")
+print("Verified info and support routing, native mail, SMTP failure, request validation and rate limits. No email sent.")

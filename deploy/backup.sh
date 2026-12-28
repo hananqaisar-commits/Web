@@ -11,7 +11,7 @@ restore=$(mktemp -d)
 trap 'rm -rf -- "$restore"' EXIT
 tar -xzf "$out/$sha.tar.gz" -C "$restore"
 cd "$restore"
-export SHOW_SAMPLES=0 PRODUCTION_URL=https://axxistravel.com PUBLIC_TURNSTILE_SITE_KEY=''
+export HOSTINGER_DIRECT_MAIL="${HOSTINGER_DIRECT_MAIL:-true}" SHOW_SAMPLES=0 PRODUCTION_URL=https://axxistravel.com PUBLIC_TURNSTILE_SITE_KEY=''
 export GITHUB_SHA="$sha" GITHUB_RUN_ID="${GITHUB_RUN_ID:-0}" GITHUB_RUN_ATTEMPT="${GITHUB_RUN_ATTEMPT:-1}"
 if [[ -z "${PUBLIC_WHATSAPP:-}" ]]; then unset PUBLIC_WHATSAPP; fi
 php build.php

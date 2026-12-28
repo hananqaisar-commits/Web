@@ -3,7 +3,7 @@
         <h2 id="personal-title">Tell us your travel plans</h2>
         <p>Let us know where you’d like to go, who’s travelling and what help you need.</p>
         <h2>What happens next</h2>
-        <p><?=$whatsappUrl ? 'We’ll reply on WhatsApp.' : 'We’ll reply using your preferred contact method.'?> Your trip is confirmed only after you agree to the arrangements.</p>
+        <p>We’ll reply using your chosen contact method. Your trip is confirmed only after you agree to the arrangements.</p>
         <h2>Before you send</h2>
         <p>Please keep passport numbers, payment details and sensitive documents out of your enquiry.</p>
     </section>
@@ -15,7 +15,7 @@
             <?php enquiryFields() ?>
             <div class="fields personal-enquiry-fields">
                 <label>Full name *<input required name="name" maxlength="150" autocomplete="name"></label>
-                <?php if (!$whatsappUrl): ?><label>Email address *<input required name="email" type="email" maxlength="254" autocomplete="email"></label><?php endif ?>
+                <?php enquiryEmailField() ?>
                 <label>Phone or WhatsApp *<input required name="phone" type="tel" minlength="6" maxlength="40" autocomplete="tel"></label>
                 <label>Departure country *<input required name="country" maxlength="80"></label>
                 <label>Departure airport<input name="airport" maxlength="100"></label>

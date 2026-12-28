@@ -26,7 +26,7 @@ if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
     <h2>Contact details</h2>
     <div class="fields">
         <label>Name<input required name="name" maxlength="150" autocomplete="name"></label>
-        <?php if (!$whatsappUrl): ?><label>Email<input required type="email" name="email" maxlength="254" autocomplete="email"></label><?php endif ?>
+        <?php enquiryEmailField() ?>
         <label>Telephone<input required type="tel" name="phone" minlength="6" maxlength="40" autocomplete="tel"></label>
     </div>
     <h2>Travel preferences</h2>

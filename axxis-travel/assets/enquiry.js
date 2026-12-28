@@ -40,6 +40,7 @@
     if (!options) return;
     const form = options.closest('form');
     const button = form.querySelector('button[type=submit]');
+    const emailButton = form.querySelector('.email-submit');
     const feedback = form.querySelector('.enquiry-feedback');
     const spinner = feedback.querySelector('.enquiry-loader');
     const status = feedback.querySelector('[role=status]');
@@ -51,6 +52,24 @@
     const direct = options.dataset.direct === '1';
     const requiresTurnstile = options.dataset.turnstile === '1';
     const fields = form.elements;
+    if (emailButton && form.id === 'contact-message') {
+        function selectInbox(channel) {
+            fields.topic.value = channel === 'support' ? 'Booking Support' : 'Contact Us';
+        }
+        const channel = params.get('channel');
+        if (['support', 'email'].includes(channel)) selectInbox(channel);
+        // On the contact page keep partially completed fields intact.
+        for (const link of document.querySelectorAll('a[href^="/contact/?channel="]')) {
+            link.addEventListener('click', (event) => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                selectInbox(new URL(link.href).searchParams.get('channel'));
+                fields.topic.dispatchEvent(new Event('input', { bubbles: true }));
+                form.scrollIntoView({ block: 'start' });
+                fields.namedItem('email').focus({ preventScroll: true });
+            });
+        }
+    }
     function enquiryEmail(topic) {
         return topic === 'Booking Support' ? options.dataset.supportEmail : options.dataset.email;
     }
@@ -101,10 +120,10 @@
     }
     window.addEventListener('pagehide', dismissToast);
 
-    function showValidation() {
+    function showValidation(skipEmail = false) {
         invalidField = null;
         for (const field of fields) {
-            if (!field.willValidate) continue;
+            if (!field.willValidate || (skipEmail && field.name === 'email')) continue;
             if (field.validity.valid) {
                 field.removeAttribute('aria-invalid');
             } else {
@@ -128,9 +147,11 @@
             return;
         }
         dismissToast();
-        if (invalidField && showValidation()) return;
-        button.removeAttribute('data-sent');
-        button.disabled = false;
+        if (invalidField && showValidation(emailButton && !fields.namedItem('email').required)) return;
+        for (const submit of form.querySelectorAll('button[type=submit]')) {
+            submit.removeAttribute('data-sent');
+            submit.disabled = false;
+        }
         if (emailFallback) emailFallback.hidden = true;
         status.textContent = '';
         draft.value = '';
@@ -146,9 +167,18 @@
     }
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (pending || button.disabled) return;
-        if (showValidation()) return;
+        const submit = event.submitter || button;
+        if (pending || submit.disabled) return;
+        const viaWhatsApp = whatsapp && submit !== emailButton;
+        if (emailButton) {
+            const email = fields.namedItem('email');
+            email.required = !viaWhatsApp;
+            email.removeAttribute('aria-invalid');
+        }
+        if (showValidation(viaWhatsApp)) return;
         const data = Object.fromEntries(new FormData(form));
+        if (viaWhatsApp) delete data.email;
+        else if (emailButton && 'country' in data) data.reply = 'Email';
         if (data.company_website || data.consent !== '1') return;
         if ((direct || whatsapp) && !navigator.onLine) {
             status.textContent = 'You’re offline. Your details are still here. Reconnect and try again.';
@@ -159,9 +189,9 @@
             return;
         }
         dismissToast();
-        if (whatsapp) {
+        if (viaWhatsApp) {
             const url = new URL(whatsapp);
-            url.search = '?text=' + encodeURIComponent('Hello Axxis Travels, I’d like to enquire.\n\n' + enquiryDetails(data));
+            url.search = '?text=' + encodeURIComponent(whatsappMessage(data));
             status.textContent = 'Review your enquiry in WhatsApp and tap Send.';
             const handoff = typeof whatsappHandoff === 'function' ? whatsappHandoff(url) : url;
             if (handoff.target === '_blank') window.open(handoff.href, '_blank', 'noopener,noreferrer');
@@ -177,7 +207,7 @@
             spinner.hidden = false;
         }, 160);
         try {
-            if (direct) await submitEnquiry(data);
+            if (direct) await submitEnquiry(data, submit);
             else await prepareDraft(data);
         } finally {
             clearTimeout(reveal);
@@ -188,6 +218,45 @@
     // Check the native constraints without moving focus away from the submit button.
     form.noValidate = true;
     button.disabled = false;
+
+    if (emailButton) emailButton.disabled = false;
+
+    function whatsappMessage(data) {
+        const titles = {
+            'Contact Us': 'General enquiry',
+            'Booking Support': 'Booking Support',
+            'Airport Quote': 'Umrah quote request',
+            Umrah: 'Umrah quote request',
+        };
+        const heading = titles[data.topic] || data.topic + ' enquiry';
+        const lines = ['*' + heading + '*', '', 'Hello Axxis Travels,'];
+        if (data.airport || data.destination) lines.push('Please send me a quote based on the details below.');
+        const row = (label, value) => {
+            if (value?.trim()) lines.push('*' + label + ':* ' + value.trim());
+        };
+        const section = (label, values) => {
+            if (!values.some(([, value]) => value?.trim())) return;
+            lines.push('', '*' + label + '*');
+            for (const [key, value] of values) row(key, value);
+        };
+        section('Travel details', [
+            ['Package', data.itinerary], ['Reference', data.package], ['Category', data.category],
+            ['Departure country', data.country], ['Departure airport', data.airport],
+            ['Destination airport', data.destination], ['Travel month', data.month],
+            ['Travel date', data.date && new Date(data.date + 'T00:00:00Z').toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+            })],
+            ['Preferred dates', data.dates], ['Duration', data.days && data.days + ' days'],
+            ['Travellers', data.persons], ['Adults', data.adults], ['Children', data.children], ['Infants', data.infants],
+            ['Nights in Makkah', data.makkah], ['Nights in Madinah', data.madinah],
+            ['Hotel', data.hotel], ['Room', data.room], ['Visa assistance', data.visa], ['Transport', data.transport],
+            ['Services', data.services], [data.country ? 'Budget per person' : 'Budget', data.budget && '£' + data.budget],
+        ]);
+        section('Contact details', [['Name', data.name], ['Phone', data.phone]]);
+        if (data.message?.trim()) lines.push('', '*Message*', data.message.trim());
+        lines.push('', 'Thank you.');
+        return lines.join('\n');
+    }
 
     function enquiryDetails(data) {
         return Object.entries(data)
@@ -229,7 +298,7 @@
         }
     }
 
-    async function submitEnquiry(data) {
+    async function submitEnquiry(data, button) {
         button.disabled = true;
         button.setAttribute('data-sending', '');
         const controller = new AbortController();
@@ -244,8 +313,8 @@
                 signal: controller.signal,
             });
             if (response.status === 429) {
-                status.textContent = 'Too many recent enquiries. Please wait a few minutes or use email.';
-                emailFallback.hidden = !enquiryEmail(data.topic);
+                status.textContent = 'Too many recent enquiries. Please try again in ten minutes or use another contact method.';
+                if (emailFallback) emailFallback.hidden = !enquiryEmail(data.topic);
                 return;
             }
             if (response.status !== 202 || (await response.json()).accepted !== true) throw new Error();
@@ -260,7 +329,7 @@
             button.disabled = false;
             status.textContent =
                 'We could not confirm delivery. Please check your details or use another contact method.';
-            emailFallback.hidden = !enquiryEmail(data.topic);
+            if (emailFallback) emailFallback.hidden = !enquiryEmail(data.topic);
         } finally {
             clearTimeout(timeout);
             if (!button.hasAttribute('data-sent')) button.disabled = false;

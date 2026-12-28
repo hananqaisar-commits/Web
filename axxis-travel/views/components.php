@@ -157,11 +157,14 @@ function packageWhatsapp(bool $iconOnly = false, array $item = []): void {
     global $whatsappUrl;
     $chat = $whatsappUrl;
     if ($chat && $item) {
-        $description = $item['title'];
+        $lines = ['*Umrah package enquiry*', '', 'Hello Axxis Travels,', 'Please confirm availability and send me a quote for this package.', '', '*Package:* '.$item['title']];
         if (isset($item['id'])) {
-            $description .= ' ('.$item['id'].', '.$item['nights'].' nights, '.$item['hotel_stars'].'-star hotel)';
+            $lines[] = '*Reference:* '.$item['id'];
+            $lines[] = '*Stay:* '.$item['nights'].' nights, '.$item['hotel_stars'].'-star hotel';
+            if (!empty($item['airport'])) $lines[] = '*Departure:* '.$item['airport'];
+            if (empty($item['sample'])) $lines[] = '*Listed price:* From '.packagePrice($item);
         }
-        $chat .= '?text='.rawurlencode('Hello Axxis Travels, please send me a quote for '.$description.'.');
+        $chat .= '?text='.rawurlencode(implode("\n", $lines));
     }
     $class = 'package-whatsapp'.($iconOnly ? ' package-whatsapp-icon' : '');
     if ($whatsappUrl): ?>

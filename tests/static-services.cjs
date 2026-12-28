@@ -120,7 +120,8 @@ async function checkLayout(page, expected) {
                 const { top, width, height } = item.getBoundingClientRect();
                 return [top, width, height];
             }));
-            assert(marks.every(box => box.every((value, i) => Math.abs(value - marks[0][i]) < 1)));
+            assert(marks.every(box => box.every((value, i) => (i === 0 && width <= 1080) || Math.abs(value - marks[0][i]) < 1)));
+            assert(await page.locator('.footer-marks-row').evaluate(row => row.scrollWidth <= row.clientWidth + 1));
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
             const first = rows.first().locator('summary');
             await first.focus();

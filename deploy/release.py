@@ -66,6 +66,7 @@ def public_files():
         allowed = re.fullmatch(
             r"(?:[a-z0-9-]+/)*index\.html|(?:404|500|503)\.html|robots\.txt|sitemap\.xml"
             r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt"
+            r"|assets/footer-marks/(?:(?:iata|atol|abta|aito|companies-house)\.jpg|PAYREXX-LICENSE\.txt)"
             r"|assets/images/axxis-social-preview\.jpg|assets/brand/axxis-favicon\.png",
             name,
         )
@@ -87,14 +88,16 @@ def package():
     support = addresses["support_email"]
     require(all(re.fullmatch(r"[a-zA-Z0-9._+-]+@axxistravel\.co\.uk", address) for address in [email, support]),
             "Expected the approved .co.uk inboxes.")
-    require(f'href="mailto:{email}"' in contact and f'href="mailto:{support}"' in contact,
-            "Missing public email links in contact page.")
+    require(all(f">{address}</a>" in contact for address in (email, support)), "Missing public inboxes.")
+    require(contact.count('src="/assets/footer-marks/') == 11, "Incomplete footer logo set.")
     whatsapp = os.environ.get("PUBLIC_WHATSAPP") or addresses["whatsapp"]
     if whatsapp:
         require(f'data-whatsapp="https://wa.me/{whatsapp}"' in contact and 'data-email=' not in contact,
                 "The contact form must use the configured WhatsApp number.")
     files = dict(public_files())
     direct = 'action="/api/enquiry.php"' in contact
+    if direct and whatsapp:
+        require('class="email-submit"' in contact and 'mailto:' not in contact, "Expected in-page email delivery.")
     require(files.keys() & ENQUIRY_FILES == (ENQUIRY_FILES if direct else set()),
             "Enquiry endpoint does not match the delivery mode.")
     required = {"index.html", "assets/style.css", "404.html", "500.html", "503.html", "sitemap.xml"}
@@ -169,7 +172,8 @@ def smoke(origin, expected, *, restoring=False):
         if restoring and path == "/sitemap.xml" and f"<loc>{ORIGIN}/contact-us/</loc>".encode() in body:
             contact_path = "/contact-us/"
     headers, contact = read_url(origin, contact_path)
-    require(b'id="contact-message"' in contact and b"mailto:" in contact, "Missing enquiry channel.")
+    require(b'id="contact-message"' in contact and (b'mailto:' in contact or b'class="email-submit"' in contact),
+            "Missing enquiry channel.")
     direct = b'action="/api/enquiry.php"' in contact
     require((b'data-direct="1"' if direct else b'data-direct="0"') in contact, "Missing enquiry delivery mode.")
     if direct and origin.startswith("https://"):

@@ -75,7 +75,7 @@ function build(env) {
         const chat = new URL(await page.locator('a.package-whatsapp').first().getAttribute('href'));
         assert.equal(chat.origin, 'https://wa.me');
         assert.equal(chat.pathname, '/' + settings.PUBLIC_WHATSAPP);
-        assert.match(chat.searchParams.get('text'), /sample-airport-1.*7 nights/);
+        assert.match(chat.searchParams.get('text'), /sample-airport-1[\s\S]*7 nights/);
         // Inspect Android app links without asking the host OS to open a native app.
         const android = await browser.newPage(devices['Pixel 7']);
         await android.route('**/*', route => {
@@ -259,7 +259,7 @@ function build(env) {
         assert.equal(await page.locator('.sample-badge').count(), 0);
         assert.equal(await expanded.getByRole('link', { name: 'Call' }).getAttribute('href'), 'tel:+447700900123');
         const offerChat = new URL(await expanded.getByRole('link', { name: 'Chat on WhatsApp' }).getAttribute('href'));
-        assert.match(offerChat.searchParams.get('text'), /QA itinerary \(qa-itinerary, 14 nights, 3-star hotel\)/);
+        assert.match(offerChat.searchParams.get('text'), /QA itinerary\n\*Reference:\* qa-itinerary\n\*Stay:\* 14 nights, 3-star hotel/);
         await expanded.getByRole('link', { name: 'Get a quote' }).tap();
         await page.waitForURL('**/package/qa-itinerary/quote/**');
         assert.equal(await page.inputValue('[name=adults]'), '3');

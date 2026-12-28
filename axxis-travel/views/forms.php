@@ -20,6 +20,16 @@ function enquiryFields(?string $topic = null): void {
     <?php endif;
 }
 
+function enquiryEmailField(): void {
+    global $whatsappUrl, $hostingerMail;
+    if ($whatsappUrl && !$hostingerMail) return;
+    ?>
+    <label>Email address <?=$whatsappUrl ? '(for email replies)' : '*'?>
+        <input type="email" name="email" maxlength="254" autocomplete="email" <?=$whatsappUrl ? '' : 'required'?>>
+    </label>
+    <?php
+}
+
 function deliveryLabel(): string {
     global $siteKey, $email, $hostingerMail, $whatsappUrl;
     if ($whatsappUrl) return 'Continue on WhatsApp';
@@ -38,14 +48,17 @@ function deliveryOptions(): void {
          <?php if (!$whatsappUrl): ?> data-email="<?=h($email)?>" data-support-email="<?=h($supportEmail)?>"<?php endif ?>
          data-direct="<?=$siteKey || $hostingerMail ? '1' : '0'?>" data-turnstile="<?=$siteKey ? '1' : '0'?>">
         <?php if ($whatsappUrl): ?>
-            <p>Review your completed enquiry in WhatsApp and tap Send when you’re ready.</p>
+            <p><?=$hostingerMail ? 'Send by email here, or review your message in WhatsApp and tap Send.' : 'Review your completed enquiry in WhatsApp and tap Send when you’re ready.'?></p>
         <?php endif ?>
     </div>
     <?php
 }
 
 function enquiryFeedback(): void { ?>
-    <?php global $whatsappUrl ?>
+    <?php global $whatsappUrl, $hostingerMail ?>
+    <?php if ($whatsappUrl && $hostingerMail): ?>
+        <button type="submit" class="email-submit" value="email" disabled><?php icon('mail') ?> Send by email</button>
+    <?php endif ?>
     <div class="enquiry-feedback">
         <div class="enquiry-progress">
             <span class="enquiry-loader" hidden><?php loadingDots() ?></span>

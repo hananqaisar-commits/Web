@@ -132,13 +132,57 @@ if (!is_array($data) || !validEnquiry($data)) respond(422);
 $private = dirname(__DIR__, 2).'/.axxis-mail';
 $passwordPath = $private.'/smtp-password';
 $autoloadPath = $private.'/vendor/autoload.php';
-if (!is_readable($passwordPath) || !is_readable($autoloadPath)) respond(503);
 try {
-    $password = file_get_contents($passwordPath);
-    if ($password === false || $password === '') respond(503);
-    if (!allowEnquiry($private.'/attempts.json', $_SERVER['REMOTE_ADDR'] ?? '', $password)) {
+    $smtp = file_exists($passwordPath);
+    if ($smtp) {
+        if (!is_readable($autoloadPath)) respond(503);
+        $password = file_get_contents($passwordPath);
+        if ($password === false || $password === '') respond(503);
+        $rateKey = $password;
+    } else {
+        if (empty($settings['native_mail']) || !function_exists('mail')) respond(503);
+        // Keep rate-limit identifiers private even on accounts without an SMTP password.
+        umask(0077);
+        if (!is_dir($private) && !mkdir($private, 0700) && !is_dir($private)) respond(503);
+        $keyFile = fopen($private.'/rate-key', 'c+');
+        if (!$keyFile || !flock($keyFile, LOCK_EX)) respond(503);
+        $rateKey = stream_get_contents($keyFile);
+        if ($rateKey === '') {
+            $rateKey = random_bytes(32);
+            if (fwrite($keyFile, $rateKey) !== 32 || !fflush($keyFile)) respond(503);
+        }
+        fclose($keyFile);
+        if (strlen($rateKey) !== 32) respond(503);
+    }
+    if (!allowEnquiry($private.'/attempts.json', $_SERVER['REMOTE_ADDR'] ?? '', $rateKey)) {
         header('Retry-After: 600');
         respond(429);
+    }
+
+    $recipient = $data['topic'] === 'Booking Support' ? $settings['support'] : $settings['info'];
+    $subject = 'Axxis Travels enquiry - '.$data['topic'];
+    $labels = [
+        'airport' => 'Departure airport', 'destination' => 'Destination airport',
+        'package' => 'Package reference', 'makkah' => 'Nights in Makkah', 'madinah' => 'Nights in Madinah',
+        'budget' => isset($data['country']) ? 'Budget per person (GBP)' : 'Budget (GBP)',
+    ];
+    unset($data['company_website'], $data['consent']);
+    $lines = [];
+    foreach ($data as $key => $value) {
+        if (trim($value) === '') continue;
+        $lines[] = ($labels[$key] ?? ucfirst($key)).': '.trim($value);
+    }
+    $body = implode("\n", $lines);
+    if (!$smtp) {
+        // Let the hosting account set the envelope sender. Only the validated reply address is visitor supplied.
+        $accepted = mail($recipient, $subject, chunk_split(base64_encode($body)), [
+            'Reply-To' => $data['email'],
+            'MIME-Version' => '1.0',
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding' => 'base64',
+        ]);
+        if (!$accepted) error_log('Axxis hosting mail transport rejected an enquiry.');
+        respond($accepted ? 202 : 502);
     }
     require $autoloadPath;
     $mailer = new PHPMailer(true);
@@ -152,17 +196,10 @@ try {
     $mailer->Timeout = 6;
     $mailer->CharSet = PHPMailer::CHARSET_UTF8;
     $mailer->setFrom($settings['info'], 'Axxis Travels');
-    $mailer->addAddress($data['topic'] === 'Booking Support' ? $settings['support'] : $settings['info']);
+    $mailer->addAddress($recipient);
     $mailer->addReplyTo($data['email']);
-    $mailer->Subject = 'Axxis Travels enquiry – '.$data['topic'];
-    unset($data['company_website'], $data['consent']);
-    $lines = [];
-    foreach ($data as $key => $value) {
-        if ($value === '') continue;
-        $label = $key === 'destination' ? 'Destination airport' : ucfirst(str_replace('_', ' ', $key));
-        $lines[] = $label.': '.$value;
-    }
-    $mailer->Body = implode("\n", $lines);
+    $mailer->Subject = $subject;
+    $mailer->Body = $body;
     respond($mailer->send() ? 202 : 502);
 } catch (Throwable) {
     error_log('Axxis enquiry delivery failed.');

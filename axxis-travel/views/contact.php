@@ -29,7 +29,7 @@
             <p><?=!$siteKey ? 'Prepare a message with your travel dates and questions.' : 'Send us your question using the form and we’ll reply using the contact details you provide.'?></p>
         <?php endif ?>
         <?php if ($supportEmail): ?>
-            <p>For help with an existing booking, email <a href="mailto:<?=h($supportEmail)?>"><?=h($supportEmail)?></a>.</p>
+            <p>For help with an existing booking, email <a href="<?=h($hostingerMail ? linkpage('Contact Us').'?channel=support#contact-message' : 'mailto:'.$supportEmail)?>"><?=h($supportEmail)?></a>.</p>
         <?php endif ?>
         <!-- From Uiverse.io by Shell0110 -->
         <a class="faq-shortcut" href="<?=h(linkpage('FAQs'))?>">
@@ -61,7 +61,7 @@
         </label>
         <label>Full name<input name="name" required maxlength="150" autocomplete="name"></label>
         <div class="contact-inputs">
-            <?php if (!$whatsappUrl): ?><label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label><?php endif ?>
+            <?php enquiryEmailField() ?>
             <label>Phone or WhatsApp <span>(optional)</span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
         </div>
         <label>Your message<textarea name="message" required maxlength="2000" rows="5" placeholder="Tell us what you’d like to know."></textarea></label>

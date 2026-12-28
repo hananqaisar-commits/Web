@@ -31,7 +31,7 @@
 .contact-form{gap:17px;padding:clamp(20px,2.6vw,40px);scroll-margin-top:16px}
 .contact-form label{font-size:.9rem;font-weight:580;display:block;min-width:0}
 .contact-form label span{font-weight:450}
-.contact-form input:not([type=checkbox]),.contact-form textarea{
+.contact-form input:not([type=checkbox]),.contact-form select,.contact-form textarea{
   display:block;width:100%;min-height:48px;margin-top:6px;padding:11px 12px;
   font-size:16px;font-weight:430;background:#fffdf8;border:1px solid #bf957b;border-radius:9px;
 }
@@ -383,3 +383,17 @@ body:has(.cookie-notice:not([hidden])) .enquiry-toast{
     75% { transform: scale(.98, 1.02); }
   }
 }
+
+.stack:has(.email-submit) :is(.contact-send,.enquiry-send,.email-submit){
+  width:min(100%, 20rem);min-height:54px;font-size:1rem;justify-content:center;
+}
+.stack:has(.email-submit) .enquiry-send__flight{padding-inline-start:max(12px, calc(50% - 108px))}
+.stack .email-submit{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:1px solid var(--wine);border-radius:14px;
+  color:var(--wine);background:transparent;font:inherit;font-weight:600;padding:10px 16px;
+  transition:background-color .2s,color .2s;
+}
+.email-submit svg{width:20px;height:20px}
+.stack .email-submit:is(:hover,:focus-visible):enabled{background:var(--wine);color:var(--cream)}
+.stack .email-submit:disabled{opacity:.65;cursor:default}

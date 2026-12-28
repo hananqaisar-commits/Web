@@ -7,7 +7,7 @@
 
     <section aria-labelledby="essential-cookies">
         <h2 id="essential-cookies">Enquiry forms</h2>
-        <p>The catalogue does not require an account or a sign-in cookie. Cloudflare Turnstile checks for automated abuse when direct email is enabled.</p>
+        <p>The catalogue does not require an account or a sign-in cookie. We limit repeated email submissions on our server to help prevent abuse.</p>
         <p>Drafts stay in the current form unless you copy them or choose to send them through an email or messaging service.</p>
     </section>
 

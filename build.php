@@ -32,16 +32,17 @@ if ($whatsappUrl) $siteKey = '';
 
 [$origin, $production, $verification] = searchSettings();
 prepareOutput();
-publishAssets($inventory, !$production);
+publishAssets($inventory);
 
-$hostingerMail = !$whatsappUrl && $production && getenv('HOSTINGER_DIRECT_MAIL') === 'true';
+$hostingerMail = $production && getenv('HOSTINGER_DIRECT_MAIL') === 'true';
 if ($hostingerMail) {
     if (!$email || !$supportEmail || $siteKey) {
         throw new RuntimeException('Hostinger mail requires both inboxes and cannot be combined with Turnstile delivery.');
     }
+    $contactMethods['mail'][2] = linkpage('Contact Us').'?channel=email#contact-message';
     publish('/api/enquiry.php', file_get_contents(__DIR__.'/deploy/hostinger-enquiry.php'));
     publish('/api/enquiry-settings.php', '<?php return '.var_export([
-        'origin' => $origin, 'info' => $email, 'support' => $supportEmail,
+        'origin' => $origin, 'info' => $email, 'support' => $supportEmail, 'native_mail' => true,
     ], true).";\n");
 }
 $agency = array_filter([
