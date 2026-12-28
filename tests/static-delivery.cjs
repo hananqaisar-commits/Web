@@ -194,7 +194,15 @@ function build(env) {
             (el) => getComputedStyle(el).animationName
         ), 'enquiry-toast-title');
         await page.emulateMedia({ reducedMotion: 'reduce' });
+        // Chromium dispatches the matchMedia change on a later rendering frame.
+        // Check the active toast only after the site has applied the preference.
+        await page.locator('html[data-motion="off"] .enquiry-toast[data-visible]').waitFor({
+            state: 'visible', timeout: 1500,
+        });
         assert.equal(await toast.locator('.enquiry-toast__burst').evaluate(
+            (el) => getComputedStyle(el).animationName
+        ), 'none');
+        assert.equal(await toast.locator('strong').evaluate(
             (el) => getComputedStyle(el).animationName
         ), 'none');
         assert.equal(await sending.isVisible(), false);
