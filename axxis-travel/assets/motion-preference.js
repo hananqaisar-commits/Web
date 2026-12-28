@@ -5,9 +5,10 @@
     const preferences = new EventTarget();
     let inputType;
 
-    // Keep the choice made with the old footer control. An explicit preview
-    // link can override it for this tab without changing the device setting.
-    const key = 'axxis-animation-preference';
+    const toggle = document.querySelector('.motion-switch');
+    // Preview links override the saved preference for this tab until the next manual choice.
+    // Start the new switch with motion on unless the device requests less motion.
+    const key = 'axxis-motion-switch-v1';
     const requested = new URLSearchParams(location.search).get('motion');
     let choice = ['on', 'off', 'system'].includes(requested) ? requested : null;
     try {
@@ -21,6 +22,7 @@
         const previous = root.dataset.motion;
         const reduced = choice === 'off' || (choice !== 'on' && system.matches);
         root.dataset.motion = reduced ? 'off' : 'on';
+        toggle?.setAttribute('aria-checked', String(!reduced));
         if (previous && previous !== root.dataset.motion) preferences.dispatchEvent(new Event('change'));
     }
 
@@ -39,6 +41,35 @@
     updateMotion();
     updateHover();
 
+    if (toggle) {
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => {
+            choice = preferences.matches ? 'on' : 'off';
+            updateMotion();
+            try {
+                localStorage.setItem(key, choice);
+                sessionStorage.removeItem(key);
+            } catch {
+                // The switch still works on this page when storage is blocked.
+            }
+            const url = new URL(location.href);
+            if (url.searchParams.has('motion')) {
+                url.searchParams.delete('motion');
+                history.replaceState(history.state, '', url);
+            }
+        });
+    }
+
+    function syncChoice() {
+        try {
+            choice = sessionStorage.getItem(key) || localStorage.getItem(key);
+        } catch {
+            return;
+        }
+        updateMotion();
+    }
+    window.addEventListener('pageshow', event => { if (event.persisted) syncChoice(); });
+    window.addEventListener('storage', event => { if (event.key === key || event.key === null) syncChoice(); });
     system.addEventListener('change', updateMotion);
     hoverDevice.addEventListener('change', () => {
         inputType = undefined;

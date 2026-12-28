@@ -190,10 +190,23 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 assert.equal(await scrollPosition(), quoteScroll);
             }
             if (width === 390 || width === 1366) {
-                // Removing the footer control must not undo an explicit choice on a reduced-motion device.
-                await p.evaluate(() => localStorage.setItem('axxis-animation-preference', 'on'));
+                // Exercise the real footer control on a reduced-motion device.
+                await p.goto(site + '/?motion=off');
+                const motion = p.getByRole('switch', { name: 'Motion' });
+                assert.equal(await motion.getAttribute('aria-checked'), 'false');
+                if (width === 390) await motion.tap();
+                else await motion.click();
+                assert.equal(await motion.getAttribute('aria-checked'), 'true');
+                assert.equal(await p.getAttribute('html', 'data-motion'), 'on');
+                assert.equal(new URL(p.url()).searchParams.has('motion'), false);
+                assert.equal(await p.evaluate(() => localStorage.getItem('axxis-motion-switch-v1')), 'on');
+                await p.goto(site + '/contact/');
+                await motion.press('Space');
+                assert.equal(await motion.getAttribute('aria-checked'), 'false');
+                await p.reload();
+                assert.equal(await p.getAttribute('html', 'data-motion'), 'off');
+                await motion.press('Enter');
                 await p.goto(site + '/');
-                assert.equal(await p.locator('#animation-settings, #animation-preference').count(), 0);
                 assert.equal(await p.getAttribute('html', 'data-motion'), 'on');
                 assert(await p.evaluate(() => ScrollTrigger.getAll().length > 0));
                 const arrow = p.locator('.hero-explore__arrow').first();

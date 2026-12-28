@@ -23,7 +23,7 @@
 
     <section aria-labelledby="animation-storage">
         <h2 id="animation-storage">Animation preferences</h2>
-        <p>If you previously chose an animation setting, the site reads that choice from your browser. Otherwise, it follows your device’s motion setting. A motion preview link remembers your choice in session storage for the current tab.</p>
+        <p>The site follows your device’s motion setting until you use the Motion switch in the footer. Your choice is saved in this browser’s local storage until you change it or clear site data. Motion preview links only override it for the current tab.</p>
     </section>
 
     <section aria-labelledby="chat-storage">

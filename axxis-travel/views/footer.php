@@ -4,7 +4,8 @@
             <div class="footer-brand">
                 <?php brand() ?>
                 <p>UK-based travel agency helping individuals, families and groups plan Umrah, international tours, hotel stays and visa enquiries.</p>
-                <?php if ($socialLinks || $whatsappUrl): ?>
+                <div class="footer-tools">
+                    <?php if ($socialLinks || $whatsappUrl): ?>
                     <nav class="footer-socials" aria-label="Social links">
                         <?php foreach ($socialLinks as $name => $url): ?>
                             <a href="<?=h($url)?>"><?=h($name)?></a>
@@ -15,7 +16,11 @@
                             </a>
                         <?php endif ?>
                     </nav>
-                <?php endif ?>
+                    <?php endif ?>
+                    <button type="button" class="motion-switch" role="switch" aria-checked="false" hidden>
+                        Motion <span aria-hidden="true"></span>
+                    </button>
+                </div>
             </div>
             <nav class="footer-links" aria-label="Travel services">
                 <h2>Travel services</h2>

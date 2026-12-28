@@ -112,6 +112,9 @@ async function checkLayout(page, expected) {
             assert(featured.every(question => all.includes(question)));
             assert.equal(await page.locator('.faq-topic').count(), 7);
             assert.equal(await page.getAttribute('html', 'data-motion'), 'on');
+            const motion = page.getByRole('switch', { name: 'Motion' });
+            assert.equal(await motion.getAttribute('aria-checked'), 'true');
+            assert((await motion.boundingBox()).height >= 44);
             assert.equal(await page.locator('.footer-marks-group li').count(), 11);
             const marks = await page.locator('.footer-marks-group li').evaluateAll(items => items.map(item => {
                 const { top, width, height } = item.getBoundingClientRect();

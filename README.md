@@ -13,7 +13,7 @@ python3 -m http.server 18910 --bind 127.0.0.1 --directory dist
 
 Open [the local preview](http://127.0.0.1:18910/). Rebuild after editing templates, assets or content. The preview serves static pages only.
 
-Animations follow the device setting unless a visitor already chose On or Off in the old footer. For testing, open [full motion](http://127.0.0.1:18910/?motion=on) or [follow device](http://127.0.0.1:18910/?motion=system). This override lasts for the tab and leaves saved preferences unchanged.
+Animations follow the device setting until a visitor uses the footer Motion switch. The browser remembers the choice across pages. For testing, open [full motion](http://127.0.0.1:18910/?motion=on) or [follow device](http://127.0.0.1:18910/?motion=system). A preview lasts for the tab or until the switch is used.
 
 ## Project structure
 
