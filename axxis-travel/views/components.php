@@ -216,7 +216,7 @@ function packageStays(array $package): array {
     return $stays;
 }
 
-function packageDisclosure(array $package, bool $withActions = false): void {
+function packageFacts(array $package): array {
     $hotels = $package['hotels'] ?? [];
     $stays = packageStays($package);
     $rows = [implode(' · ', array_slice($stays, 0, 2))];
@@ -239,6 +239,11 @@ function packageDisclosure(array $package, bool $withActions = false): void {
         if ($inclusion === 'arabian_meals') continue;
         $rows[] = PACKAGE_INCLUSIONS[$inclusion];
     }
+    return $rows;
+}
+
+function packageDisclosure(array $package, bool $withActions = false): void {
+    $rows = packageFacts($package);
     $sample = $package['sample'];
     ?>
     <details class="package-disclosure" name="package-information">

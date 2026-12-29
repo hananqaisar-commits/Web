@@ -30,6 +30,7 @@ def bundle(run):
     with ZipFile(hostinger.BUNDLE, "w") as archive:
         archive.writestr("release.json", json.dumps(release.release_marker()))
         archive.writestr("index.html", f"Site {run}")
+        archive.writestr("robots.txt", f"Sitemap: {release.production_url()}/sitemap.xml")
         archive.writestr(".htaccess", "DirectoryIndex index.html")
         archive.writestr(f"package/{run}/index.html", "Sample page")
     os.environ["RELEASE_SHA256"] = hashlib.sha256(hostinger.BUNDLE.read_bytes()).hexdigest()

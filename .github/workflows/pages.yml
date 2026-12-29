@@ -62,7 +62,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
-      sha256: ${{ steps.package.outputs.sha256 }}
+      sha_uk: ${{ steps.package.outputs.sha_uk }}
+      sha_com: ${{ steps.package.outputs.sha_com }}
       artifact: ${{ steps.package.outputs.artifact }}
       attempt: ${{ steps.package.outputs.attempt }}
     env:
@@ -71,10 +72,12 @@ jobs:
       PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
       PUBLIC_TURNSTILE_SITE_KEY: ""
       GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+      GOOGLE_SITE_VERIFICATION_COM: ${{ vars.GOOGLE_SITE_VERIFICATION_COM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
@@ -96,12 +99,10 @@ jobs:
         id: package
         run: |
           if [[ -z "$PUBLIC_WHATSAPP" ]]; then unset PUBLIC_WHATSAPP; fi
-          php build.php
-          python3 tests/static-links.py
-          python3 tests/seo.py
-          python3 deploy/release.py package
+          bash deploy/build-sites.sh
           {
-            echo "sha256=$(cut -d' ' -f1 output/hostinger/SHA256SUMS)"
+            echo "sha_uk=$(cut -d' ' -f1 output/hostinger/uk/SHA256SUMS)"
+            echo "sha_com=$(cut -d' ' -f1 output/hostinger/com/SHA256SUMS)"
             echo "artifact=hostinger-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             echo "attempt=$GITHUB_RUN_ATTEMPT"
           } >> "$GITHUB_OUTPUT"
@@ -115,20 +116,23 @@ jobs:
           python3 tests/hostinger-enquiry.py
           node_modules/.bin/playwright install --with-deps chromium
           python3 tests/hostinger-site.py
+          PRODUCTION_URL=https://axxistravel.com python3 tests/hostinger-site.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: ${{ steps.package.outputs.artifact }}
           path: |
-            output/hostinger/axxis-hostinger-website.zip
-            output/hostinger/SHA256SUMS
+            output/hostinger/uk/axxis-hostinger-website.zip
+            output/hostinger/uk/SHA256SUMS
+            output/hostinger/com/axxis-hostinger-website.zip
+            output/hostinger/com/SHA256SUMS
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
       - name: Record tested version
         run: |
           echo "Release ID \`$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\` from \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
-          cat output/hostinger/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          cat output/hostinger/{uk,com}/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
 
   browser:
     name: Mobile, desktop and enquiry regressions
@@ -211,7 +215,8 @@ jobs:
           HOSTINGER_FINGERPRINT: ${{ secrets.HOSTINGER_FINGERPRINT }}
           HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
           TARGET: ${{ inputs.target || 'both' }}
-          RELEASE_SHA256: ${{ needs.verify.outputs.sha256 }}
+          UK_SHA256: ${{ needs.verify.outputs.sha_uk }}
+          COM_SHA256: ${{ needs.verify.outputs.sha_com }}
           BUILD_ATTEMPT: ${{ needs.verify.outputs.attempt }}
           ACTIVE_RELEASE: ${{ inputs.active_release }}
         run: |
@@ -229,6 +234,12 @@ jobs:
           for site in "${sites[@]}"; do
             echo "Checking $site"
             export HOSTINGER_ROOT="domains/$site/public_html"
+            export PRODUCTION_URL="https://$site"
+            if [[ "$site" == axxistravel.com ]]; then
+              export RELEASE_SHA256="$COM_SHA256"
+            else
+              export RELEASE_SHA256="$UK_SHA256"
+            fi
             case "$OPERATION" in
               deploy) python3 deploy/hostinger.py publish ;;
               preflight|rollback) python3 deploy/hostinger.py "$OPERATION" ;;

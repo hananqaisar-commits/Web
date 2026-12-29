@@ -12,19 +12,24 @@ ErrorDocument 503 /503.html
     # Opt in only public pages. LiteSpeed does not reliably set SetEnvIf on directory indexes.
     RewriteCond %{REQUEST_URI} !^/(flights|contact|b2b-travel-agents|get-a-quote|package/[^/]+/quote)(/|$) [NC]
     RewriteRule ^ - [E=public_page:1]
+    # Offer Markdown only for explicit requests when a reading copy exists.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_ACCEPT} ^text/markdown(,|$) [NC]
+    RewriteCond %{REQUEST_FILENAME}/index.md -f
+    RewriteRule ^((?:[a-z0-9-]+/)*)$ @ORIGIN@/$1index.md [R=302,L,QSD,E=reading_copy:1]
     # Only content-versioned images receive a long immutable lifetime.
     RewriteCond %{QUERY_STRING} ^v=[0-9a-f]{12}$
     RewriteRule ^assets/images/.+\.webp$ - [E=versioned_image:1]
     # Preserve query strings and redirect known legacy listings straight to the canonical host.
-    RewriteRule ^(?:tours|international-tour|holiday-packages)/?$ https://axxistravel.co.uk/international-tours/ [R=301,L,NC]
-    RewriteRule ^(?:flight|flight-tickets?|air-tickets?|book-flights)/?$ https://axxistravel.co.uk/flights/ [R=301,L,NC]
-    RewriteRule ^(?:visa|visas|visa-services)/?$ https://axxistravel.co.uk/visa-assistance/ [R=301,L,NC]
-    RewriteRule ^(?:hotel|hotel-booking)/?$ https://axxistravel.co.uk/hotels/ [R=301,L,NC]
-    RewriteRule ^(?:umrah|hajj-umrah|hajj-and-umrah)/?$ https://axxistravel.co.uk/umrah-packages/ [R=301,L,NC]
-    RewriteRule ^(?:quote|request-a-quote|request-quote|plan-your-journey|enquiry)/?$ https://axxistravel.co.uk/get-a-quote/ [R=301,L,NC]
-    RewriteRule ^about/?$ https://axxistravel.co.uk/about-us/ [R=301,L,NC]
-    RewriteRule ^faq/?$ https://axxistravel.co.uk/faqs/ [R=301,L,NC]
-    RewriteRule ^reviews/?$ https://axxistravel.co.uk/#reviews [R=301,L,NE,NC]
+    RewriteRule ^(?:tours|international-tour|holiday-packages)/?$ @ORIGIN@/international-tours/ [R=301,L,NC]
+    RewriteRule ^(?:flight|flight-tickets?|air-tickets?|book-flights)/?$ @ORIGIN@/flights/ [R=301,L,NC]
+    RewriteRule ^(?:visa|visas|visa-services)/?$ @ORIGIN@/visa-assistance/ [R=301,L,NC]
+    RewriteRule ^(?:hotel|hotel-booking)/?$ @ORIGIN@/hotels/ [R=301,L,NC]
+    RewriteRule ^(?:umrah|hajj-umrah|hajj-and-umrah)/?$ @ORIGIN@/umrah-packages/ [R=301,L,NC]
+    RewriteRule ^(?:quote|request-a-quote|request-quote|plan-your-journey|enquiry)/?$ @ORIGIN@/get-a-quote/ [R=301,L,NC]
+    RewriteRule ^about/?$ @ORIGIN@/about-us/ [R=301,L,NC]
+    RewriteRule ^faq/?$ @ORIGIN@/faqs/ [R=301,L,NC]
+    RewriteRule ^reviews/?$ @ORIGIN@/#reviews [R=301,L,NE,NC]
     RewriteCond %{HTTP_HOST} ^www\.axxistravel\.co\.uk$ [NC]
     RewriteRule ^ https://axxistravel.co.uk%{REQUEST_URI} [R=301,L]
 </IfModule>
@@ -35,8 +40,14 @@ RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
     Require all denied
 </FilesMatch>
 
+<IfModule mod_mime.c>
+    AddType text/markdown .md
+    AddCharset UTF-8 .md .txt
+</IfModule>
+
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
+    Header always set Cache-Control "private, no-store" env=reading_copy
     Header always set X-Frame-Options "DENY"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
@@ -44,10 +55,16 @@ RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
     # Only generated, identical-for-everyone HTML is shared. Keep the browser
     # revalidating and bound the edge lifetime of prices to one minute.
     <FilesMatch "^index\.html$">
+        Header merge Vary Accept
+        Header set Link "</llms.txt>; rel=\"index\"; type=\"text/plain\""
         Header set Cache-Control "private, no-store"
         Header set Cache-Control "public, max-age=0, s-maxage=60, stale-if-error=300" env=public_page
     </FilesMatch>
-    <FilesMatch "^(robots\.txt|sitemap\.xml)$">
+    <FilesMatch "^index\.md$">
+        Header set X-Robots-Tag "noindex, follow"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+    <FilesMatch "^(robots\.txt|llms\.txt|sitemap\.xml|index\.md)$">
         Header set Cache-Control "public, max-age=0, s-maxage=60"
     </FilesMatch>
     <FilesMatch "\.(css|js)$">

@@ -1,6 +1,6 @@
 # Axxis Travels on Hostinger
 
-The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.co.uk`. Forms use a single **Submit Query** action. The Hostinger PHP endpoint sends general enquiries and quotes to info@axxistravel.co.uk and existing booking requests to support@axxistravel.co.uk. Separate WhatsApp shortcuts still open chat.
+The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue separately for `https://axxistravel.co.uk` and `https://axxistravel.com`. Forms use a single **Submit Query** action. The Hostinger PHP endpoint sends general enquiries and quotes to info@axxistravel.co.uk and existing booking requests to support@axxistravel.co.uk. Separate WhatsApp shortcuts still open chat.
 
 ## 1. Check the hosting account
 
@@ -38,7 +38,7 @@ With GitHub CLI you can store the private key directly without printing it.
 gh secret set HOSTINGER_SSH_KEY --env production --repo hananqaisar-commits/Web < "$HOME/.ssh/axxis-hostinger-ci/deploy"
 ```
 
-Select **both** for a shared release. The workflow verifies the UK site before publishing the same ZIP worldwide. Select **uk** or **com** for a single site or rollback. Each has independent snapshots and a private sibling `.axxis-mail` folder. Configure SMTP separately for each site. The UK address is canonical for identical content on both domains. A failure on the second site does not roll back the first. The runner checks the host fingerprint before it authenticates. For a mismatch, verify the new fingerprint directly with Hostinger before updating the secret.
+Select **both** for a shared release. The workflow verifies the UK site before publishing the worldwide ZIP from the same commit. Select **uk** or **com** for a single site or rollback. Each has independent snapshots and a private sibling `.axxis-mail` folder. Configure SMTP separately for each site. Each site has its own canonical URLs, sitemap, link previews, redirects and enquiry origin. UK pages target en-GB and worldwide pages target en and x-default. A failure on the second site does not roll back the first. The runner checks the host fingerprint before it authenticates. For a mismatch, verify the new fingerprint directly with Hostinger before updating the secret.
 
 ## 3. Check and publish
 
@@ -46,7 +46,7 @@ In [Actions → Axxis Travels CI and Hostinger](https://github.com/hananqaisar-c
 
 | Operation | Effect |
 | --- | --- |
-| `check` | Runs security, lint, build, content, SEO, mobile, desktop, Apache and recovery tests. Produces a ZIP and SHA-256 checksum. |
+| `check` | Runs security, lint, build, content, SEO, mobile, desktop, Apache and recovery tests. Produces two ZIP files with separate SHA-256 checksums. |
 | `preflight` | Tests SSH, remote tools, target and file state. Creates a private lock and working directory outside the web root. Leaves published files alone. |
 | `deploy` | Runs CI, downloads that run's tested ZIP, verifies its checksum locally and on the server, publishes and checks HTTPS. |
 | `rollback` | Restores the prior managed snapshot. Requires the currently active release ID. Runs without rebuilding a possibly broken main branch. |
@@ -59,7 +59,8 @@ Under [Settings → Secrets and variables → Actions → Variables](https://git
 | --- | --- |
 | `HOSTINGER_AUTO_DEPLOY` | Set to `true` after the first successful manual deployment to deploy passing pushes to main. Set to `false` to pause automatic releases. |
 | `PUBLIC_WHATSAPP` | Optional international digits without +. If empty, use the contact settings in content/site.json. |
-| `GOOGLE_SITE_VERIFICATION` | Optional public Search Console token. |
+| `GOOGLE_SITE_VERIFICATION` | Optional public UK Search Console token. |
+| `GOOGLE_SITE_VERIFICATION_COM` | Optional public worldwide Search Console token. |
 | `MONITOR_URL` | Optional `https://axxistravel.co.uk` after a manual ZIP launch. Normally inferred from a successful production deployment. |
 
 The job checks that the commit is still at the tip of main. A GitHub concurrency group and server lock prevent concurrent writes. SSH requires Bash, rsync, flock, unzip, sha256sum, realpath and standard Unix utilities. Files stage privately under `~/.axxis-travel-uk`. Local rsync delays replacements and stale-file removal until transfer finishes. The update is file-based, so a brief mix of versions is possible. The next deploy stops if the site has been edited outside CI. Keep unrelated files outside this root.
@@ -76,7 +77,7 @@ The site publishes static HTML. Hostinger CDN can share public pages for 60 seco
    done
    ```
 
-2. Verify the .co.uk property in [Google Search Console](https://search.google.com/search-console/). Submit `https://axxistravel.co.uk/sitemap.xml`. Inspect the homepage, catalogue, Umrah guide and a package with **Test live URL**. Check Google's chosen canonical after indexing. Keep preview and quote URLs out of the index.
+2. Verify both properties in [Google Search Console](https://search.google.com/search-console/). Submit `https://axxistravel.co.uk/sitemap.xml` to the UK property and `https://axxistravel.com/sitemap.xml` to the worldwide property. Inspect the homepage, catalogue, Umrah guide and a package with **Test live URL**. Check Google's chosen canonical after indexing. Keep preview and quote URLs out of the index.
 3. Compare UK impressions, clicks and queries by landing page in Search Console. Review the scheduled monitor for blocked crawling, incorrect canonical URLs, response times and cache status. If cached pages still overload the origin, check hPanel resource usage and origin errors before considering a second synchronised origin and health-checked failover.
 
 ### Direct delivery and optional authenticated SMTP
@@ -110,8 +111,14 @@ Submit two clearly labelled tests on Contact Us, one per enquiry type, and confi
 - For a manual restore, pause automatic deployments and run **preflight** to read the active release ID. Choose **rollback** and enter that ID in **active_release**. A changed release ID blocks a stale rollback. Verify the public site and fix or revert the offending commit before resuming automatic deployments.
 - After an interrupted run, run preflight and inspect the private snapshots if it detects differences. Avoid forcing a sync over unknown content. A lost SSH connection or a server failure can require manual recovery.
 - Each tested main build is retained for 30 days. [Site availability and recovery](https://github.com/hananqaisar-commits/Web/actions/workflows/operations.yml) archives tracked source daily at 02:41 UTC, verifies checksums and rebuilds the Hostinger ZIP in a clean directory. Archives expire after 14 days. Keep an independent backup of hosting settings, email and private credentials.
-- After launch, scheduled checks target the .co.uk site about every 15 minutes. GitHub may delay schedules. Failures or less than seven days of TLS validity open a GitHub issue. Recovery closes it. Enable GitHub notifications for issues and failed Actions runs for the operator.
+- After launch, scheduled checks target both sites about every 15 minutes. GitHub may delay schedules. Failures or less than seven days of TLS validity open a GitHub issue. Recovery closes it. Enable GitHub notifications for issues and failed Actions runs for the operator.
+
+## Search and public reading copies
+
+Run `bash deploy/build-sites.sh` with the release variables described in the workflow. Each run overwrites `dist/` and produces `output/hostinger/{uk,com}/` packages. Keep full Git history on the build runner. Sitemap dates reflect the latest commit affecting a page's source files, including shared templates and catalogue data. A restore build without Git omits dates instead of inventing timestamps.
+
+Only indexable production pages have an `index.md` alternate. The agent directory at `/llms.txt` links to the travel guides and catalogue. The public robots policy permits search and AI answers and requests no model training. These preferences depend on crawler cooperation. WebMCP search is read-only on catalogue pages and requires a compatible browser. There is no remote MCP server.
 
 ## Manual ZIP fallback
 
-Download the successful main run's `hostinger-…` artifact and unpack the **outer** GitHub archive. Verify the enclosed ZIP with `sha256sum --check SHA256SUMS`. Back up the existing website. Extract only `axxis-hostinger-website.zip` into the correct empty .co.uk web root in File Manager. Check that `index.html` and `.htaccess` are directly inside `public_html`. Verify HTTPS and the enquiry flow. A manual upload has no managed rollback snapshot. Before switching to SSH automation, preserve that site separately and prepare a clean target.
+Download the successful main run's `hostinger-…` artifact and unpack the **outer** GitHub archive. Choose the `uk/` or `com/` subfolder for the destination. In that folder verify the ZIP with `sha256sum --check SHA256SUMS`. Back up the existing website. Extract only `axxis-hostinger-website.zip` into the matching empty domain web root in File Manager. Check that `index.html` and `.htaccess` are directly inside `public_html`. Verify HTTPS and the enquiry flow. A manual upload has no managed rollback snapshot. Before switching to SSH automation, preserve that site separately and prepare a clean target.

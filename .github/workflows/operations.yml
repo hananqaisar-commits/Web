@@ -45,7 +45,9 @@ jobs:
         if: steps.site.outputs.origin != ''
         env:
           PRODUCTION_URL: ${{ steps.site.outputs.origin }}
-        run: python3 deploy/monitor.py
+        run: |
+          python3 deploy/monitor.py
+          PRODUCTION_URL=https://axxistravel.com python3 deploy/monitor.py
       - name: Open or resolve one availability incident
         if: always() && (steps.probe.outcome == 'failure' || steps.probe.outcome == 'success')
         env:
@@ -78,6 +80,7 @@ jobs:
         env:
           PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          GOOGLE_SITE_VERIFICATION_COM: ${{ vars.GOOGLE_SITE_VERIFICATION_COM }}
         run: bash deploy/backup.sh "$RUNNER_TEMP/recovery"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

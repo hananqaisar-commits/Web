@@ -1,5 +1,7 @@
 """Verify the published pages, metadata, contact destinations and crawl policy."""
 import json
+import os
+from datetime import date
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -11,10 +13,21 @@ root = Path('dist')
 robots = (root / 'robots.txt').read_text()
 urls = [elem.text for elem in ET.parse(root / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
 origin = urls[0].rstrip('/')
-assert origin.startswith('https://') and len(urls) == len(set(urls))
+assert origin == (os.getenv("PRODUCTION_URL") or "https://axxistravel.co.uk").rstrip("/") and len(urls) == len(set(urls))
 production = 'Sitemap:' in robots
 assert (f'Sitemap: {origin}/sitemap.xml' in robots) if production else ('Disallow: /\n' in robots)
 assert not production or 'Disallow: /' not in robots.splitlines()
+if production:
+    assert "Content-Signal: search=yes, ai-input=yes, ai-train=no" in robots
+    assert 'Disallow: /api/' in robots
+    guide = (root / 'llms.txt').read_text()
+    assert f"({origin}/sitemap.xml)" in guide
+    assert len(list(root.rglob("index.md"))) == len(urls)
+    if Path('.git').exists():
+        dates = ET.parse(root / 'sitemap.xml').findall('.//{*}lastmod')
+        assert len(dates) == len(urls) and all(date.fromisoformat(item.text) <= date.today() for item in dates)
+else:
+    assert not (root / 'llms.txt').exists() and not list(root.rglob("index.md"))
 assert not any('/quote/' in u or '/get-a-quote/' in u for u in urls)
 contacts = set()
 seen = set()
@@ -70,9 +83,23 @@ for page in root.rglob('*.html'):
         continue
     url = origin + '/' + str(page.relative_to(root)).removesuffix('index.html')
     assert data.landmarks == ['header', 'main', 'footer'], page
-    assert '<html lang="en-GB">' in html and 'id="content"' in html, page
+    language = 'en' if origin == 'https://axxistravel.com' else 'en-GB'
+    assert f'<html lang="{language}">' in html and 'id="content"' in html, page
     links[url] = data.links
     entities = [json.loads(item) for item in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)]
+    if production and url in urls:
+        path = urlsplit(url).path
+        assert re.findall(r'hreflang="([^"]+)" href="([^"]+)"', html) == [
+            ('en-GB', 'https://axxistravel.co.uk' + path),
+            ('en', 'https://axxistravel.com' + path),
+            ('x-default', 'https://axxistravel.com' + path)]
+        assert f'type="text/markdown" href="{url}index.md"' in html
+        markdown = page.with_suffix('.md').read_text()
+        assert markdown.startswith('# ' + data.meta['og:title'] + '\n'), page
+        assert f'({url})' in markdown and '<form' not in markdown and '/api/' not in markdown
+        assert 'Arabian meals included' not in markdown
+    else:
+        assert 'hreflang=' not in html and not page.with_suffix('.md').exists()
     if url in urls:
         title, = re.findall(r'<title>(.*?)</title>', html)
         assert unescape(title) == data.meta['og:title'] and title not in titles, page
@@ -95,8 +122,10 @@ for page in root.rglob('*.html'):
         assert url in urls and 'Axxis Travels' in data.meta['description']
         assert data.meta['og:title'] == 'Axxis Travels | Umrah Packages from the UK'
         assert f"<title>{data.meta['og:title']}</title>" in html
-        agency, = [item for item in entities if item['@type'] == 'TravelAgency']
+        agency, = [item for item in entities if item['@type'] == ['TravelAgency', 'LocalBusiness', 'Organization']]
         website, = [item for item in entities if item['@type'] == 'WebSite']
+        assert agency['address']['postalCode'] == 'IG8 9DX'
+        assert website['inLanguage'] == language
         assert website['url'] == agency['url'] == url
         assert website['name'] == agency['name'] == data.meta['og:site_name'] == 'Axxis Travels'
         assert website['alternateName'] == agency['alternateName'] == 'Axxis Travel'

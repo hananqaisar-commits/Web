@@ -11,8 +11,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZIP_DEFLATED, ZipFile
 
 DIST = Path("dist")
-ORIGIN = "https://axxistravel.co.uk"
-BUNDLE = Path("output/hostinger/axxis-hostinger-website.zip")
+UK = "https://axxistravel.co.uk"
+WORLD = "https://axxistravel.com"
+ORIGIN = os.environ.get("PRODUCTION_URL", UK).rstrip("/")
+BUNDLE = Path("output/hostinger") / ("com" if ORIGIN == WORLD else "uk") / "axxis-hostinger-website.zip"
 ENQUIRY_FILES = {"api/enquiry.php", "api/enquiry-settings.php"}
 
 
@@ -36,7 +38,7 @@ def checked_env(name, pattern):
 
 
 def production_url():
-    require(os.environ.get("PRODUCTION_URL", "").rstrip("/") == ORIGIN, f"Expected {ORIGIN}.")
+    require(ORIGIN in (UK, WORLD) and os.environ.get("PRODUCTION_URL", "").rstrip("/") == ORIGIN, "Unknown production URL.")
     return ORIGIN
 
 
@@ -64,7 +66,7 @@ def public_files():
             continue
         require(not name.startswith("assets/footer-preview/"), "Footer reference assets cannot be published.")
         allowed = re.fullmatch(
-            r"(?:[a-z0-9-]+/)*index\.html|(?:404|500|503)\.html|robots\.txt|sitemap\.xml"
+            r"(?:[a-z0-9-]+/)*index\.(?:html|md)|(?:404|500|503)\.html|(?:robots|llms)\.txt|sitemap\.xml"
             r"|assets/(?:[\w-]+/)*[\w-]+(?:\.min)?\.(?:css|js|svg|woff2|webp)|assets/(?:fonts|vendor)/[\w.-]+-LICENSE\.txt"
             r"|assets/footer-marks/(?:(?:iata|atol|abta|aito|companies-house)\.jpg|PAYREXX-LICENSE\.txt)"
             r"|assets/images/axxis-social-preview\.jpg|assets/brand/axxis-favicon\.png",
@@ -105,7 +107,8 @@ def package():
     with ZipFile(BUNDLE, "w", compression=ZIP_DEFLATED) as archive:
         for name, path in files.items():
             archive.write(path, name)
-        archive.write("deploy/hostinger.htaccess", ".htaccess")
+        rules = Path("deploy/hostinger.htaccess").read_text().replace("@ORIGIN@", origin)
+        archive.writestr(".htaccess", rules)
         if direct:
             archive.write("deploy/hostinger-api.htaccess", "api/.htaccess")
         archive.writestr("release.json", json.dumps(release_marker()) + "\n")
@@ -141,13 +144,19 @@ def smoke(origin, expected, *, restoring=False):
         "/umrah-packages/": b"catalog-page",
         "/get-a-quote/": b'id="quote-form"',
     }
+    if not restoring:
+        pages["/llms.txt"] = f"({ORIGIN}/sitemap.xml)".encode()
+        pages["/index.md"] = f"[View this page]({ORIGIN}/)".encode()
     contact_path = "/contact/"
     for path, marker in pages.items():
         headers, body = read_url(origin, path)
-        if restoring and path == "/robots.txt" and origin == "https://axxistravel.com":
-            # Pre-migration releases used their own sitemap.
-            if b"Sitemap: https://axxistravel.com/sitemap.xml" in body:
-                continue
+        if restoring and path == "/robots.txt" and origin == WORLD and b"Sitemap: https://axxistravel.co.uk/sitemap.xml" in body:
+            # Earlier .com snapshots used the UK sitemap.
+            marker = b"Sitemap: https://axxistravel.co.uk/sitemap.xml"
+        if not restoring and path.endswith("/"):
+            require(f'rel="canonical" href="{ORIGIN}{path}"'.encode() in body, f"Incorrect canonical at {path}")
+        if not restoring and path == "/sitemap.xml":
+            require(f"<loc>{ORIGIN}/</loc>".encode() in body, "Incorrect sitemap origin.")
         require(marker in body, f"{path} is missing the expected content.")
         require(headers.get("X-Content-Type-Options") == "nosniff", f"Missing nosniff at {path}")
         require(headers.get("Content-Security-Policy"), f"Missing Content Security Policy at {path}")
@@ -193,8 +202,6 @@ def smoke(origin, expected, *, restoring=False):
 
 def verify_live(expected, *, restoring=False):
     origin = production_url()
-    if os.environ.get("HOSTINGER_ROOT") == "domains/axxistravel.com/public_html":
-        origin = "https://axxistravel.com"
     # Allow one full edge cache lifetime before declaring a stale release failed.
     for attempt in range(8):
         try:

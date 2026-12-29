@@ -61,6 +61,8 @@ def publish(ssh):
     require(hashlib.sha256(BUNDLE.read_bytes()).hexdigest() == digest, "Artifact checksum mismatch.")
     expected = release_marker()
     with ZipFile(BUNDLE) as archive:
+        require(f"Sitemap: {production_url()}/sitemap.xml".encode() in archive.read("robots.txt"),
+                "Wrong domain in deployment archive.")
         require(json.loads(archive.read("release.json")) == expected, "Artifact belongs to another build.")
     identifier = f"{expected['run']}-{expected['attempt']}"
     installed = remote(ssh, "publish", identifier, digest)
@@ -74,7 +76,10 @@ def publish(ssh):
 
 
 def main(action):
-    production_url()
+    origin = production_url()
+    expected_root = "domains/" + origin.removeprefix("https://") + "/public_html"
+    require((os.environ.get("HOSTINGER_ROOT") or "domains/axxistravel.co.uk/public_html") == expected_root,
+            "The release domain and Hostinger root do not match.")
     with TemporaryDirectory() as directory:
         ssh = connection(Path(directory))
         if action == "preflight":

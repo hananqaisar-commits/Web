@@ -11,13 +11,19 @@ $pageStyles = match (true) {
 };
 ?>
 <!doctype html>
-<html lang="en-GB">
+<html lang="<?=$language?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#fbe9d7">
     <title><?=h($title)?></title>
     <link rel="canonical" href="<?=h($canonical)?>">
+    <?php if ($production && $indexable): ?>
+    <link rel="alternate" hreflang="en-GB" href="<?=h(UK_ORIGIN.$path)?>">
+    <link rel="alternate" hreflang="en" href="<?=h(GLOBAL_ORIGIN.$path)?>">
+    <link rel="alternate" hreflang="x-default" href="<?=h(GLOBAL_ORIGIN.$path)?>">
+    <link rel="alternate" type="text/markdown" href="<?=h($canonical)?>index.md">
+    <?php endif ?>
     <meta name="robots" content="<?=$production && $indexable ? 'max-image-preview:large' : 'noindex,follow'?>">
     <?php if ($home && $production && $verification): ?><meta name="google-site-verification" content="<?=h($verification)?>"><?php endif ?>
     <meta property="og:site_name" content="<?=h(SITE_NAME)?>">

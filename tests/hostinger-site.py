@@ -69,6 +69,20 @@ DocumentRoot "{web}"
                     raise
                 time.sleep(0.1)
         release.smoke(origin, release.release_marker())
+        for path in ("/", "/umrah-packages/", "/faqs/"):
+            headers, _ = release.read_url(origin, path)
+            assert '</llms.txt>' in headers['Link']
+            headers, body = release.read_url(origin, path + "index.md")
+            assert headers.get_content_type() == "text/markdown" and body.startswith(b"# ")
+            assert "noindex" in headers["X-Robots-Tag"]
+            connection = HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                connection.request("GET", path, headers={"Accept": "text/markdown"})
+                response = connection.getresponse()
+                assert response.status == 302 and response.getheader("Location") == release.ORIGIN + path + "index.md"
+            finally:
+                connection.close()
+        release.read_url(origin, "/get-a-quote/index.md", 404)
         image = "/assets/images/makkah-portrait.webp"
         digest = hashlib.sha256((web / image.lstrip("/")).read_bytes()).hexdigest()[:12]
         assert image + "?v=" + digest in (web / "index.html").read_text()
@@ -95,7 +109,7 @@ DocumentRoot "{web}"
         for path in ("/", "/umrah-packages/?stars=4"):
             connection = HTTPConnection("127.0.0.1", port, timeout=5)
             try:
-                connection.request("GET", path, headers={"Host": "www.axxistravel.co.uk"})
+                connection.request("GET", path, headers={"Host": release.ORIGIN.replace("https://", "www.")})
                 response = connection.getresponse()
                 assert response.status == 301 and response.getheader("Location") == release.ORIGIN + path
             finally:
@@ -106,7 +120,7 @@ DocumentRoot "{web}"
         for old, target in [("tours", "international-tours"), ("flight-tickets", "flights"),
                             ("visa", "visa-assistance"), ("about", "about-us"), ("quote", "get-a-quote")]:
             headers, _ = release.read_url(origin, f"/{old}?source=search", 301)
-            assert headers["Location"] == f"https://axxistravel.co.uk/{target}/?source=search", headers
+            assert headers["Location"] == f"{release.ORIGIN}/{target}/?source=search", headers
             release.read_url(origin, f"/{target}/")
         release.read_url(origin, "/.htaccess", 403)
         if (web / "api/enquiry-settings.php").exists():

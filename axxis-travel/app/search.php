@@ -1,5 +1,7 @@
 <?php
 
+const UK_ORIGIN = 'https://axxistravel.co.uk';
+const GLOBAL_ORIGIN = 'https://axxistravel.com';
 const SITE_NAME = 'Axxis Travels';
 const SITE_ALTERNATE_NAME = 'Axxis Travel';
 const HOME_SHARE_IMAGE = '/assets/images/axxis-social-preview.jpg';
@@ -9,13 +11,13 @@ const HOME_SHARE_DESCRIPTION = 'Compare Umrah packages from UK airports and requ
 function searchSettings(): array {
     $origin = rtrim(getenv('PRODUCTION_URL') ?: '', '/');
     $verification = getenv('GOOGLE_SITE_VERIFICATION') ?: '';
-    if ($origin && $origin !== 'https://axxistravel.co.uk') {
-        throw new RuntimeException('PRODUCTION_URL must be https://axxistravel.co.uk');
+    if ($origin && !in_array($origin, [UK_ORIGIN, GLOBAL_ORIGIN], true)) {
+        throw new RuntimeException('Unrecognised production domain');
     }
     if ($verification && !preg_match('/^[a-zA-Z0-9_-]{10,200}$/D', $verification)) {
         throw new RuntimeException('Set only the public Search Console verification token');
     }
-    return [$origin ?: 'https://axxistravel.co.uk', $origin !== '', $verification];
+    return [$origin ?: UK_ORIGIN, $origin !== '', $verification];
 }
 
 function pageMetadata(string $page, ?array $package, string $service, ?array $section, ?array $servicePage): array {
@@ -78,13 +80,4 @@ function packageBreadcrumbs(string $origin, array $package): array {
         $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $label, 'item' => $origin.$path];
     }
     return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
-}
-
-function publishSearch(string $origin, bool $production, array $urls): void {
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-    foreach ($urls as $url) $xml .= '  <url><loc>'.h($url).'</loc></url>'."\n";
-    publish('/sitemap.xml', $xml."</urlset>\n");
-    publish('/robots.txt', "User-agent: *\n".($production
-        ? "Disallow: /api/\nSitemap: $origin/sitemap.xml\n"
-        : "Disallow: /\n"));
 }

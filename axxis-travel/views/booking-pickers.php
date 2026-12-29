@@ -1,13 +1,13 @@
 <?php foreach ([
     'departure-picker'=>['Choose a departure airport',[''=>'Any UK airport']+array_combine($airports,$airports)],
     'destination-picker'=>['Choose a destination airport',array_combine($destinations,$destinations)],
-] as $id=>[$title,$choiceItems]): ?>
+] as $id=>[$pickerTitle,$choiceItems]): ?>
 <dialog class="booking-choice" id="<?=h($id)?>" aria-labelledby="<?=h($id)?>-title" data-lenis-prevent>
     <div class="booking-choice-header">
-        <h2 id="<?=h($id)?>-title"><?=h($title)?></h2>
+        <h2 id="<?=h($id)?>-title"><?=h($pickerTitle)?></h2>
         <button type="button" class="circle booking-choice-close" aria-label="Close <?=h($id === 'departure-picker' ? 'departure airport' : 'destination airport')?> picker" autofocus><?php icon('close')?></button>
     </div>
-    <div class="booking-choice-body booking-choice-list" role="group" aria-label="<?=h($title)?>">
+    <div class="booking-choice-body booking-choice-list" role="group" aria-label="<?=h($pickerTitle)?>">
         <?php foreach ($choiceItems as $value=>$label): ?>
             <button type="button" data-value="<?=h($value)?>" aria-pressed="false">
                 <span><?=h($label)?></span><?php icon('check')?>

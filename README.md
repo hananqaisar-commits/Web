@@ -41,7 +41,7 @@ The existing restricted PHP LAN preview uses [index.php](axxis-travel/index.php)
 
 ## Launch on your .co.uk domain
 
-GitHub Actions tests pull requests into `main` and pushes to `main`. It packages the live catalogue for `https://axxistravel.co.uk`. The default WhatsApp number comes from `content/site.json`. The server routes booking support to the support inbox and other forms to the general inbox. Email address links lead to the contact form.
+GitHub Actions tests pull requests into `main` and pushes to `main`. It creates separately verified UK and worldwide builds for `https://axxistravel.co.uk` and `https://axxistravel.com`. The default WhatsApp number comes from `content/site.json`. The server routes booking support to the support inbox and other forms to the general inbox. Email address links lead to the contact form.
 
 Use **Actions → Axxis Travels CI and Hostinger** to check the connection, deploy or roll back. Automatic deployment is opt-in after the first verified release. Follow the [Hostinger deployment guide](docs/deployment.md) for setup, backup and recovery.
 

@@ -97,7 +97,23 @@ async function run() {
                 const url = await handoff(social);
                 assert.equal(url.pathname, '/' + (process.env.PUBLIC_WHATSAPP || require('../content/site.json').whatsapp));
             }
+            if (width === 390) {
+                await page.addInitScript(() => {
+                    Object.defineProperty(document, 'modelContext', {
+                        value: {registerTool(tool) { window.testTool = tool; }}
+                    });
+                });
+            }
             await page.goto(site + '/umrah-packages/');
+            if (width === 390) {
+                const offers = await page.evaluate(async () => {
+                    const result = await window.testTool.execute({airport: 'Manchester', nights: 7, stars: 4});
+                    return JSON.parse(result.content[0].text);
+                });
+                assert.equal(offers.length, 1);
+                assert.equal(offers[0].url, site + '/package/airport-manchester-4star-7n/');
+                assert.ok(offers[0].price.includes('£'));
+            }
             await page.waitForFunction((count) =>
                 document.querySelector('.catalog-count')?.textContent.includes('1–8 of ' + count), active.length);
             if (mobile) await page.getByRole('button', { name: 'Search & filters' }).tap();

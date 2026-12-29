@@ -346,5 +346,39 @@
         transition?.progress(1);
         watchCards(true);
     });
+    // Optional WebMCP search uses only published cards, never form data or saved preferences.
+    async function registerPackageSearch() {
+        const context = document.modelContext || navigator.modelContext;
+        if (!context?.registerTool || !cards.length || grid.querySelector('.sample-badge')) return;
+        await context.registerTool({
+            name: 'search_umrah_packages',
+            description: 'Search the current Axxis Travels catalogue by airport, nights or hotel stars. Prices are starting prices, not confirmed availability.',
+            annotations: { readOnlyHint: true },
+            inputSchema: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                    airport: { type: 'string', maxLength: 70, description: 'Departure city or airport' },
+                    nights: { type: 'integer', enum: [7, 10, 14] },
+                    stars: { type: 'integer', enum: [3, 4, 5] },
+                },
+            },
+            async execute({ airport = '', nights, stars }) {
+                const matches = matchingCards({
+                    q: String(airport).slice(0, 70),
+                    nights: String(nights ?? ''),
+                    stars: String(stars ?? ''),
+                    sort: 'price-asc',
+                });
+                const offers = matches.map(card => ({
+                    title: card.querySelector('.card-copy strong').textContent,
+                    price: card.querySelector('.card-bottom b').textContent,
+                    url: location.origin + '/package/' + card.dataset.packageId + '/',
+                }));
+                return { content: [{ type: 'text', text: JSON.stringify(offers) }] };
+            },
+        });
+    }
+    registerPackageSearch().catch(() => {}); // Experimental browser support must not block normal search.
     render();
 })();

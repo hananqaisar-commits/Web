@@ -19,6 +19,7 @@ require SOURCE.'/app/assets.php';
 require SOURCE.'/app/content.php';
 require SOURCE.'/app/output.php';
 require SOURCE.'/app/search.php';
+require SOURCE.'/app/crawlers.php';
 require SOURCE.'/views/components.php';
 require SOURCE.'/views/forms.php';
 
@@ -29,6 +30,7 @@ $inventory = loadPackages($cfg['show_samples']);
 require SOURCE.'/app/contact-links.php';
 
 [$origin, $production, $verification] = searchSettings();
+$language = $origin === GLOBAL_ORIGIN ? 'en' : 'en-GB';
 prepareOutput();
 publishAssets($inventory);
 
@@ -39,12 +41,17 @@ if ($production) {
     ], true).";\n");
 }
 $agency = array_filter([
-    '@context' => 'https://schema.org', '@type' => 'TravelAgency',
+    '@context' => 'https://schema.org', '@type' => ['TravelAgency', 'LocalBusiness', 'Organization'],
     '@id' => $origin.'/#agency', 'name' => SITE_NAME, 'url' => $origin.'/',
     'alternateName' => SITE_ALTERNATE_NAME, 'legalName' => 'Axxis Travel Ltd',
     'logo' => $origin.'/assets/brand/axxis-travels-burgundy.svg',
     'image' => $origin.HOME_SHARE_IMAGE,
     'description' => 'UK travel agency arranging Umrah packages, flights, hotel stays, transfers and international holidays.',
+    'address' => [
+        '@type' => 'PostalAddress', 'streetAddress' => 'Maywood, Woodford New Road',
+        'addressLocality' => 'Woodford Green', 'addressRegion' => 'England',
+        'postalCode' => 'IG8 9DX', 'addressCountry' => 'GB',
+    ],
     'identifier' => ['@type' => 'PropertyValue', 'propertyID' => 'Companies House', 'value' => '17582867'],
     'contactPoint' => $supportEmail ? [
         '@type' => 'ContactPoint', 'contactType' => 'customer support',
@@ -57,7 +64,7 @@ $website = [
     '@context' => 'https://schema.org', '@type' => 'WebSite',
     '@id' => $origin.'/#website', 'url' => $origin.'/',
     'name' => SITE_NAME, 'alternateName' => SITE_ALTERNATE_NAME,
-    'inLanguage' => 'en-GB', 'publisher' => ['@id' => $agency['@id']],
+    'inLanguage' => $language, 'publisher' => ['@id' => $agency['@id']],
 ];
 $urls = [];
 $pageCount = 0;
@@ -79,11 +86,17 @@ foreach (siteRoutes($inventory) as $path => $route) {
     $canonical = $origin.$path;
     $indexable = $page !== 'Get a Quote' && !in_array($page, $policies, true)
         && empty($package['sample']) && (!$catalogSection || $packages);
-    if ($indexable) $urls[] = $canonical;
     [$title, $description, $shareImage] = pageMetadata($page, $package, $enquiryService, $catalogSection, $servicePage);
     ob_start();
     require SOURCE.'/views/layout.php';
-    publish(str_ends_with($path, '/') ? $path.'index.html' : $path, ob_get_clean());
+    $html = ob_get_clean();
+    publish($path.'index.html', $html);
+    if ($indexable) {
+        $urls[$canonical] = ['title' => $title, 'date' => $production ? pageChanged($page, $catalogSection, $servicePage) : null];
+        if ($production) {
+            publish($path.'index.md', pageMarkdown($canonical, $title, $description, $html, $packages, $package, $faqTopics, $page));
+        }
+    }
     $pageCount++;
 }
 
