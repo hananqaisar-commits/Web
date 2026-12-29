@@ -109,8 +109,11 @@ async function run() {
             assert.equal(await results.count(), 1);
             assert.equal(await results.first().getAttribute('data-price'), '735');
             const actions = results.first().locator('.package-card-actions');
-            const likeBounds = await actions.locator('.package-like').boundingBox();
-            const whatsappBounds = await actions.locator('.package-whatsapp-icon').boundingBox();
+            // Measure both controls in the same frame while filtered cards are moving.
+            const [likeBounds, whatsappBounds] = await actions.evaluate(row =>
+                ['.package-like', '.package-whatsapp-icon'].map(selector =>
+                    row.querySelector(selector).getBoundingClientRect().toJSON()));
+            assert(likeBounds.width > 0 && whatsappBounds.width > 0);
             assert(likeBounds && whatsappBounds && likeBounds.x + likeBounds.width <= whatsappBounds.x);
             assert(Math.abs(likeBounds.y + likeBounds.height / 2 - whatsappBounds.y - whatsappBounds.height / 2) < 1);
             const details = results.first().locator('details');
