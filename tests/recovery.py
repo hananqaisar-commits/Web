@@ -64,6 +64,13 @@ with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, HOSTINGER_R
         hostinger.publish(local)
         smoke.assert_called_once_with(release.release_marker())
     assert index.stat().st_mode & 0o004 and index.read_text() == "Site 100"
+    with patch.dict(os.environ, HOSTINGER_ROOT="domains/axxistravel.com/public_html"):
+        global_site = Path(home) / os.environ["HOSTINGER_ROOT"]
+        global_site.mkdir(parents=True)
+        with patch.object(hostinger, "verify_live"):
+            hostinger.publish(local)
+        assert (global_site / "index.html").read_text() == "Site 100"
+        assert (Path(home) / ".axxis-travel/active").read_text().split()[2] == os.environ["HOSTINGER_ROOT"]
     rejected("rollback", "100-1")
     (live / "manual.txt").write_text("keep")
     rejected("preflight")

@@ -144,6 +144,10 @@ def smoke(origin, expected, *, restoring=False):
     contact_path = "/contact/"
     for path, marker in pages.items():
         headers, body = read_url(origin, path)
+        if restoring and path == "/robots.txt" and origin == "https://axxistravel.com":
+            # Pre-migration releases used their own sitemap.
+            if b"Sitemap: https://axxistravel.com/sitemap.xml" in body:
+                continue
         require(marker in body, f"{path} is missing the expected content.")
         require(headers.get("X-Content-Type-Options") == "nosniff", f"Missing nosniff at {path}")
         require(headers.get("Content-Security-Policy"), f"Missing Content Security Policy at {path}")
@@ -189,6 +193,8 @@ def smoke(origin, expected, *, restoring=False):
 
 def verify_live(expected, *, restoring=False):
     origin = production_url()
+    if os.environ.get("HOSTINGER_ROOT") == "domains/axxistravel.com/public_html":
+        origin = "https://axxistravel.com"
     # Allow one full edge cache lifetime before declaring a stale release failed.
     for attempt in range(8):
         try:

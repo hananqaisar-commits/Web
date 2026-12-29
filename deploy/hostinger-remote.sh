@@ -9,12 +9,12 @@ digest=${4:-}
 fail() { echo "$*" >&2; exit 1; }
 valid_id() { [[ $1 =~ ^[0-9]+-[0-9]+$ ]]; }
 case "$root" in
-    domains/axxistravel.co.uk/public_html) ;;
+    domains/axxistravel.co.uk/public_html) state="$HOME/.axxis-travel-uk" ;;
+    domains/axxistravel.com/public_html) state="$HOME/.axxis-travel" ;;
     *) fail 'Unexpected Hostinger web root.' ;;
 esac
 live="$HOME/$root"
-state="$HOME/.axxis-travel-uk"
-[[ -d "$live" && "$(realpath "$live")" == "$(realpath "$HOME")/$root" ]] || fail 'Check the real .co.uk web root in hPanel. Symlinks are not supported.'
+[[ -d "$live" && "$(realpath "$live")" == "$(realpath "$HOME")/$root" ]] || fail 'Check the real domain web root in hPanel. Symlinks are not supported.'
 for tool in rsync flock unzip sha256sum mktemp; do
     command -v "$tool" >/dev/null || fail "Missing on hosting account: $tool"
 done

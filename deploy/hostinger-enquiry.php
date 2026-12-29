@@ -219,7 +219,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     respond(405);
 }
-if (($_SERVER['HTTP_ORIGIN'] ?? '') !== $settings['origin']
+$host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+$expectedOrigin = match ($host) {
+    'axxistravel.com' => 'https://axxistravel.com',
+    'axxistravel.co.uk' => $settings['origin'],
+    default => null,
+};
+if (!$expectedOrigin || ($_SERVER['HTTP_ORIGIN'] ?? '') !== $expectedOrigin
     || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') respond(403);
 if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') respond(415);
 $limit = 16384;

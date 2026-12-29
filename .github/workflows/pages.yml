@@ -13,6 +13,12 @@ on:
         options: [check, preflight, deploy, rollback]
         default: check
         required: true
+      target:
+        description: Hostinger site (choose a single site for rollback)
+        type: choice
+        options: [both, uk, com]
+        default: both
+        required: true
       active_release:
         description: For rollback only, enter the CURRENT release ID (run-attempt)
         type: string
@@ -204,13 +210,28 @@ jobs:
           HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
           HOSTINGER_FINGERPRINT: ${{ secrets.HOSTINGER_FINGERPRINT }}
           HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
-          HOSTINGER_ROOT: ${{ vars.HOSTINGER_ROOT }}
+          TARGET: ${{ inputs.target || 'both' }}
           RELEASE_SHA256: ${{ needs.verify.outputs.sha256 }}
           BUILD_ATTEMPT: ${{ needs.verify.outputs.attempt }}
           ACTIVE_RELEASE: ${{ inputs.active_release }}
         run: |
-          case "$OPERATION" in
-            deploy) python3 deploy/hostinger.py publish ;;
-            preflight|rollback) python3 deploy/hostinger.py "$OPERATION" ;;
+          set -euo pipefail
+          case "$TARGET" in
+            uk) sites=(axxistravel.co.uk) ;;
+            com) sites=(axxistravel.com) ;;
+            both) sites=(axxistravel.co.uk axxistravel.com) ;;
             *) exit 1 ;;
           esac
+          if [[ "$OPERATION" == rollback && "$TARGET" == both ]]; then
+            echo "Select one domain for rollback."
+            exit 1
+          fi
+          for site in "${sites[@]}"; do
+            echo "Checking $site"
+            export HOSTINGER_ROOT="domains/$site/public_html"
+            case "$OPERATION" in
+              deploy) python3 deploy/hostinger.py publish ;;
+              preflight|rollback) python3 deploy/hostinger.py "$OPERATION" ;;
+              *) exit 1 ;;
+            esac
+          done

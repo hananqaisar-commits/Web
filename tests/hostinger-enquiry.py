@@ -29,11 +29,11 @@ with TemporaryDirectory() as tmp:
     server = subprocess.Popen(["php", "-d", f"sendmail_path={sendmail}", "-S", f"127.0.0.1:{port}", "-t", str(api.parent)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
-    def request(data=None, *, method="POST", origin="https://axxistravel.co.uk"):
+    def request(data=None, *, method="POST", origin="https://axxistravel.co.uk", host="axxistravel.co.uk"):
         connection = HTTPConnection("127.0.0.1", port, timeout=5)
         try:
             connection.request(method, "/api/enquiry.php", None if data is None else json.dumps(data),
-                               {"Origin": origin, "Content-Type": "application/json"})
+                               {"Host": host, "Origin": origin, "Content-Type": "application/json"})
             response = connection.getresponse()
             assert response.getheader("Cache-Control") == "no-store"
             return response.status, json.loads(response.read())["status"] == "accepted"
@@ -45,6 +45,9 @@ with TemporaryDirectory() as tmp:
     try:
         subprocess.run(["curl", "--silent", "--retry", "4", "--retry-connrefused", "--retry-delay", "1",
                         "--output", "/dev/null", f"http://127.0.0.1:{port}/api/enquiry.php"], check=True)
+        assert request(message, host="axxistravel.com") == (403, False)
+        assert request(message, origin="https://axxistravel.com") == (403, False)
+        assert request({}, host="axxistravel.com", origin="https://axxistravel.com") == (422, False)
         assert request(method="GET") == (405, False)
         assert request(message, origin="https://example.invalid") == (403, False)
         assert request({**message, "consent": "0"}) == (422, False)

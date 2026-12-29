@@ -5,9 +5,9 @@ The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflo
 ## 1. Check the hosting account
 
 1. Open **Websites → axxistravel.co.uk → Manage site**. Confirm this is a PHP/HTML web hosting site with File Manager access. Check [SSH Access](https://www.hostinger.com/support/1583645-how-to-enable-ssh-access-in-hostinger/) under **Advanced**. If the plan lacks SSH, use the ZIP procedure below.
-2. Under **FTP Accounts** check the [document root](https://www.hostinger.com/support/1583494-what-is-the-path-to-your-website-s-root-home-directory-and-how-to-change-it-in-hostinger/). The default target is `~/domains/axxistravel.co.uk/public_html`. Only the domain-specific UK root is accepted. It refuses symlinks. A Website Builder project needs a compatible hosting target before this workflow can publish.
+2. Under **FTP Accounts** check the [document root](https://www.hostinger.com/support/1583494-what-is-the-path-to-your-website-s-root-home-directory-and-how-to-change-it-in-hostinger/). The default target is `~/domains/axxistravel.co.uk/public_html`. The worldwide target is `~/domains/axxistravel.com/public_html`. Only these two roots are accepted. It refuses symlinks. A Website Builder project needs a compatible hosting target before this workflow can publish.
 3. Save a separate, verified backup of the old site and any database before cutover. The first release preserves `.well-known` and backs up the exact known Hostinger placeholder before replacement. Other site files block deployment. If files exist, the workflow stops. Review the old site with the owner before moving it outside the public folder. Leave mailboxes, MX, SPF, DKIM and DMARC alone.
-4. Confirm that the domain points to this web hosting account, HTTPS works and hPanel forces HTTPS. The .co.uk apex must serve the site directly. Keep any www or .com redirects in hPanel. Configure them separately only after confirming the client's preferred destination and testing HTTPS on each hostname.
+4. Confirm that the domain points to this web hosting account, HTTPS works and hPanel forces HTTPS. The .co.uk apex must serve the site directly. Keep both apex domains independent. Each www hostname redirects to its own apex.
 5. Review the [launch checklist](launch-review.md), contact address, prices and legal drafts before publishing.
 
 ## 2. Set up a dedicated SSH key
@@ -38,7 +38,7 @@ With GitHub CLI you can store the private key directly without printing it.
 gh secret set HOSTINGER_SSH_KEY --env production --repo hananqaisar-commits/Web < "$HOME/.ssh/axxis-hostinger-ci/deploy"
 ```
 
-Leave `HOSTINGER_ROOT` unset for the UK deployment. The runner checks the host fingerprint before it authenticates. For a mismatch, verify the new fingerprint directly with Hostinger before updating the secret.
+Select **both** for a shared release. The workflow verifies the UK site before publishing the same ZIP worldwide. Select **uk** or **com** for a single site or rollback. Each has independent snapshots and a private sibling `.axxis-mail` folder. Configure SMTP separately for each site. The UK address is canonical for identical content on both domains. A failure on the second site does not roll back the first. The runner checks the host fingerprint before it authenticates. For a mismatch, verify the new fingerprint directly with Hostinger before updating the secret.
 
 ## 3. Check and publish
 
