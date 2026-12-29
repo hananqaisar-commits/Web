@@ -121,6 +121,15 @@ async function run() {
             assert.match(await details.innerText(), /7 nights in Makkah.*7 nights in Madinah/);
             assert.match(await details.innerText(), /Return flights included/);
 
+            await page.goto(site + '/ramadan-umrah-packages/');
+            const ramadan = active.filter(offer => offer.group === 'ramadan');
+            assert.equal(ramadan.length, 9);
+            assert.equal(await results.count(), ramadan.length);
+            assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true);
+            await page.goto(site + '/ramadan-umrah-packages/?stars=5&nights=14');
+            await page.waitForFunction(() => document.querySelector('.catalog-count')?.textContent.includes('1–1 of 1'));
+            assert.equal(await results.first().getAttribute('data-price'), '1299');
+
             await page.goto(site + '/umrah-and-holiday/?stopover=Cairo&stars=3&nights=14');
             await page.waitForFunction(() => document.querySelector('.catalog-count')?.textContent.includes('1–1 of 1'));
             assert.equal(await results.first().getAttribute('data-price'), '1060');
@@ -143,18 +152,26 @@ async function run() {
             await form.locator('[name=consent]').check();
             const submit = form.getByRole('button', {name:'Submit Query'});
             assert.equal(await form.locator('button[type=submit]').count(), 1);
-            const enquiry = await handoff(submit);
-            const message = enquiry.searchParams.get('text');
-            assert.match(message, /Umrah quote request/);
-            assert.match(message, /Manchester[\s\S]*October[\s\S]*Test Traveller/);
-            assert.match(message, /traveller@example.invalid/);
+            let enquiry;
+            await page.route('**/api/enquiry.php', route => {
+                enquiry = route.request().postDataJSON();
+                return route.fulfill({status: 202, json: {status: 'accepted'}});
+            });
+            await submit.click();
+            await page.locator('dialog.enquiry-toast').waitFor();
+            assert.equal(enquiry.topic, 'Airport Quote');
+            assert.equal(enquiry.airport, 'Manchester');
+            assert.equal(enquiry.month, 'October');
+            assert.equal(enquiry.name, 'Test Traveller');
+            assert.equal(enquiry.email, 'traveller@example.invalid');
+            assert.equal(context.pages().length, 1);
             await page.goto(site + '/contact/?channel=support#contact-message');
             assert.equal(await page.locator('[name=topic]').inputValue(), 'Booking Support');
             assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
             assert.deepEqual(errors, []);
             await context.close();
-            console.log('Catalogue, registration and WhatsApp airport handoff passed at', width);
+            console.log('Catalogue, registration and simulated airport email passed at', width);
         }
     } finally {
         await browser.close();

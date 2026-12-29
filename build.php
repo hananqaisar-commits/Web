@@ -32,14 +32,10 @@ require SOURCE.'/app/contact-links.php';
 prepareOutput();
 publishAssets($inventory);
 
-$cloudDelivery = getenv('WHATSAPP_CLOUD_DELIVERY') === 'true';
-if ($production && $cloudDelivery) {
-    if (!preg_match('~^https://wa\.me/([1-9][0-9]{6,14})$~D', $whatsappUrl, $match)) {
-        throw new RuntimeException('Set a numeric WhatsApp destination for enquiries.');
-    }
+if ($production) {
     publish('/api/enquiry.php', file_get_contents(__DIR__.'/deploy/hostinger-enquiry.php'));
     publish('/api/enquiry-settings.php', '<?php return '.var_export([
-        'origin' => $origin, 'recipient' => $match[1],
+        'origin' => $origin, 'info' => $email, 'support' => $supportEmail,
     ], true).";\n");
 }
 $agency = array_filter([

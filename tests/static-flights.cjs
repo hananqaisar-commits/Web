@@ -1,8 +1,7 @@
-// Test the generated site against simulated receipts. Never contact a real provider.
+// Test the generated site against simulated email acceptance. Never contact a real provider.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
-const receipt = 'b'.repeat(64);
 
 (async () => {
     const browser = await chromium.launch({executablePath: process.env.CHROMIUM_BIN || undefined});
@@ -15,14 +14,14 @@ const receipt = 'b'.repeat(64);
             page.on('pageerror', e => errors.push(e.message));
             page.on('popup', () => errors.push('Unexpected popup'));
             await page.addInitScript(() => localStorage.setItem('axxis-cookie-notice-v1', Date.now()));
-            await page.route('**/*', route => {
+            await page.route('**/*', async route => {
                 const url = new URL(route.request().url());
                 if (url.origin !== site) return route.abort();
                 if (url.pathname !== '/api/enquiry.php') return route.continue();
                 const data = route.request().postDataJSON();
                 requests.push(data);
-                if (data.receipt) return route.fulfill({status: 200, json: {status: 'delivered'}});
-                return route.fulfill({status: 202, json: {status: 'pending', receipt}});
+                await new Promise(resolve => setTimeout(resolve, 450));
+                return route.fulfill({status: 202, json: {status: 'accepted'}});
             });
             await page.goto(site + '/flights/');
             await page.evaluate(() => document.fonts.ready);
@@ -103,8 +102,7 @@ const receipt = 'b'.repeat(64);
             await dialog.waitFor();
             assert.equal(await dialog.locator('bdi').textContent(), name);
             assert.equal(await dialog.locator('bdi *').count(), 0);
-            assert.equal(requests.length, 2);
-            assert.deepEqual(requests[1], {receipt});
+            assert.equal(requests.length, 1);
             assert.equal(requests[0].topic, 'Flights');
             assert.equal(requests[0].trip, 'Multi-city');
             assert.equal(requests[0].destination2, 'Dubai');

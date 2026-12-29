@@ -40,7 +40,7 @@ def connection(directory):
 
 
 def remote(ssh, action, identifier="", digest=""):
-    root = os.environ.get("HOSTINGER_ROOT") or "domains/axxistravel.com/public_html"
+    root = os.environ.get("HOSTINGER_ROOT") or "domains/axxistravel.co.uk/public_html"
     command = shlex.join(["bash", "-c", REMOTE.read_text(), "axxis", action, root, identifier, digest])
     with (BUNDLE if action == "publish" else Path(os.devnull)).open("rb") as data:
         result = subprocess.run([*ssh, command], stdin=data, stdout=subprocess.PIPE, check=True, timeout=180)

@@ -14,7 +14,8 @@
 *.p12
 *.pfx
 /.ssh/
-/.axxis-mail/
+.axxis-mail/
+smtp-password
 .axxis-whatsapp/
 /id_ed25519*
 /id_rsa*

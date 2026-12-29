@@ -178,7 +178,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await p.fill('[name=message]', 'Test message');
                 await p.check('[name=consent]');
                 await submit.scrollIntoViewIfNeeded();
-                await p.route('**/api/enquiry.php', route => route.fulfill({status:200, json:{status:'delivered'}}));
+                await p.route('**/api/enquiry.php', route => route.fulfill({status:202, json:{status:'accepted'}}));
                 const submitScroll = await scrollPosition();
                 await activate();
                 await p.locator('.enquiry-toast[open]').waitFor();

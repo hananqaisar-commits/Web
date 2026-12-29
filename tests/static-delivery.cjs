@@ -7,7 +7,7 @@ const { join } = require('node:path');
 const assert = require('node:assert/strict');
 const tmp = mkdtempSync(join(tmpdir(), 'axxis-static-'));
 const origin = 'https://preview.example.invalid';
-const settings = { WHATSAPP_CLOUD_DELIVERY: 'true', PUBLIC_EMAIL: 'inbox@example.invalid', PUBLIC_WHATSAPP: '447700900123' };
+const settings = { PUBLIC_EMAIL: 'inbox@example.invalid', PUBLIC_WHATSAPP: '447700900123' };
 function gate() {
     let release;
     const ready = new Promise((resolve) => { release = resolve; });
@@ -60,15 +60,11 @@ function build(env) {
             if (url.origin !== origin) return route.abort();
             if (url.pathname === '/api/enquiry.php') {
                 const payload = route.request().postDataJSON();
-                if (payload.receipt) {
-                    assert.deepEqual(payload, {receipt:'a'.repeat(64)});
-                    return route.fulfill({status:200, json:{status:'delivered'}});
-                }
                 assert.equal(payload.email, 'qa@example.invalid');
                 assert.equal(payload.topic, 'Contact Us');
                 sent++;
                 if (delayedResponse) await delayedResponse.ready;
-                return route.fulfill({ status: sent === 1 ? 502 : 202, json: { status:'pending', receipt:'a'.repeat(64) } });
+                return route.fulfill({ status: sent === 1 ? 502 : 202, json: { status:sent === 1 ? 'unconfirmed' : 'accepted' } });
             }
             if (delayedScript && url.pathname === '/assets/site.js') await delayedScript.ready;
             const file = join(tmp, 'dist', url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');

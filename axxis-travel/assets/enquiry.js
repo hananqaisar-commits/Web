@@ -110,47 +110,6 @@
         if (!invalidField || !showValidation()) status.textContent = '';
     });
 
-    function whatsappMessage(data) {
-        const titles = {
-            'Contact Us': 'General enquiry',
-            'Booking Support': 'Booking Support',
-            'Airport Quote': 'Umrah quote request',
-            Umrah: 'Umrah quote request',
-        };
-        const heading = titles[data.topic] || data.topic + ' enquiry';
-        const lines = ['*' + heading + '*', '', 'Hello Axxis Travels,'];
-        if (data.airport || data.destination) lines.push('Please send me a quote based on the details below.');
-        const row = (label, value) => {
-            if (value?.trim()) lines.push('*' + label + ':* ' + value.trim());
-        };
-        const section = (label, values) => {
-            if (!values.some(([, value]) => value?.trim())) return;
-            lines.push('', '*' + label + '*');
-            for (const [key, value] of values) row(key, value);
-        };
-        section('Travel details', [
-            ['Trip type', data.trip], ['Cabin class', data.cabin], ['Preferred airline', data.airline],
-            ['Package', data.itinerary], ['Reference', data.package], ['Category', data.category],
-            ['Departure country', data.country], ['Departure airport', data.airport],
-            ['Destination airport', data.destination], ['Travel month', data.month],
-            ['Travel date', data.date && new Date(data.date + 'T00:00:00Z').toLocaleDateString('en-GB', {
-                day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-            })],
-            ['Return date', data.returnDate], ['Preferred dates', data.dates], ['Duration', data.days && data.days + ' days'],
-            ['Travellers', data.persons], ['Adults', data.adults], ['Children', data.children], ['Infants', data.infants],
-            ['Nights in Makkah', data.makkah], ['Nights in Madinah', data.madinah],
-            ['Hotel', data.hotel], ['Room', data.room], ['Visa assistance', data.visa], ['Transport', data.transport],
-            ['Services', data.services], [data.country ? 'Budget per person' : 'Budget', data.budget && '£' + data.budget],
-        ]);
-        for (let n = 2; data['airport' + n]; n++) {
-            row('Flight ' + n, data['airport' + n] + ' → ' + data['destination' + n] + ' · ' + data['date' + n]);
-        }
-        section('Contact details', [['Name', data.name], ['Phone', data.phone], ['Email', data.email]]);
-        if (data.message?.trim()) lines.push('', '*Message*', data.message.trim());
-        lines.push('', 'Thank you.');
-        return lines.join('\n');
-    }
-
     async function send(data, signal) {
         const response = await fetch(form.action, {
             method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -160,11 +119,7 @@
         if (response.status === 422) throw new Error('invalid');
         if (!response.ok) throw new Error('unconfirmed');
         const result = await response.json();
-        if (response.status === 200 && result.status === 'delivered') return null;
-        if (response.status !== 202 || result.status !== 'pending' || !/^[a-f0-9]{64}$/.test(result.receipt)) {
-            throw new Error('unconfirmed');
-        }
-        return result.receipt;
+        if (response.status !== 202 || result.status !== 'accepted') throw new Error('unconfirmed');
     }
 
     form.noValidate = true;
@@ -178,19 +133,6 @@
             status.textContent = 'You’re offline. Your details are still here. Reconnect and try again.';
             return;
         }
-        if (feedback.hasAttribute('data-whatsapp')) {
-            if (!feedback.dataset.whatsapp) {
-                status.textContent = 'Online enquiries are unavailable. Please contact our team directly.';
-                return;
-            }
-            const url = new URL(feedback.dataset.whatsapp);
-            url.searchParams.set('text', whatsappMessage(data));
-            const handoff = whatsappHandoff(url);
-            status.textContent = 'Review your enquiry in WhatsApp and tap Send.';
-            if (handoff.target === '_blank') window.open(handoff.href, '_blank', 'noopener,noreferrer');
-            else location.assign(handoff.href);
-            return;
-        }
         pending = true;
         editedDuringSend = false;
         spinner.hidden = false;
@@ -201,12 +143,7 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 45000);
         try {
-            // A provider acknowledgement is not proof of delivery. Poll only with the opaque receipt.
-            let receipt = await send(data, controller.signal);
-            for (let wait = 1000; receipt; wait = Math.min(4000, wait + 500)) {
-                await new Promise(resolve => setTimeout(resolve, wait));
-                receipt = await send({receipt}, controller.signal);
-            }
+            await send(data, controller.signal);
             if (!editedDuringSend) button.setAttribute('data-sent', '');
             status.textContent = editedDuringSend ? 'Request received. Your later edits were not included.' : 'Your request has been received.';
             card.querySelector('bdi').textContent = data.name.trim();

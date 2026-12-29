@@ -60,10 +60,10 @@ jobs:
       artifact: ${{ steps.package.outputs.artifact }}
       attempt: ${{ steps.package.outputs.attempt }}
     env:
-      SHOW_SAMPLES: '0'
-      PRODUCTION_URL: https://axxistravel.com
+      SHOW_SAMPLES: "0"
+      PRODUCTION_URL: https://axxistravel.co.uk
       PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
-      PUBLIC_TURNSTILE_SITE_KEY: ''
+      PUBLIC_TURNSTILE_SITE_KEY: ""
       GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,11 +71,11 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: '8.4'
+          php-version: "8.4"
           coverage: none
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
       - name: Lint source and validate locked dependencies
         run: |
@@ -135,15 +135,15 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: '8.4'
+          php-version: "8.4"
           coverage: none
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
       - name: Test enquiry fallbacks and isolated demo fixtures
         env:
-          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_SEND_METRICS: "false"
         run: |
           npm ci --ignore-scripts --no-audit
           node tests/static-mail.mjs
@@ -175,9 +175,9 @@ jobs:
       cancel-in-progress: false
     environment:
       name: production
-      url: ${{ inputs.operation != 'preflight' && 'https://axxistravel.com' || '' }}
+      url: ${{ inputs.operation != 'preflight' && 'https://axxistravel.co.uk' || '' }}
     env:
-      PRODUCTION_URL: https://axxistravel.com
+      PRODUCTION_URL: https://axxistravel.co.uk
       OPERATION: ${{ inputs.operation || 'deploy' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

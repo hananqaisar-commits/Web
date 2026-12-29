@@ -2851,5 +2851,284 @@
             "destination": "Cairo",
             "nights": 4
         }
+    },
+    {
+        "id": "ramadan-3star-7n",
+        "title": "3-star 7-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "tower",
+        "airport": null,
+        "price": 939,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "ramadan-3star-10n",
+        "title": "3-star 10-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "courtyard",
+        "airport": null,
+        "price": 830,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "ramadan-3star-14n",
+        "title": "3-star 14-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 3,
+        "party_size": null,
+        "photo": "madinah-arches",
+        "airport": null,
+        "price": 805,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 3
+            },
+            "madinah": {
+                "stars": 3
+            }
+        }
+    },
+    {
+        "id": "ramadan-4star-7n",
+        "title": "4-star 7-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "kaaba-day",
+        "airport": null,
+        "price": 1064,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "ramadan-4star-10n",
+        "title": "4-star 10-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "evening",
+        "airport": null,
+        "price": 955,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "ramadan-4star-14n",
+        "title": "4-star 14-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 4,
+        "party_size": null,
+        "photo": "makkah-sm",
+        "airport": null,
+        "price": 960,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 4
+            },
+            "madinah": {
+                "stars": 4
+            }
+        }
+    },
+    {
+        "id": "ramadan-5star-7n",
+        "title": "5-star 7-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "hotels",
+        "airport": null,
+        "price": 1264,
+        "price_basis": "per_person",
+        "nights": 7,
+        "makkah": 4,
+        "madinah": 3,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "ramadan-5star-10n",
+        "title": "5-star 10-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "kaaba-detail",
+        "airport": null,
+        "price": 1155,
+        "price_basis": "per_person",
+        "nights": 10,
+        "makkah": 6,
+        "madinah": 4,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
+    },
+    {
+        "id": "ramadan-5star-14n",
+        "title": "5-star 14-night Ramadan Umrah",
+        "category": "Ramadan",
+        "hotel_stars": 5,
+        "party_size": null,
+        "photo": "madinah",
+        "airport": null,
+        "price": 1299,
+        "price_basis": "per_person",
+        "nights": 14,
+        "makkah": 8,
+        "madinah": 6,
+        "inclusions": [
+            "document_guide",
+            "transport",
+            "visa",
+            "return_flights"
+        ],
+        "details": "Ask us to confirm your Ramadan travel dates, UK departure airport and hotel availability.",
+        "sample": false,
+        "group": "ramadan",
+        "hotels": {
+            "makkah": {
+                "stars": 5
+            },
+            "madinah": {
+                "stars": 5
+            }
+        }
     }
 ]

@@ -81,11 +81,11 @@
         <h2 id="ramadan-heading">Ramadan <em>Special</em> Offers</h2>
         <div class="ramadan-cards">
             <?php foreach (['kaaba-evening' => 'Ramadan', 'madinah-dawn' => 'Last 10 Nights'] as $photo => $period): ?>
-                <a class="ramadan-offer" href="<?=h(quoteUrl(['category' => $period === 'Ramadan' ? 'Ramadan Umrah' : 'Last 10 Nights of Ramadan']))?>">
+                <a class="ramadan-offer" href="<?=h($period === 'Ramadan' ? linkpage('Ramadan Umrah Packages') : quoteUrl(['category' => 'Last 10 Nights of Ramadan']))?>">
                     <span class="card-photo"><?php packageImage(['photo' => $photo]) ?></span>
                     <span class="ramadan-offer-copy">
                         <strong><em><?=h($period)?></em> Umrah</strong>
-                        <span>Request a quote</span>
+                        <span><?=$period === 'Ramadan' ? 'View packages' : 'Request a quote'?></span>
                         <span class="round"><?php icon('arrow') ?></span>
                     </span>
                 </a>

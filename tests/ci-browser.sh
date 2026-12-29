@@ -12,7 +12,7 @@ cp -R axxis-travel build.php content deploy "$temp/"
 cp tests/fixtures/demo-packages.json "$temp/content/packages.json"
 (
     cd "$temp"
-    WHATSAPP_CLOUD_DELIVERY=true SHOW_SAMPLES=1 PUBLIC_EMAIL='' PUBLIC_WHATSAPP='' PUBLIC_TURNSTILE_SITE_KEY='' PRODUCTION_URL='' php build.php
+    SHOW_SAMPLES=1 PUBLIC_EMAIL='' PUBLIC_WHATSAPP='' PUBLIC_TURNSTILE_SITE_KEY='' PRODUCTION_URL='' php build.php
     python3 "$OLDPWD/tests/static-links.py"
     python3 "$OLDPWD/tests/seo.py"
 )

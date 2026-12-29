@@ -31,7 +31,7 @@ $catalogSections = [
         'group' => 'airport',
     ],
     'Ramadan Umrah Packages' => [
-        'description' => 'Ask about Umrah from the UK during Ramadan, including the last ten nights. Tell us your dates, departure airport and hotel preferences.',
+        'description' => 'Compare 3, 4 and 5-star Ramadan Umrah packages from the UK. Choose 7, 10 or 14 nights in Makkah and Madinah with return flights, visa and transport included.',
         'icon' => 'date',
         'group' => 'ramadan',
         'category' => 'Ramadan',

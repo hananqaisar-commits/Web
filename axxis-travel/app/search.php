@@ -9,13 +9,13 @@ const HOME_SHARE_DESCRIPTION = 'Compare Umrah packages from UK airports and requ
 function searchSettings(): array {
     $origin = rtrim(getenv('PRODUCTION_URL') ?: '', '/');
     $verification = getenv('GOOGLE_SITE_VERIFICATION') ?: '';
-    if ($origin && !preg_match('~^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+com$~D', $origin)) {
-        throw new RuntimeException('PRODUCTION_URL must be the HTTPS .com origin');
+    if ($origin && $origin !== 'https://axxistravel.co.uk') {
+        throw new RuntimeException('PRODUCTION_URL must be https://axxistravel.co.uk');
     }
     if ($verification && !preg_match('/^[a-zA-Z0-9_-]{10,200}$/D', $verification)) {
         throw new RuntimeException('Set only the public Search Console verification token');
     }
-    return [$origin ?: 'https://axxistravel.com', $origin !== '', $verification];
+    return [$origin ?: 'https://axxistravel.co.uk', $origin !== '', $verification];
 }
 
 function pageMetadata(string $page, ?array $package, string $service, ?array $section, ?array $servicePage): array {

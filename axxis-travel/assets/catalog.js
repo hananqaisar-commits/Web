@@ -106,7 +106,7 @@
         'stopover',
         'sort',
     ];
-    const pageSize = 8;
+    const pageSize = cards.length === 9 ? 9 : 8; // Avoid a second page for a single remaining offer.
     let trip;
     function setSearch(url, params) {
         // Local previews may keep the page path in the query string.

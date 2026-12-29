@@ -35,7 +35,7 @@ def bundle(run):
     os.environ["RELEASE_SHA256"] = hashlib.sha256(hostinger.BUNDLE.read_bytes()).hexdigest()
 
 
-with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, HOSTINGER_ROOT="domains/axxistravel.com/public_html",
+with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, HOSTINGER_ROOT="domains/axxistravel.co.uk/public_html",
         GITHUB_SHA="a" * 40, GITHUB_RUN_ATTEMPT="1"), patch.object(hostinger, "BUNDLE", Path(home) / "site.zip"):
     live = Path(home) / os.environ["HOSTINGER_ROOT"]
     live.mkdir(parents=True)
@@ -47,6 +47,13 @@ with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, HOSTINGER_R
     rejected("preflight")
     assert index.read_text() == "Existing site"
     index.unlink()
+    placeholder = live / "default.php"
+    placeholder.write_text("Custom site")
+    rejected("preflight")
+    assert placeholder.read_text() == "Custom site"
+    placeholder.unlink()
+    with patch.dict(os.environ, HOSTINGER_ROOT="domains/axxistravel.com/public_html"):
+        rejected("preflight")
     with patch.dict(os.environ, HOSTINGER_ROOT="domains/example.org/public_html"):
         rejected("preflight")
     hostinger.remote(local, "preflight")
@@ -77,10 +84,10 @@ with TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, HOSTINGER_R
     bundle(102)
     with patch.object(hostinger, "verify_live"):
         hostinger.publish(local)
-        assert not (Path(home) / ".axxis-travel/101-1").exists()
+        assert not (Path(home) / ".axxis-travel-uk/101-1").exists()
         rejected("rollback", "100-1")
         assert index.read_text() == "Site 102" and not (live / "package/100").exists()
         hostinger.restore(local, "102-1")
     assert index.read_text() == "Site 100" and acme.read_text() == "preserve"
-    assert not (live / ".axxis-travel").exists()
+    assert not (live / ".axxis-travel-uk").exists()
 print("Passed deployment, drift detection, bad upload, stale rollback, automatic recovery and manual rollback.")

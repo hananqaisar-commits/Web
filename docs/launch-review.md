@@ -7,7 +7,7 @@
 Review the following before using assets commercially.
 
 - The current logo uses the supplied PNG with the site’s burgundy palette. The original is retained in the asset register. The inline interface icons first appear in the project history. Confirm rights for the inline icons and clear the Axxis Travels name and mark.
-- Confirm the rights to use the supplied references for the [generated images](../axxis-travel/assets/images/README.md). Check architecture and religious details with the client. All 88 live package covers are illustrations. Use verified hotel images and written permissions before representing specific accommodation.
+- Confirm the rights to use the supplied references for the [generated images](../axxis-travel/assets/images/README.md). Check architecture and religious details with the client. All package covers are illustrations. Use verified hotel images and written permissions before representing specific accommodation.
 - Keep sample prices labelled and turn off the demo catalogue on public hosts. Confirm live package availability, dates, inclusions, occupancy and the basis for each price. No customer reviews have been manufactured.
 
 ## Client decisions for the legal drafts

@@ -9,12 +9,12 @@ digest=${4:-}
 fail() { echo "$*" >&2; exit 1; }
 valid_id() { [[ $1 =~ ^[0-9]+-[0-9]+$ ]]; }
 case "$root" in
-    domains/axxistravel.com/public_html|public_html) ;;
+    domains/axxistravel.co.uk/public_html) ;;
     *) fail 'Unexpected Hostinger web root.' ;;
 esac
 live="$HOME/$root"
-state="$HOME/.axxis-travel"
-[[ -d "$live" && "$(realpath "$live")" == "$(realpath "$HOME")/$root" ]] || fail 'Check the real .com web root in hPanel. Symlinks are not supported.'
+state="$HOME/.axxis-travel-uk"
+[[ -d "$live" && "$(realpath "$live")" == "$(realpath "$HOME")/$root" ]] || fail 'Check the real .co.uk web root in hPanel. Symlinks are not supported.'
 for tool in rsync flock unzip sha256sum mktemp; do
     command -v "$tool" >/dev/null || fail "Missing on hosting account: $tool"
 done
@@ -31,6 +31,14 @@ if [[ -f "$state/active" ]]; then
     valid_id "$current" || fail 'Invalid active release ID.'
     [[ -s "$state/$current/release.json" ]] || fail 'Current snapshot is missing.'
     [[ "$previous" == empty ]] || valid_id "$previous" || fail 'Invalid snapshot ID.'
+fi
+
+# Snapshot only the verified Hostinger "Coming soon" page on first deployment.
+if [[ "$current" == empty && -f "$live/default.php" && ! -L "$live/default.php" ]]; then
+    placeholder=b379ec4e1a18e7b2daaf905a693cd26d6bb117050e9de0ec29a5076ce67f6bef
+    printf '%s  %s\n' "$placeholder" "$live/default.php" | sha256sum --check --status || fail 'Unrecognised default.php.'
+    [[ -e "$state/empty/default.php" ]] || cp "$live/default.php" "$state/empty/default.php"
+    printf '%s  %s\n' "$placeholder" "$state/empty/default.php" | sha256sum --check --status || fail 'Invalid placeholder backup.'
 fi
 
 # Never adopt a site, discard manual changes, or follow symlinks in the web root.

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 date_default_timezone_set('Europe/London');
 umask(0077);
 
@@ -150,51 +152,7 @@ function updateState(string $dir, callable $change): mixed
     }
 }
 
-function deliveryStatus(string $dir, string $receipt): never
-{
-    $status = updateState($dir, static function (&$state) use ($receipt) {
-        $ticket = $state[$receipt] ?? null;
-        if (!$ticket) return 'expired';
-        return $state[$ticket['message'] ?? '']['status'] ?? 'pending';
-    });
-    if ($status === 'delivered') respond(200, ['status'=>'delivered']);
-    if ($status === 'pending') respond(202, ['status'=>'pending', 'receipt'=>$receipt]);
-    respond($status === 'failed' ? 502 : 410);
-}
-
-function webhook(array $config, string $dir, string $raw): never
-{
-    $signature = 'sha256='.hash_hmac('sha256', $raw, $config['app_secret']);
-    if (!hash_equals($signature, $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '')) respond(403);
-    $event = json_decode($raw, true, 32);
-    if (($event['object'] ?? '') !== 'whatsapp_business_account') respond(400);
-    $updates = [];
-    foreach ($event['entry'] ?? [] as $entry) {
-        foreach ($entry['changes'] ?? [] as $change) {
-            $value = $change['value'] ?? [];
-            if (($value['metadata']['phone_number_id'] ?? '') !== $config['phone_id']) continue;
-            foreach ($value['statuses'] ?? [] as $status) {
-                if (($status['recipient_id'] ?? '') !== $config['recipient'] || empty($status['id'])) continue;
-                $outcome = match ($status['status'] ?? '') {
-                    'delivered', 'read' => 'delivered',
-                    'failed' => 'failed',
-                    default => null,
-                };
-                if ($outcome) $updates['msg:'.hash('sha256', $status['id'])] = $outcome;
-            }
-        }
-    }
-    // A callback can race the API response. Match only by the provider's exact message ID.
-    if ($updates) updateState($dir, static function (&$state) use ($updates) {
-        foreach ($updates as $key => $status) {
-            if (($state[$key]['status'] ?? '') === 'delivered') continue;
-            $state[$key] = ['status'=>$status, 'until'=>time()+1200];
-        }
-    });
-    respond(200, ['received'=>true]);
-}
-
-function templatePayload(array $config, array $data): array
+function enquiryBody(array $data): string
 {
     $labels = [
         'itinerary'=>'Itinerary', 'package'=>'Reference', 'category'=>'Category', 'trip'=>'Trip',
@@ -212,100 +170,110 @@ function templatePayload(array $config, array $data): array
     for ($i = 2; isset($data['airport'.$i]); $i++) {
         $details[] = "Flight $i: ".$data['airport'.$i].' → '.$data['destination'.$i].' ('.$data['date'.$i].')';
     }
-    $values = [$data['topic'], $data['name'], $data['email'], $data['phone'] ?? '', implode(' · ', $details), $data['message'] ?? ''];
-    $parameters = array_map(static function ($value) {
-        $text = preg_replace('/\s+/u', ' ', trim($value));
-        return ['type'=>'text', 'text'=>$text === '' ? '—' : $text];
-    }, $values);
-    return ['messaging_product'=>'whatsapp', 'to'=>$config['recipient'], 'type'=>'template',
-        'template'=>['name'=>$config['template'], 'language'=>['code'=>$config['language']],
-            'components'=>[['type'=>'body', 'parameters'=>$parameters]]]];
+    $lines = ['Axxis Travels | '.$data['topic'], '', 'Name: '.$data['name'], 'Email: '.$data['email']];
+    if (!empty($data['phone'])) $lines[] = 'Phone: '.$data['phone'];
+    if ($details) $lines = [...$lines, '', 'Travel details', ...$details];
+    if (trim($data['message'] ?? '') !== '') $lines = [...$lines, '', 'Message', trim($data['message'])];
+    return implode("\n", $lines);
 }
 
-function sendTemplate(array $config, array $payload): ?string
+function sendEmail(array $settings, array $data, string $private): bool
 {
-    $url = 'https://graph.facebook.com/'.$config['version'].'/'.$config['phone_id'].'/messages';
-    $request = curl_init($url);
-    curl_setopt_array($request, [
-        CURLOPT_POST=>true, CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>12,
-        CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'Authorization: Bearer '.$config['access_token']],
-        CURLOPT_POSTFIELDS=>json_encode($payload, JSON_THROW_ON_ERROR),
-    ]);
-    $response = curl_exec($request);
-    $code = curl_getinfo($request, CURLINFO_RESPONSE_CODE);
-    if (!$response || $code !== 200) {
-        error_log('Enquiry provider request failed with HTTP '.(int)$code);
-        return null;
+    $recipient = $data['topic'] === 'Booking Support' ? $settings['support'] : $settings['info'];
+    $subject = 'Axxis Travels enquiry - '.$data['topic'];
+    $body = enquiryBody($data);
+    $passwordPath = $private.'/smtp-password';
+    if (!file_exists($passwordPath)) {
+        return mail($recipient, $subject, chunk_split(base64_encode($body)), [
+            'Reply-To' => $data['email'],
+            'MIME-Version' => '1.0',
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding' => 'base64',
+        ]);
     }
-    $result = json_decode($response, true);
-    return $result['messages'][0]['id'] ?? null;
+
+    // Authenticated SMTP is configured outside public_html. Never retry through another transport.
+    $password = file_get_contents($passwordPath);
+    if ($password === false || $password === '') return false;
+    require $private.'/vendor/autoload.php';
+    $mailer = new PHPMailer(true);
+    $mailer->isSMTP();
+    $mailer->Host = 'smtp.hostinger.com';
+    $mailer->Port = 465;
+    $mailer->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+    $mailer->SMTPAuth = true;
+    $mailer->Username = $settings['info'];
+    $mailer->Password = $password;
+    $mailer->Timeout = 6;
+    $mailer->CharSet = PHPMailer::CHARSET_UTF8;
+    $mailer->setFrom($settings['info'], 'Axxis Travels');
+    $mailer->addAddress($recipient);
+    $mailer->addReplyTo($data['email']);
+    $mailer->Subject = $subject;
+    $mailer->Body = $body;
+    return $mailer->send();
 }
 
 $settings = require __DIR__.'/enquiry-settings.php';
-$dir = dirname(__DIR__, 2).'/.axxis-whatsapp';
-$callback = isset($_GET['webhook']);
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'POST' && !($callback && $method === 'GET')) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     respond(405);
 }
-if (!$callback && (($_SERVER['HTTP_ORIGIN'] ?? '') !== $settings['origin']
-    || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin')) respond(403);
-if ($method === 'POST' && strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') respond(415);
-$limit = $callback ? 1048576 : 16384;
+if (($_SERVER['HTTP_ORIGIN'] ?? '') !== $settings['origin']
+    || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') respond(403);
+if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') respond(415);
+$limit = 16384;
 if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit) respond(413);
 $raw = file_get_contents('php://input', false, null, 0, $limit + 1);
 if ($raw === false || strlen($raw) > $limit) respond(413);
 $data = json_decode($raw, true, 8);
-$poll = !$callback && isset($data['receipt']);
-if (!$callback) {
-    if (!is_array($data)) respond(400);
-    if ($poll) {
-        if (count($data) !== 1 || !is_string($data['receipt']) || !preg_match('/^[a-f0-9]{64}$/D', $data['receipt'])) respond(422);
-    } elseif (!validEnquiry($data)) respond(422);
-}
-try {
-    if (!is_readable($dir.'/config.json')) respond(503);
-    $config = $settings + json_decode(file_get_contents($dir.'/config.json'), true, 4, JSON_THROW_ON_ERROR);
-    foreach (['access_token','app_secret','verify_token','phone_id','language','template','version'] as $key) {
-        if (!is_string($config[$key] ?? null) || trim($config[$key]) === '' || strpbrk($config[$key], "\r\n") !== false) respond(503);
-    }
-    if (!preg_match('/^[0-9]+$/D', $config['phone_id']) || !preg_match('/^v[0-9]+\.0$/D', $config['version'])) respond(503);
-    if ($callback && $method === 'GET') {
-        if (($_GET['hub_mode'] ?? '') !== 'subscribe' || !is_string($_GET['hub_verify_token'] ?? null)
-            || !hash_equals($config['verify_token'], $_GET['hub_verify_token'])
-            || !is_string($_GET['hub_challenge'] ?? null) || !ctype_digit($_GET['hub_challenge'])) respond(403);
-        header('Content-Type: text/plain');
-        exit($_GET['hub_challenge']);
-    }
-    if ($callback) webhook($config, $dir, $raw);
-    if ($poll) deliveryStatus($dir, $data['receipt']);
+if (!is_array($data)) respond(400);
+if (!validEnquiry($data)) respond(422);
 
-    // Duplicate submissions (including a retry after a timeout) reuse the same delivery.
+$private = dirname(__DIR__, 2).'/.axxis-mail';
+try {
+    if (!is_dir($private) && !mkdir($private, 0700) && !is_dir($private)) respond(503);
+    $keyFile = fopen($private.'/rate-key', 'c+');
+    if (!$keyFile || !flock($keyFile, LOCK_EX)) respond(503);
+    $rateKey = stream_get_contents($keyFile);
+    if ($rateKey === '') {
+        $rateKey = random_bytes(32);
+        if (fwrite($keyFile, $rateKey) !== 32 || !fflush($keyFile)) respond(503);
+    }
+    fclose($keyFile);
+    if (strlen($rateKey) !== 32) respond(503);
     ksort($data);
-    $receipt = hash_hmac('sha256', json_encode($data, JSON_THROW_ON_ERROR), $config['app_secret']);
-    $visitor = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', $config['app_secret']);
-    $decision = updateState($dir, static function (&$state) use ($visitor, $receipt) {
-        if (isset($state[$receipt]) && ($state[$state[$receipt]['message'] ?? '']['status'] ?? '') !== 'failed') return 'existing';
+    $receipt = hash_hmac('sha256', json_encode($data, JSON_THROW_ON_ERROR), $rateKey);
+    $visitor = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', $rateKey);
+    $decision = updateState($private, static function (&$state) use ($visitor, $receipt) {
+        if (isset($state[$receipt])) return $state[$receipt]['status'];
         $attempts = array_column($state, 'visitor');
         if (count($attempts) >= 30 || count(array_keys($attempts, $visitor, true)) >= 6) return 'limit';
         $state['try:'.bin2hex(random_bytes(12))] = ['visitor'=>$visitor, 'until'=>time()+600];
-        $state[$receipt] = ['until'=>time()+60];
+        $state[$receipt] = ['status'=>'sending', 'until'=>time()+90];
         return 'send';
     });
     if ($decision === 'limit') {
         header('Retry-After: 600');
         respond(429);
     }
+    if ($decision === 'sending') respond(409);
     if ($decision === 'send') {
-        $id = sendTemplate($config, templatePayload($config, $data));
-        updateState($dir, static function (&$state) use ($receipt, $id) {
-            if (!$id) unset($state[$receipt]);
-            else $state[$receipt] = ['message'=>'msg:'.hash('sha256', $id), 'until'=>time()+600];
-        });
-        if (!$id) respond(502);
+        $accepted = false;
+        try {
+            $accepted = sendEmail($settings, $data, $private);
+        } finally {
+            updateState($private, static function (&$state) use ($receipt, $accepted) {
+                if (!$accepted) unset($state[$receipt]);
+                else $state[$receipt] = ['status'=>'accepted', 'until'=>time()+600];
+            });
+        }
+        if (!$accepted) {
+            error_log('Axxis mail transport rejected an enquiry.');
+            respond(502);
+        }
     }
-    deliveryStatus($dir, $receipt);
+    respond(202, ['status'=>'accepted']);
 } catch (Throwable) {
     error_log('Enquiry service unavailable.');
     respond(503);

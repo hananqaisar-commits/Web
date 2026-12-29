@@ -20,7 +20,7 @@ checks = TestCase()
 for route, blocked in [
     ("/robots.txt", b"User-agent: *\nDisallow: /\n"),
     ("/", b'<link rel="canonical" href="https://example.org/">'),
-    ("/", b'<link rel="canonical" href="https://axxistravel.com/"><meta name="robots" content="noindex">'),
+    ("/", b'<link rel="canonical" href="https://axxistravel.co.uk/"><meta name="robots" content="noindex">'),
 ]:
     with checks.assertRaises(ValueError):
         check_search(release.ORIGIN, route, Message(), blocked)
@@ -89,7 +89,7 @@ DocumentRoot "{web}"
         for path in ("/", "/umrah-packages/?stars=4"):
             connection = HTTPConnection("127.0.0.1", port, timeout=5)
             try:
-                connection.request("GET", path, headers={"Host": "www.axxistravel.com"})
+                connection.request("GET", path, headers={"Host": "www.axxistravel.co.uk"})
                 response = connection.getresponse()
                 assert response.status == 301 and response.getheader("Location") == release.ORIGIN + path
             finally:
@@ -100,7 +100,7 @@ DocumentRoot "{web}"
         for old, target in [("tours", "international-tours"), ("flight-tickets", "flights"),
                             ("visa", "visa-assistance"), ("about", "about-us"), ("quote", "get-a-quote")]:
             headers, _ = release.read_url(origin, f"/{old}?source=search", 301)
-            assert headers["Location"] == f"https://axxistravel.com/{target}/?source=search", headers
+            assert headers["Location"] == f"https://axxistravel.co.uk/{target}/?source=search", headers
             release.read_url(origin, f"/{target}/")
         release.read_url(origin, "/.htaccess", 403)
         if (web / "api/enquiry-settings.php").exists():

@@ -11,7 +11,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZIP_DEFLATED, ZipFile
 
 DIST = Path("dist")
-ORIGIN = "https://axxistravel.com"
+ORIGIN = "https://axxistravel.co.uk"
 BUNDLE = Path("output/hostinger/axxis-hostinger-website.zip")
 ENQUIRY_FILES = {"api/enquiry.php", "api/enquiry-settings.php"}
 
@@ -95,7 +95,7 @@ def package():
             "Expected a separate chat shortcut and in-page submission.")
     files = dict(public_files())
     direct = 'action="/api/enquiry.php"' in contact
-    require('aria-label="Submit Query"' in contact and (direct or f'data-whatsapp="https://wa.me/{whatsapp}"' in contact),
+    require('aria-label="Submit Query"' in contact and direct and 'data-whatsapp=' not in contact,
             "Missing enquiry delivery method.")
     require(files.keys() & ENQUIRY_FILES == (ENQUIRY_FILES if direct else set()),
             "Enquiry endpoint does not match the delivery mode.")
@@ -174,7 +174,7 @@ def smoke(origin, expected, *, restoring=False):
     require(b'id="contact-message"' in contact, "Missing contact form.")
     direct = b'action="/api/enquiry.php"' in contact
     if not restoring:
-        require((direct or b'data-whatsapp="https://wa.me/' in contact) and b'aria-label="Submit Query"' in contact,
+        require(direct and b'data-whatsapp=' not in contact and b'aria-label="Submit Query"' in contact,
                 "Missing enquiry channel.")
         require(b'id="flight-quote"' in read_url(origin, "/flights/")[1], "Missing flight enquiry.")
     if direct and origin.startswith("https://"):
