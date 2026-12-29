@@ -36,7 +36,11 @@
 
     <section id="privacy-sharing">
         <h2>Who can access your information</h2>
+        <?php if ($cloudDelivery): ?>
         <p>Our hosting provider processes your form and sends the details to our team through the WhatsApp Business Platform, operated by Meta. The website keeps short-lived delivery references and abuse-prevention counters, without saving your message in a website database.</p>
+        <?php else: ?>
+        <p>Submit Query opens WhatsApp with your contact details and travel preferences in a prefilled link. WhatsApp receives the link details when it opens. Review the draft and press Send for our team to receive it. Avoid sharing the link or entering sensitive information.</p>
+        <?php endif ?>
         <p>If you choose a separate WhatsApp chat link, WhatsApp opens so you can review and send your own message. Package links include the package name and offer details.</p>
         <p>Tawk.to powers live chat. It processes technical information to run the widget and any information you share in the chat so our team can respond. See the <a href="https://www.tawk.to/privacy-policy/">Tawk.to privacy policy</a>.</p>
         <p>If you later ask us to arrange travel, ask who will receive your information, where it will be processed and what safeguards apply before you provide booking documents. This notice covers the website and enquiry stage.</p>

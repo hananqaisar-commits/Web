@@ -1,6 +1,6 @@
 # Axxis Travels on Hostinger
 
-The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. Forms use a single **Submit Query** action. The Hostinger endpoint sends the enquiry to the agency through the WhatsApp Business Platform. The separate chat shortcuts are optional. **Prepare the sender before switching production to this version.** Without the private configuration, the server returns 503 and no enquiry is sent.
+The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. Forms use a single **Submit Query** action. The standard release opens a prefilled WhatsApp chat. The customer must tap Send in WhatsApp. No email button, API credentials or delivery confirmation are used in this mode.
 
 ## 1. Check the hosting account
 
@@ -80,6 +80,8 @@ The site publishes static HTML. Hostinger CDN can share public pages for 60 seco
 3. Compare UK impressions, clicks and queries by landing page in Search Console. Review the scheduled monitor for blocked crawling, incorrect canonical URLs, response times and cache status. If cached pages still overload the origin, check hPanel resource usage and origin errors before considering a second synchronised origin and health-checked failover.
 
 ### WhatsApp delivery on Hostinger
+
+The following instructions apply only to optional automated delivery. Keep `WHATSAPP_CLOUD_DELIVERY` unset for normal builds. Enable it only on a configured staging environment with the value `true` and test before changing the production workflow. The automated browser suite explicitly simulates API delivery. Production ZIP tests exercise the manual handoff.
 
 1. Keep **+44 7735 974160** as the opted-in receiving number. Register a different sender with the [WhatsApp Business Platform](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started). Obtain its Phone Number ID, a suitable system user token with WhatsApp messaging permission and the Meta app secret. Never paste those values into GitHub, chat, public files or command arguments.
 2. Request approval for a [message template](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/message_templates/) with six positional body parameters in this order. Use the actual approved name and language code. This is a proposed body, subject to approval.

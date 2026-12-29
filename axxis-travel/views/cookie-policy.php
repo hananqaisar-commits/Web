@@ -7,8 +7,8 @@
 
     <section aria-labelledby="essential-cookies">
         <h2 id="essential-cookies">Enquiry forms</h2>
-        <p>The catalogue does not require an account or a sign-in cookie. We limit repeated form submissions on our server to help prevent abuse.</p>
-        <p>Your form details are sent to our team when you submit a query.</p>
+        <p>The catalogue does not require an account or a sign-in cookie.</p>
+        <p>Submitting a query does not require a website cookie. See our Privacy Policy for how we handle enquiries.</p>
     </section>
 
     <section aria-labelledby="notice-storage">

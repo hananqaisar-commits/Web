@@ -292,7 +292,7 @@ function whatsappHandoff(url) {
     const observer = new IntersectionObserver(updateDock);
     observer.observe(footer);
     // Keep fixed shortcuts clear of fields and submit controls, including after rotation.
-    const forms = document.querySelectorAll('form[action="/api/enquiry.php"], .flight-quick');
+    const forms = document.querySelectorAll('form:has(.enquiry-feedback), .flight-quick');
     if (!forms.length) return;
     let fieldObserver;
     function watchBottomEdge() {

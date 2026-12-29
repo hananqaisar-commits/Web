@@ -1,6 +1,7 @@
 <?php
 function enquiryAction(): string {
-    return '/api/enquiry.php';
+    global $cloudDelivery;
+    return $cloudDelivery ? '/api/enquiry.php' : '#';
 }
 
 function enquiryFields(?string $topic = null): void {
@@ -22,8 +23,9 @@ function deliveryLabel(): string {
     return 'Submit Query';
 }
 
-function enquiryFeedback(): void { ?>
-    <div class="enquiry-feedback">
+function enquiryFeedback(): void {
+    global $whatsappUrl, $cloudDelivery; ?>
+    <div class="enquiry-feedback"<?=$cloudDelivery ? '' : ' data-whatsapp="'.h($whatsappUrl).'"'?>>
         <div class="enquiry-progress">
             <span class="enquiry-loader" hidden><?php loadingDots() ?></span>
             <p class="enquiry-status" role="status"></p>

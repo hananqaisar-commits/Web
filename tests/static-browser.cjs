@@ -24,6 +24,9 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
             };
             await p.goto(site + '/');
             assert.equal(await p.getAttribute('html', 'data-motion'), 'on', 'Initial motion default');
+            // Test reduced-motion interactions separately from the default-on check.
+            await p.goto(site + '/?motion=system');
+            assert.equal(await p.getAttribute('html', 'data-motion'), 'off');
             await check();
             if ([390, 1366].includes(width))
                 await p

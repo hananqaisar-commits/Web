@@ -135,6 +135,7 @@ async function checkLayout(page, expected) {
             await search.fill('no such question');
             await page.getByRole('button', {name: 'clear the search'}).click();
             assert.equal(await page.locator('.faq-topic details:visible').count(), 40);
+            await page.goto(site + '/faqs/?motion=system');
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await page.waitForFunction(() => window.siteMotion.matches);
             await search.fill('17582867');

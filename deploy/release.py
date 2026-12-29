@@ -95,7 +95,8 @@ def package():
             "Expected a separate chat shortcut and in-page submission.")
     files = dict(public_files())
     direct = 'action="/api/enquiry.php"' in contact
-    require(direct and 'aria-label="Submit Query"' in contact, "Missing server enquiry form.")
+    require('aria-label="Submit Query"' in contact and (direct or f'data-whatsapp="https://wa.me/{whatsapp}"' in contact),
+            "Missing enquiry delivery method.")
     require(files.keys() & ENQUIRY_FILES == (ENQUIRY_FILES if direct else set()),
             "Enquiry endpoint does not match the delivery mode.")
     required = {"index.html", "assets/style.css", "404.html", "500.html", "503.html", "sitemap.xml"}
@@ -173,7 +174,8 @@ def smoke(origin, expected, *, restoring=False):
     require(b'id="contact-message"' in contact, "Missing contact form.")
     direct = b'action="/api/enquiry.php"' in contact
     if not restoring:
-        require(direct and b'aria-label="Submit Query"' in contact, "Missing server enquiry channel.")
+        require((direct or b'data-whatsapp="https://wa.me/' in contact) and b'aria-label="Submit Query"' in contact,
+                "Missing enquiry channel.")
         require(b'id="flight-quote"' in read_url(origin, "/flights/")[1], "Missing flight enquiry.")
     if direct and origin.startswith("https://"):
         read_url(origin, "/api/enquiry.php", 405)

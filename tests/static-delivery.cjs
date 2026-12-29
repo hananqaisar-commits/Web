@@ -7,7 +7,7 @@ const { join } = require('node:path');
 const assert = require('node:assert/strict');
 const tmp = mkdtempSync(join(tmpdir(), 'axxis-static-'));
 const origin = 'https://preview.example.invalid';
-const settings = { PUBLIC_EMAIL: 'inbox@example.invalid', PUBLIC_WHATSAPP: '447700900123' };
+const settings = { WHATSAPP_CLOUD_DELIVERY: 'true', PUBLIC_EMAIL: 'inbox@example.invalid', PUBLIC_WHATSAPP: '447700900123' };
 function gate() {
     let release;
     const ready = new Promise((resolve) => { release = resolve; });
@@ -105,7 +105,7 @@ function build(env) {
         assert.equal(new URL(draft.href).searchParams.get('text'), message);
         assert.equal(new URL(draft.href).hash, intent.hash);
         await android.close();
-        await page.goto(origin + '/get-a-quote/hotels/');
+        await page.goto(origin + '/get-a-quote/hotels/?motion=system');
         assert.equal(await page.locator('.enquiry-send__label').textContent(), 'Submit Query');
         assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
         // Hold a real page resource to exercise the loader during refresh.

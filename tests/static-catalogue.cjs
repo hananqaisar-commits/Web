@@ -140,41 +140,18 @@ async function run() {
             await form.locator('[name=consent]').check();
             const submit = form.getByRole('button', {name:'Submit Query'});
             assert.equal(await form.locator('button[type=submit]').count(), 1);
-            let requests = 0;
-            let delivered = false;
-            await page.route('**/api/enquiry.php', route => {
-                const data = route.request().postDataJSON();
-                if (data.receipt) {
-                    delivered = true;
-                    return route.fulfill({status:200, json:{status:'delivered'}});
-                }
-                assert.equal(data.topic, 'Airport Quote');
-                assert.equal(data.airport, 'Manchester');
-                assert.equal(data.month, 'October');
-                requests++;
-                return requests === 1 ? route.fulfill({status:503, json:{status:'unconfirmed'}})
-                    : route.fulfill({status:202, json:{status:'pending', receipt:'b'.repeat(64)}});
-            });
-            await submit.click();
-            await form.getByText(/could not confirm/).waitFor();
-            assert.equal(await formEmail.inputValue(), 'traveller@example.invalid');
-            const confirmation = page.locator('.enquiry-toast');
-            assert(!await confirmation.isVisible());
-            await submit.click();
-            await form.locator('.enquiry-loader').waitFor({state:'visible'});
-            assert(!await confirmation.isVisible());
-            await confirmation.waitFor({state:'visible'});
-            assert(delivered && requests === 2);
-            assert.equal(await confirmation.locator('bdi').innerText(), 'Test Traveller');
-            assert.equal(new URL(page.url()).pathname, '/umrah-by-airport/');
-            await confirmation.locator('button').click();
+            const enquiry = await handoff(submit);
+            const message = enquiry.searchParams.get('text');
+            assert.match(message, /Umrah quote request/);
+            assert.match(message, /Manchester[\s\S]*October[\s\S]*Test Traveller/);
+            assert.match(message, /traveller@example.invalid/);
             await page.goto(site + '/contact/?channel=support#contact-message');
             assert.equal(await page.locator('[name=topic]').inputValue(), 'Booking Support');
             assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
             assert.deepEqual(errors, []);
             await context.close();
-            console.log('Catalogue, registration and confirmed airport enquiry passed at', width);
+            console.log('Catalogue, registration and WhatsApp airport handoff passed at', width);
         }
     } finally {
         await browser.close();
