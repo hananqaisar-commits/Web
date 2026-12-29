@@ -30,7 +30,7 @@ window.mountPackages = function mountPackages(root) {
         if (!width) return;
         const fits = width - gap <= viewport.clientWidth + 1;
         controls.hidden = fits;
-        const extra = fits ? 0 : Math.ceil(viewport.clientWidth / step) + 1;
+        const extra = fits || root.hasAttribute('data-await-image') ? 0 : Math.ceil(viewport.clientWidth / step) + 1;
         const target = cards.length + extra;
         while (track.childElementCount > target) track.lastElementChild.remove();
         while (track.childElementCount < target) {
@@ -70,6 +70,11 @@ window.mountPackages = function mountPackages(root) {
     viewport.scrollLeft = 0;
     resize();
     updateMotion();
+    // Cloning a lazy img can trigger a request even in a distant, clipped row.
+    on(root, 'carousel-near', () => {
+        lastViewportWidth = 0;
+        resize();
+    }, { once: true });
     const sizes = new ResizeObserver(resize);
     sizes.observe(viewport);
     sizes.observe(cards[0]);

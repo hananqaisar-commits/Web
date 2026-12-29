@@ -41,7 +41,7 @@
 }
 .package-overview-copy h3{font-size:clamp(30px,3vw,45px);margin-bottom:10px}
 .package-overview-copy p{max-width:62ch;color:#633b2d}
-.package-overview-star img{aspect-ratio:4/3;object-position:50% 52%;border-radius:15px}
+.overview-photo,.overview-photo img{aspect-ratio:4/3;object-position:50% 52%;border-radius:15px}
 .package-star-links{margin-top:16px}
 .package-star-links a{
   min-height:44px;padding-inline:14px;touch-action:manipulation;
@@ -54,7 +54,7 @@
 @media(max-width:759px){
   .package-overview{gap:26px}
   .package-overview-star{grid-template-columns:minmax(0,1fr);gap:18px}
-  .package-overview-star img{aspect-ratio:16/9}
+  .overview-photo,.overview-photo img{aspect-ratio:16/9}
 }
 @media(max-width:520px){
   .package-overview-intro{padding:24px 13px}

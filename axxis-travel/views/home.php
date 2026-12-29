@@ -2,10 +2,10 @@
     <div class="scenery">
         <div class="hero-sky" aria-hidden="true"></div>
         <picture>
-            <source media="(max-width: 759px)" srcset="/assets/images/makkah-portrait.webp">
+            <source media="(max-width: 759px)" srcset="<?=assetUrl('images/makkah-portrait.webp')?>">
             <img alt="The Kaaba in Makkah at sunset" width="1774" height="887" fetchpriority="high"
-                 srcset="/assets/images/hero-haram-sm.webp 1152w, /assets/images/hero-haram.webp 1774w"
-                 sizes="100vw" src="/assets/images/hero-haram.webp">
+                 srcset="<?=assetUrl('images/hero-haram-sm.webp')?> 1152w, <?=assetUrl('images/hero-haram.webp')?> 1774w"
+                 sizes="100vw" src="<?=assetUrl('images/hero-haram.webp')?>">
         </picture>
         <div class="hero-arch" aria-hidden="true"></div>
     </div>
@@ -153,11 +153,11 @@
                 <?php endforeach ?>
             </nav>
         </div>
-        <img src="/assets/images/tower.webp" width="780" height="390" loading="lazy" decoding="async" alt="Illustration of the Makkah Clock Tower and surrounding buildings">
+        <div class="overview-photo"><img src="<?=assetUrl('images/tower.webp')?>" width="780" height="390" loading="lazy" decoding="async" alt="Illustration of the Makkah Clock Tower and surrounding buildings"></div>
     </div>
 </section>
 <section class="destination" id="destinations">
-    <div class="city"><img width="1536" height="511" loading="lazy" src="/assets/images/madinah.webp" alt="The Green Dome and minarets of the Prophet’s Mosque in Madinah"></div>
+    <div class="city"><img width="1536" height="511" loading="lazy" src="<?=assetUrl('images/madinah.webp')?>" alt="The Green Dome and minarets of the Prophet’s Mosque in Madinah"></div>
     <div class="section-copy">
         <p class="eyebrow">Our destinations</p>
         <h2>Makkah &amp; Madinah</h2>

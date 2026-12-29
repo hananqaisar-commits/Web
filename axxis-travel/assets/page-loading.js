@@ -1,3 +1,24 @@
+// Native lazy loading reaches several screens ahead. Queue whole carousels together
+// so the next slide and wraparound copies are ready before the first swipe.
+(() => {
+    const root = document.documentElement;
+    if (window.IntersectionObserver) {
+        const near = new IntersectionObserver(entries => {
+            for (const {target, isIntersecting} of entries) {
+                if (!isIntersecting) continue;
+                target.removeAttribute('data-await-image');
+                near.unobserve(target);
+                if (target.matches('.carousel')) target.dispatchEvent(new Event('carousel-near'));
+            }
+        }, {rootMargin: '360px 0px'});
+        for (const frame of document.querySelectorAll('.carousel, .results .card-photo, .service-card-art, .city, .package-overview-star')) {
+            frame.setAttribute('data-await-image', '');
+            near.observe(frame);
+        }
+    }
+    root.classList.add('images-ready');
+})();
+
 (() => {
     const indicator = document.querySelector('.page-loading');
     const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';

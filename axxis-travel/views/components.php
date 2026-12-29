@@ -130,16 +130,18 @@ function packageImage(array $package, bool $detail = false): void {
     $catalogCover = str_starts_with($photo,'cover-');
     $path = coverPath($photo);
     $width = $catalogCover ? 500 : 780;
-    $hasCompact = is_file(dirname(__DIR__).$path.'-420.webp');
+    $image = substr($path, strlen('/assets/'));
+    $full = assetUrl($image.'.webp');
+    $compact = is_file(dirname(__DIR__).$path.'-420.webp') ? assetUrl($image.'-420.webp') : null;
     $sizes = match (true) {
         $detail => '(max-width:759px) 89vw, 41vw',
         $catalogSection !== null => '(max-width:759px) 89vw, (max-width:999px) 44vw, (max-width:1800px) 34vw, 610px',
         default => '(max-width:560px) 88vw, (max-width:999px) 44vw, 32vw',
     };
     ?>
-    <img width="<?=$width?>" height="<?=intdiv($width,2)?>" alt="<?=$detail ? h('Illustration for '.$package['title']) : ''?>" src="<?=h($path)?>.webp"
-        <?php if (!$detail): ?>loading="lazy" draggable="false"<?php endif ?>
-        <?php if ($hasCompact): ?>srcset="<?=h($path)?>-420.webp 420w, <?=h($path)?>.webp <?=$width?>w" sizes="<?=h($sizes)?>"<?php endif ?>>
+    <img width="<?=$width?>" height="<?=intdiv($width,2)?>" alt="<?=$detail ? h('Illustration for '.$package['title']) : ''?>" src="<?=h($full)?>"
+        <?php if (!$detail): ?>loading="lazy" decoding="async" draggable="false"<?php endif ?>
+        <?php if ($compact): ?>srcset="<?=h($compact)?> 420w, <?=h($full)?> <?=$width?>w" sizes="<?=h($sizes)?>"<?php endif ?>>
 <?php }
 function hotelStars(int $stars): void {
     if ($stars < 3 || $stars > 5) return;

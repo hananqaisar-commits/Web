@@ -1,4 +1,5 @@
 """Serve the exact deployment ZIP on a private Apache instance with .htaccess enabled."""
+import hashlib
 import json
 import os
 import socket
@@ -68,6 +69,11 @@ DocumentRoot "{web}"
                     raise
                 time.sleep(0.1)
         release.smoke(origin, release.release_marker())
+        image = "/assets/images/makkah-portrait.webp"
+        digest = hashlib.sha256((web / image.lstrip("/")).read_bytes()).hexdigest()[:12]
+        assert image + "?v=" + digest in (web / "index.html").read_text()
+        assert "immutable" in release.read_url(origin, image + "?v=" + digest)[0]["Cache-Control"]
+        assert "immutable" not in release.read_url(origin, image)[0]["Cache-Control"]
         detail = "/" + next(web.glob("package/*/index.html")).parent.relative_to(web).as_posix() + "/"
         for path in ("/", "/umrah-packages/?stars=4", detail, "/sitemap.xml", "/robots.txt"):
             headers, body = release.read_url(origin, path)

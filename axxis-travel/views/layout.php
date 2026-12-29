@@ -42,8 +42,8 @@ $pageStyles = match (true) {
     <?php endif ?>
     <?php if ($home): ?>
     <script type="application/ld+json"><?=json_encode($website, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)?></script>
-    <link rel="preload" as="image" href="/assets/images/makkah-portrait.webp" media="(max-width:759px)" fetchpriority="high">
-    <link rel="preload" as="image" imagesrcset="/assets/images/hero-haram-sm.webp 1152w, /assets/images/hero-haram.webp 1774w" imagesizes="100vw" media="(min-width:760px)" fetchpriority="high">
+    <link rel="preload" as="image" href="<?=assetUrl('images/makkah-portrait.webp')?>" media="(max-width:759px)" fetchpriority="high">
+    <link rel="preload" as="image" imagesrcset="<?=assetUrl('images/hero-haram-sm.webp')?> 1152w, <?=assetUrl('images/hero-haram.webp')?> 1774w" imagesizes="100vw" media="(min-width:760px)" fetchpriority="high">
     <?php endif ?>
     <meta name="description" content="<?=h($description)?>">
     <link rel="icon" type="image/png" sizes="96x96" href="/assets/brand/axxis-favicon.png">

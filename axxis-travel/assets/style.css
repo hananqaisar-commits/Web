@@ -1102,3 +1102,10 @@ body:has(.cookie-notice:not([hidden]),dialog[open],.menu-disclosure[open],
   .quick-contact .icon{display:none}
 }
 html:has(.quick-contact:not([hidden])){scroll-padding-bottom:96px}
+
+/* Reserve the frame while distant cards wait for the visitor to scroll closer. */
+.package-tile .card-photo { aspect-ratio: 2 / 1; }
+@media (scripting: enabled) {
+  html:not(.images-ready):not(.js) :is(.package-tile .card-photo, .service-card-art, .city, .package-overview-star) > img[loading="lazy"],
+  [data-await-image] img[loading="lazy"] { display: none; }
+}
