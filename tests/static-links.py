@@ -16,7 +16,7 @@ class Links(HTMLParser):
         links = [attrs.get(k,'') for k in ('href','src','action')]
         links.extend(part.strip().split(' ')[0] for part in attrs.get('srcset','').split(','))
         for link in links:
-            if not link or link == '/api/enquiry':
+            if not link or (link == '/api/enquiry.php' and 'Disallow: /\n' in (root / 'robots.txt').read_text()):
                 continue
             url = urlsplit(urljoin('/'+str(page.relative_to(root)), link))
             if url.scheme in ('mailto','tel','https'):

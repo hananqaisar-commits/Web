@@ -26,10 +26,10 @@
                 <?php endforeach ?>
             </ul>
         <?php else: ?>
-            <p><?=!$siteKey ? 'Prepare a message with your travel dates and questions.' : 'Send us your question using the form and we’ll reply using the contact details you provide.'?></p>
+            <p>Send us your question and we’ll reply using the contact details you provide.</p>
         <?php endif ?>
         <?php if ($supportEmail): ?>
-            <p>For help with an existing booking, email <a href="<?=h($hostingerMail ? linkpage('Contact Us').'?channel=support#contact-message' : 'mailto:'.$supportEmail)?>"><?=h($supportEmail)?></a>.</p>
+            <p>For help with an existing booking, email <a href="<?=h(linkpage('Contact Us').'?channel=support#contact-message')?>"><?=h($supportEmail)?></a>.</p>
         <?php endif ?>
         <!-- From Uiverse.io by Shell0110 -->
         <a class="faq-shortcut" href="<?=h(linkpage('FAQs'))?>">
@@ -68,7 +68,7 @@
         <label class="contact-consent"><input type="checkbox" name="consent" value="1" required>
             <span>I understand that Axxis Travels will use my details to reply to this message. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
         </label>
-        <?php deliveryOptions(); ?>
+
         <button class="contact-send" type="submit" aria-label="<?=deliveryLabel()?>" disabled>
             <span class="contact-send__outline" aria-hidden="true"></span>
             <span class="contact-send__state contact-send__default" aria-hidden="true">

@@ -82,7 +82,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
-:is(.quote,.personal-enquiry-form,.airport-quote-form) .enquiry-send {
+:is(.quote,.personal-enquiry-form,.airport-quote-form,.flight-form) .enquiry-send {
   position: relative;
   align-self: flex-start;
   justify-content: flex-start;
@@ -95,6 +95,7 @@
   overflow: hidden;
   transition: background-color .2s, scale .2s;
 }
+.flight-form .flight-end .enquiry-send {font-size:17px}
 .enquiry-send__flight {
   position: absolute;
   inset: 0;
@@ -115,7 +116,7 @@
   transition: transform .3s ease-in-out;
 }
 
-:where(html[data-hover]) :is(.quote,.personal-enquiry-form,.airport-quote-form) .enquiry-send:hover {
+:where(html[data-hover]) :is(.quote,.personal-enquiry-form,.airport-quote-form,.flight-form) .enquiry-send:hover {
     background-color: var(--dark);
   }
 
@@ -129,7 +130,7 @@
       transform: translateX(calc(100% + 1em));
     }
 
-:where(html[data-motion="on"]) :is(.quote,.personal-enquiry-form) .enquiry-send:is(:active, .touch-pressed) {
+:where(html[data-motion="on"]) :is(.quote,.personal-enquiry-form,.airport-quote-form,.flight-form) .enquiry-send:is(:active, .touch-pressed) {
     scale: .95;
   }
 
@@ -287,9 +288,6 @@
     transition-duration: .14s;
   }
 
-.delivery-options{display:grid;gap:8px;min-width:0}
-.delivery-options p{color:var(--wine);font-size:.92rem;overflow-wrap:anywhere}
-.delivery-options:not(:has(p)){display:none}
 .enquiry-feedback{min-width:0;color:var(--wine);font-size:.92rem;overflow-wrap:anywhere}
 .enquiry-feedback:has(.enquiry-status:empty){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .enquiry-progress{display:flex;align-items:center;gap:.6rem}
@@ -300,36 +298,35 @@
 #quote-form{scroll-margin-top:16px}
 
 .enquiry-toast{
-  position:fixed;z-index:36;inset-inline-end:16px;inset-block-end:max(16px,env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:14px;width:min(370px,calc(100% - 32px));padding:16px;
-  border:1px solid var(--line);border-inline-start:4px solid var(--wine);border-radius:16px;
-  background:var(--cream);color:var(--ink);box-shadow:var(--shadow);pointer-events:none;
-  visibility:hidden;opacity:0;transform:translateY(8px);
-  transition:opacity .18s var(--ease-out),transform .18s var(--ease-out),visibility 0s linear .18s;
+  margin:auto;padding:38px 26px 30px;max-height:90dvh;width:min(406px,calc(100% - 32px));
+  border-radius:24px;box-shadow:0 18px 70px #29081055;text-align:center;overflow-wrap:anywhere;
+  background:var(--cream);border:1px solid #dcba99;color:var(--ink)
 }
-.enquiry-toast[data-visible]{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-body:has(.cookie-notice:not([hidden])) .enquiry-toast{
-  inset-block-start:max(88px,calc(env(safe-area-inset-top) + 16px));inset-block-end:auto;
-}
+.enquiry-toast::backdrop{background:#26060d77;backdrop-filter:blur(3px)}
+.enquiry-toast[open]{display:grid;justify-items:center;gap:19px}
+.confirmation-close{position:absolute;top:6px;right:6px;border-radius:50%;width:44px;height:44px;color:var(--wine)}
+.enquiry-toast .btn{font:600 1rem "DM Sans",sans-serif}
+:where(html[data-motion="on"]) .enquiry-toast[open]{animation:confirmation-open .24s var(--ease-out)}
+@keyframes confirmation-open{from{opacity:0;transform:translateY(10px) scale(.98)}}
 .enquiry-toast__badge{
   position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;
   background:var(--wine);color:var(--cream);
 }
 .enquiry-toast__badge .icon{width:21px;height:21px;stroke-width:2}
 .enquiry-toast__copy{min-width:0}
-.enquiry-toast__copy strong{display:block;color:var(--wine);font:650 1.25rem/1.15 var(--serif)}
-.enquiry-toast__copy p{margin-top:4px;font-size:.86rem;overflow-wrap:anywhere}
+.enquiry-toast__copy strong{display:block;color:var(--wine);font:570 2rem/1.1 var(--serif)}
+.enquiry-toast__copy p{margin-top:10px;font-size:1rem;overflow-wrap:anywhere}
 .enquiry-toast__burst{
   position:absolute;inset:50% auto auto 50%;translate:-50% -50%;
   width:52px;height:52px;opacity:0;stroke:var(--gold);stroke-width:2;stroke-linecap:round;
 }
-:where(html[data-motion="on"]) .enquiry-toast[data-visible] .enquiry-toast__badge{
+:where(html[data-motion="on"]) .enquiry-toast[open] .enquiry-toast__badge{
   animation:enquiry-toast-pop .28s var(--ease-out) both;
 }
-:where(html[data-motion="on"]) .enquiry-toast[data-visible] .enquiry-toast__burst{
+:where(html[data-motion="on"]) .enquiry-toast[open] .enquiry-toast__burst{
   animation:enquiry-toast-burst .42s var(--ease-out) both;
 }
-:where(html[data-motion="on"]) .enquiry-toast[data-visible] .enquiry-toast__copy strong{
+:where(html[data-motion="on"]) .enquiry-toast[open] .enquiry-toast__copy strong{
   transform-origin:left center;animation:enquiry-toast-title .28s var(--ease-out) both;
 }
 @keyframes enquiry-toast-pop{
@@ -383,17 +380,3 @@ body:has(.cookie-notice:not([hidden])) .enquiry-toast{
     75% { transform: scale(.98, 1.02); }
   }
 }
-
-.stack:has(.email-submit) :is(.contact-send,.enquiry-send,.email-submit){
-  width:min(100%, 20rem);min-height:54px;font-size:1rem;justify-content:center;
-}
-.stack:has(.email-submit) .enquiry-send__flight{padding-inline-start:max(12px, calc(50% - 108px))}
-.stack .email-submit{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  border:1px solid var(--wine);border-radius:14px;
-  color:var(--wine);background:transparent;font:inherit;font-weight:600;padding:10px 16px;
-  transition:background-color .2s,color .2s;
-}
-.email-submit svg{width:20px;height:20px}
-.stack .email-submit:is(:hover,:focus-visible):enabled{background:var(--wine);color:var(--cream)}
-.stack .email-submit:disabled{opacity:.65;cursor:default}

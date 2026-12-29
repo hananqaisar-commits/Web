@@ -23,6 +23,7 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 );
             };
             await p.goto(site + '/');
+            assert.equal(await p.getAttribute('html', 'data-motion'), 'on', 'Initial motion default');
             await check();
             if ([390, 1366].includes(width))
                 await p
@@ -174,11 +175,13 @@ const site = process.env.AXXIS_TEST_URL || 'http://127.0.0.1:18910';
                 await p.fill('[name=message]', 'Test message');
                 await p.check('[name=consent]');
                 await submit.scrollIntoViewIfNeeded();
-                const draftScroll = await scrollPosition();
+                await p.route('**/api/enquiry.php', route => route.fulfill({status:200, json:{status:'delivered'}}));
+                const submitScroll = await scrollPosition();
                 await activate();
-                await feedback.getByRole('textbox', { name: 'Enquiry draft' }).waitFor();
-                assert.equal(await p.locator('.enquiry-toast strong').innerText(), 'Draft ready');
-                assert.equal(await scrollPosition(), draftScroll);
+                await p.locator('.enquiry-toast[open]').waitFor();
+                assert.equal(await p.locator('.enquiry-toast strong').innerText(), 'Thank you, QA!');
+                await p.keyboard.press('Escape');
+                assert.equal(await scrollPosition(), submitScroll);
                 assert.equal(p.url(), site + '/contact/#contact-message');
                 await p.locator('.contact-quote-link').click();
                 await p.waitForURL('**/get-a-quote/#quote-form');

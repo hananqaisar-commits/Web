@@ -51,7 +51,7 @@ function pageMetadata(string $page, ?array $package, string $service, ?array $se
         'Package' => $subject.'. '.implode(', ', packageStays($package)).'. '
             .($package['sample'] ? 'Illustrative itinerary.' : 'From '.packagePrice($package).'.').' Request a quote for your dates.',
         'Get a Quote' => 'Tell the team your preferred dates and travel requirements for '.$subject.'.',
-        'Flights' => 'Ask about flights from UK airports, connections, travel dates and baggage options.',
+        'Flights' => 'Request a quote for a return, one-way or multi-city flight from the UK. Compare airlines, cabin classes, dates and connecting flights with Axxis Travels.',
         'Transportation' => 'Plan airport transfers, private journeys and local transport during your pilgrimage.',
         'Other Travel Services' => 'Find hotel stays, international tours and guidance for a visa enquiry.',
         'Blogs & Umrah Guide' => 'Compare UK Umrah prices, flights, hotel locations and nights in each city. Find out what to ask your travel agent before you book.',
@@ -61,6 +61,7 @@ function pageMetadata(string $page, ?array $package, string $service, ?array $se
     $image = match (true) {
         $package !== null => coverPath(packagePhoto($package)).'.webp',
         $servicePage !== null => '/assets/images/services/'.$servicePage['hero'].'-1080.webp',
+        $page === 'Flights' => '/assets/images/services/terminal-1440.webp',
         default => '/assets/images/madinah.webp',
     };
     return [$title.' | '.SITE_NAME, $description, $image];

@@ -29,7 +29,7 @@ if ($whatsappUrl !== '') {
 }
 $email = field($cfg, 'email');
 if ($email !== '') {
-    $contactMethods['mail'] = ['Email us', $email, 'mailto:'.$email, ''];
+    $contactMethods['mail'] = ['Email us', $email, linkpage('Contact Us').'#contact-message', ''];
 }
 $supportEmail = field($cfg, 'support_email');
 $address = field($cfg, 'address');

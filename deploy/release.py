@@ -91,13 +91,11 @@ def package():
     require(all(f">{address}</a>" in contact for address in (email, support)), "Missing public inboxes.")
     require(contact.count('src="/assets/footer-marks/') == 11, "Incomplete footer logo set.")
     whatsapp = os.environ.get("PUBLIC_WHATSAPP") or addresses["whatsapp"]
-    if whatsapp:
-        require(f'data-whatsapp="https://wa.me/{whatsapp}"' in contact and 'data-email=' not in contact,
-                "The contact form must use the configured WhatsApp number.")
+    require(f'href="https://wa.me/{whatsapp}"' in contact and 'mailto:' not in contact,
+            "Expected a separate chat shortcut and in-page submission.")
     files = dict(public_files())
     direct = 'action="/api/enquiry.php"' in contact
-    if direct and whatsapp:
-        require('class="email-submit"' in contact and 'mailto:' not in contact, "Expected in-page email delivery.")
+    require(direct and 'aria-label="Submit Query"' in contact, "Missing server enquiry form.")
     require(files.keys() & ENQUIRY_FILES == (ENQUIRY_FILES if direct else set()),
             "Enquiry endpoint does not match the delivery mode.")
     required = {"index.html", "assets/style.css", "404.html", "500.html", "503.html", "sitemap.xml"}
@@ -172,10 +170,11 @@ def smoke(origin, expected, *, restoring=False):
         if restoring and path == "/sitemap.xml" and f"<loc>{ORIGIN}/contact-us/</loc>".encode() in body:
             contact_path = "/contact-us/"
     headers, contact = read_url(origin, contact_path)
-    require(b'id="contact-message"' in contact and (b'mailto:' in contact or b'class="email-submit"' in contact),
-            "Missing enquiry channel.")
+    require(b'id="contact-message"' in contact, "Missing contact form.")
     direct = b'action="/api/enquiry.php"' in contact
-    require((b'data-direct="1"' if direct else b'data-direct="0"') in contact, "Missing enquiry delivery mode.")
+    if not restoring:
+        require(direct and b'aria-label="Submit Query"' in contact, "Missing server enquiry channel.")
+        require(b'id="flight-quote"' in read_url(origin, "/flights/")[1], "Missing flight enquiry.")
     if direct and origin.startswith("https://"):
         read_url(origin, "/api/enquiry.php", 405)
         read_url(origin, "/api/enquiry-settings.php", 403)

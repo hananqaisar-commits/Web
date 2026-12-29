@@ -73,7 +73,7 @@ DocumentRoot "{web}"
             headers, body = release.read_url(origin, path)
             assert headers.get("Cache-Control", "").startswith("public, max-age=0, s-maxage=60"), path
             check_search(release.ORIGIN, path.split("?")[0], headers, body)
-        for path in ("/contact/", "/get-a-quote/", "/get-a-quote/hotels/", detail + "quote/",
+        for path in ("/flights/", "/contact/", "/get-a-quote/", "/get-a-quote/hotels/", detail + "quote/",
                      "/b2b-travel-agents/", "/release.json", "/500.html", "/503.html", "/missing/"):
             headers, _ = release.read_url(origin, path, 404 if path == "/missing/" else 200)
             assert "no-store" in headers.get("Cache-Control", ""), path
@@ -97,6 +97,11 @@ DocumentRoot "{web}"
         for path in ("/contact", "/contact-us", "/contact-us/", "/contact-us/index.html"):
             headers, _ = release.read_url(origin, path, 301)
             assert headers["Location"] == origin + "/contact/", path
+        for old, target in [("tours", "international-tours"), ("flight-tickets", "flights"),
+                            ("visa", "visa-assistance"), ("about", "about-us"), ("quote", "get-a-quote")]:
+            headers, _ = release.read_url(origin, f"/{old}?source=search", 301)
+            assert headers["Location"] == f"https://axxistravel.com/{target}/?source=search", headers
+            release.read_url(origin, f"/{target}/")
         release.read_url(origin, "/.htaccess", 403)
         if (web / "api/enquiry-settings.php").exists():
             release.read_url(origin, "/api/enquiry-settings.php", 403)

@@ -45,5 +45,5 @@ if ($package) $defaults['hotel'] = $package['hotel_stars'].'-Star';
     <label class="consent"><input type="checkbox" required name="consent" value="1">
         <span>I understand that Axxis Travels will use my details to respond to my request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
     </label>
-    <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
+    <?php enquirySubmitButton(); enquiryFeedback() ?>
 </form>

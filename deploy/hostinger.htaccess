@@ -7,6 +7,16 @@ ErrorDocument 503 /503.html
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Preserve query strings and redirect known legacy listings straight to the canonical host.
+    RewriteRule ^(?:tours|international-tour|holiday-packages)/?$ https://axxistravel.com/international-tours/ [R=301,L,NC]
+    RewriteRule ^(?:flight|flight-tickets?|air-tickets?|book-flights)/?$ https://axxistravel.com/flights/ [R=301,L,NC]
+    RewriteRule ^(?:visa|visas|visa-services)/?$ https://axxistravel.com/visa-assistance/ [R=301,L,NC]
+    RewriteRule ^(?:hotel|hotel-booking)/?$ https://axxistravel.com/hotels/ [R=301,L,NC]
+    RewriteRule ^(?:umrah|hajj-umrah|hajj-and-umrah)/?$ https://axxistravel.com/umrah-packages/ [R=301,L,NC]
+    RewriteRule ^(?:quote|request-a-quote|request-quote|plan-your-journey|enquiry)/?$ https://axxistravel.com/get-a-quote/ [R=301,L,NC]
+    RewriteRule ^about/?$ https://axxistravel.com/about-us/ [R=301,L,NC]
+    RewriteRule ^faq/?$ https://axxistravel.com/faqs/ [R=301,L,NC]
+    RewriteRule ^reviews/?$ https://axxistravel.com/#reviews [R=301,L,NE,NC]
     RewriteCond %{HTTP_HOST} ^www\.axxistravel\.com$ [NC]
     RewriteRule ^ https://axxistravel.com%{REQUEST_URI} [R=301,L]
 </IfModule>
@@ -26,7 +36,7 @@ RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
     # Only generated, identical-for-everyone HTML is shared. Keep the browser
     # revalidating and bound the edge lifetime of prices to one minute.
     <IfModule mod_setenvif.c>
-        SetEnvIf Request_URI "^/(contact|b2b-travel-agents|get-a-quote|package/[^/]+/quote)(/|$)" enquiry_page
+        SetEnvIf Request_URI "^/(flights|contact|b2b-travel-agents|get-a-quote|package/[^/]+/quote)(/|$)" enquiry_page
     </IfModule>
     <FilesMatch "^index\.html$">
         Header set Cache-Control "private, no-store"

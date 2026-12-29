@@ -62,7 +62,6 @@ jobs:
     env:
       SHOW_SAMPLES: '0'
       PRODUCTION_URL: https://axxistravel.com
-      HOSTINGER_DIRECT_MAIL: ${{ vars.HOSTINGER_DIRECT_MAIL || 'true' }}
       PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
       PUBLIC_TURNSTILE_SITE_KEY: ''
       GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}

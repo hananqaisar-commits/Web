@@ -25,7 +25,7 @@
             <nav class="footer-links" aria-label="Travel services">
                 <h2>Travel services</h2>
                 <?php foreach (array_keys($catalogSections) as $section) pageLink($section); ?>
-                <?php foreach (['International Tours', 'Hotels', 'Visa Assistance'] as $service) pageLink($service); ?>
+                <?php foreach (['Flights', 'International Tours', 'Hotels', 'Visa Assistance'] as $service) pageLink($service); ?>
             </nav>
             <nav class="footer-links" aria-label="Company">
                 <h2>Company</h2>

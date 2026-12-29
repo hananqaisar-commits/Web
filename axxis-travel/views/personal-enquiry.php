@@ -3,7 +3,7 @@
         <h2 id="personal-title">Tell us your travel plans</h2>
         <p>Let us know where you’d like to go, who’s travelling and what help you need.</p>
         <h2>What happens next</h2>
-        <p>We’ll reply using your chosen contact method. Your trip is confirmed only after you agree to the arrangements.</p>
+        <p>Our travel team will contact you about your plans. Your trip is confirmed only after you agree to the arrangements.</p>
         <h2>Before you send</h2>
         <p>Please keep passport numbers, payment details and sensitive documents out of your enquiry.</p>
     </section>
@@ -27,14 +27,14 @@
                 <label>Preferred hotel category<select name="hotel">
                     <option value="">Flexible / please advise</option><?php options($choices['hotel']) ?>
                 </select></label>
-                <?php if (!$whatsappUrl): ?><label>Preferred reply method<select name="reply"><?php options(['Email','Phone','WhatsApp'], 'Email') ?></select></label><?php endif ?>
+
             </div>
             <label>Services required<input name="services" maxlength="180" value="<?=h($enquiryService)?>"></label>
             <label>Additional requirements<textarea name="message" maxlength="2000" rows="4"></textarea></label>
             <label class="consent"><input required name="consent" type="checkbox" value="1">
                 <span>I understand that Axxis Travels will use my details to respond to this request. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
             </label>
-            <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
+            <?php enquirySubmitButton(); enquiryFeedback() ?>
         </form>
     </section>
 </div>

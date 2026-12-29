@@ -20,7 +20,7 @@
 
     <section id="enquiries">
         <h2>1. Enquiries and bookings</h2>
-        <p>Use this website to compare travel options and ask Axxis Travels for a quote. Preparing a draft does not send a message. An enquiry does not reserve a flight, room or place on a trip.</p>
+        <p>Use this website to compare travel options and ask Axxis Travels for a quote. An enquiry does not reserve a flight, room or place on a trip.</p>
         <p>This website does not collect payments. A booking should only be treated as confirmed when the named travel organiser or provider issues written confirmation under its booking terms.</p>
     </section>
 

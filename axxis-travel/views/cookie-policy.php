@@ -7,8 +7,8 @@
 
     <section aria-labelledby="essential-cookies">
         <h2 id="essential-cookies">Enquiry forms</h2>
-        <p>The catalogue does not require an account or a sign-in cookie. We limit repeated email submissions on our server to help prevent abuse.</p>
-        <p>Drafts stay in the current form unless you copy them or choose to send them through an email or messaging service.</p>
+        <p>The catalogue does not require an account or a sign-in cookie. We limit repeated form submissions on our server to help prevent abuse.</p>
+        <p>Your form details are sent to our team when you submit a query.</p>
     </section>
 
     <section aria-labelledby="notice-storage">
@@ -23,7 +23,7 @@
 
     <section aria-labelledby="animation-storage">
         <h2 id="animation-storage">Animation preferences</h2>
-        <p>The site follows your device’s motion setting until you use the Motion switch in the footer. Your choice is saved in this browser’s local storage until you change it or clear site data. Motion preview links only override it for the current tab.</p>
+        <p>Motion is on by default. You can disable it with the Motion switch in the footer. Your choice is saved in this browser’s local storage until you change it or clear site data. Motion preview links only override it for the current tab.</p>
     </section>
 
     <section aria-labelledby="chat-storage">

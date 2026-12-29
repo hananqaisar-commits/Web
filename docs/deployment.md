@@ -1,6 +1,6 @@
 # Axxis Travels on Hostinger
 
-The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. Forms open a prefilled enquiry for the configured WhatsApp number. Visitors review it and press Send in WhatsApp. The separate **Send by email** button submits directly to the Hostinger PHP endpoint. Existing bookings go to the support inbox and other enquiries go to the info inbox.
+The [GitHub workflow](https://github.com/hananqaisar-commits/Web/actions/workflows/pages.yml) builds the public catalogue for `https://axxistravel.com`. Forms use a single **Submit Query** action. The Hostinger endpoint sends the enquiry to the agency through the WhatsApp Business Platform. The separate chat shortcuts are optional. **Prepare the sender before switching production to this version.** Without the private configuration, the server returns 503 and no enquiry is sent.
 
 ## 1. Check the hosting account
 
@@ -51,14 +51,13 @@ In [Actions → Axxis Travels CI and Hostinger](https://github.com/hananqaisar-c
 | `deploy` | Runs CI, downloads that run's tested ZIP, verifies its checksum locally and on the server, publishes and checks HTTPS. |
 | `rollback` | Restores the prior managed snapshot. Requires the currently active release ID. Runs without rebuilding a possibly broken main branch. |
 
-Run **preflight**, then **deploy**. Verify the live [release marker](https://axxistravel.com/release.json), home, package search, contact and email submission on mobile and desktop. The release ID is `run-attempt`, e.g. `123456789-1`. Smoke checks verify the ID, HTTPS, key pages, content, branded 404, headers and versioned CSS. They never submit customer messages.
+Run **preflight**, then **deploy**. Verify the live [release marker](https://axxistravel.com/release.json), home, package search, contact and enquiry delivery on mobile and desktop. The release ID is `run-attempt`, e.g. `123456789-1`. Smoke checks verify the ID, HTTPS, key pages, content, branded 404, headers and versioned CSS. They never submit customer messages.
 
 Under [Settings → Secrets and variables → Actions → Variables](https://github.com/hananqaisar-commits/Web/settings/variables/actions), set **repository variables** as needed. They are visible to builds. Only publish approved public values.
 
 | Variable | Default and purpose |
 | --- | --- |
 | `HOSTINGER_AUTO_DEPLOY` | Set to `true` after the first successful manual deployment to deploy passing pushes to main. Set to `false` to pause automatic releases. |
-| `HOSTINGER_DIRECT_MAIL` | Defaults to `true` in the Hostinger workflow. Set to `false` and redeploy to disable server delivery. |
 | `PUBLIC_WHATSAPP` | Optional international digits without +. If empty, use the contact settings in content/site.json. |
 | `GOOGLE_SITE_VERIFICATION` | Optional public Search Console token. |
 | `MONITOR_URL` | Optional `https://axxistravel.com` after a manual ZIP launch. Normally inferred from a successful production deployment. |
@@ -80,30 +79,36 @@ The site publishes static HTML. Hostinger CDN can share public pages for 60 seco
 2. Verify the .com property in [Google Search Console](https://search.google.com/search-console/). Submit `https://axxistravel.com/sitemap.xml`. Inspect the homepage, catalogue, Umrah guide and a package with **Test live URL**. Check Google's chosen canonical after indexing. Keep preview and quote URLs out of the index.
 3. Compare UK impressions, clicks and queries by landing page in Search Console. Review the scheduled monitor for blocked crawling, incorrect canonical URLs, response times and cache status. If cached pages still overload the origin, check hPanel resource usage and origin errors before considering a second synchronised origin and health-checked failover.
 
-### Direct delivery and optional authenticated SMTP
+### WhatsApp delivery on Hostinger
 
-The production ZIP uses the hosting account’s native PHP mail transport unless a private SMTP password is present. Confirm PHP mail is enabled on the plan. The web process must be able to create or write `../.axxis-mail` outside the web root for rate limits. If SMTP is configured, transport failures never automatically retry through another provider. A 202 response means the server accepted the submission. Verify actual receipt and spam filtering separately.
+1. Keep **+44 7735 974160** as the opted-in receiving number. Register a different sender with the [WhatsApp Business Platform](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started). Obtain its Phone Number ID, a suitable system user token with WhatsApp messaging permission and the Meta app secret. Never paste those values into GitHub, chat, public files or command arguments.
+2. Request approval for a [message template](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/message_templates/) with six positional body parameters in this order. Use the actual approved name and language code. This is a proposed body, subject to approval.
 
-To use authenticated SMTP, follow the steps below.
-
-On Hostinger SSH, enter the .com site's verified `public_html`. Run the following from that directory. The password prompt takes the mailbox password for `info@axxistravel.co.uk`, which authenticates both routes. The password is stored beside `public_html` in a private directory. Use PHP 8.1 or newer with OpenSSL enabled.
-
-```bash
-(
-    set -e
-    umask 077
-    mkdir -p ../.axxis-mail
-    chmod 700 ../.axxis-mail
-    composer2 --working-dir=../.axxis-mail require 'phpmailer/phpmailer:^7.5' --no-interaction --no-scripts --no-plugins
-    read -r -s -p 'Password for info@axxistravel.co.uk: ' axxis_mail_password
-    printf '\n'
-    test -n "$axxis_mail_password"
-    printf '%s' "$axxis_mail_password" > ../.axxis-mail/smtp-password
-    chmod 600 ../.axxis-mail/smtp-password
-)
+```text
+New Axxis Travels website enquiry
+Service: {{1}}
+Customer name: {{2}}
+Email address: {{3}}
+Contact number: {{4}}
+Travel details: {{5}}
+Customer message: {{6}}
+Please contact the customer to follow up.
 ```
 
-Submit two clearly labelled tests on Contact Us, one per enquiry type, and confirm each inbox received its message. The app uses [Hostinger authenticated SMTP](https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/) with TLS when configured. On failure, the form retains the enquiry and offers WhatsApp.
+3. Use PHP 8.1+ with cURL, outbound HTTPS to graph.facebook.com and PHP access to a writable private directory alongside the actual web root. Copy only the configuration helper to the SSH home directory. Replace PORT, USER and HOST with the values from hPanel.
+
+```bash
+scp -P PORT deploy/configure-whatsapp.py USER@HOST:~/configure-whatsapp.py
+ssh -p PORT USER@HOST
+python3 ~/configure-whatsapp.py --web-root "$HOME/domains/axxistravel.com/public_html"
+```
+
+The helper stores the credentials in `../.axxis-whatsapp/config.json` (0600) outside the website. It prints a new verification token for Meta in the private terminal. Keep that token private as well. Replacing the configuration rotates it. Confirm that the API version is supported by your app. Keep a separate private backup. No credential is required at build time.
+
+4. Once the PHP endpoint is available on HTTPS, [verify the webhook](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/) at `https://axxistravel.com/api/enquiry.php?webhook=1` with the generated token. Subscribe the app to the sender’s WhatsApp Business Account and the `messages` field. Allow GET verification and signed POSTs at that URL. Do not cache the endpoint. Use an isolated staging site for the first test where possible. Set its origin and callback URL consistently.
+5. Have the owner submit a clearly labelled test and confirm receipt on the receiving phone. Check the service, name, contact details and itinerary, then the personalised thank-you card. Confirm errors preserve the form. The static local preview has no PHP transport. Automated tests use a fake provider and send no messages.
+
+A message ID or a `sent` event leaves the form pending. Only a correctly signed `delivered` or `read` callback for the expected sender, recipient and message confirms success. The browser waits about 45 seconds. A timeout cannot rule out later delivery. A retry with identical details reuses an existing accepted request for ten minutes. Failures never open a chat or email application and there is no automatic email fallback. Review the abuse limits (six attempts per client IP and 30 site-wide per ten minutes) before a campaign. Delivery references and counters expire on access. The website does not store the enquiry body for later recovery.
 
 ## 4. Recover a deployment
 
@@ -115,4 +120,4 @@ Submit two clearly labelled tests on Contact Us, one per enquiry type, and confi
 
 ## Manual ZIP fallback
 
-Download the successful main run's `hostinger-…` artifact and unpack the **outer** GitHub archive. Verify the enclosed ZIP with `sha256sum --check SHA256SUMS`. Back up the existing website. Extract only `axxis-hostinger-website.zip` into the correct empty .com web root in File Manager. Check that `index.html` and `.htaccess` are directly inside `public_html`. Verify HTTPS and the enquiry draft. A manual upload has no managed rollback snapshot. Before switching to SSH automation, preserve that site separately and prepare a clean target.
+Download the successful main run's `hostinger-…` artifact and unpack the **outer** GitHub archive. Verify the enclosed ZIP with `sha256sum --check SHA256SUMS`. Back up the existing website. Extract only `axxis-hostinger-website.zip` into the correct empty .com web root in File Manager. Check that `index.html` and `.htaccess` are directly inside `public_html`. Verify HTTPS and the enquiry flow. A manual upload has no managed rollback snapshot. Before switching to SSH automation, preserve that site separately and prepare a clean target.

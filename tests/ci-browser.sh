@@ -26,3 +26,4 @@ kill -0 "$pid"
 node tests/static-browser.cjs
 node tests/static-services.cjs
 node tests/static-delivery.cjs
+node tests/static-flights.cjs

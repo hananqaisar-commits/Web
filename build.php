@@ -23,26 +23,22 @@ require SOURCE.'/views/components.php';
 require SOURCE.'/views/forms.php';
 
 $cfg = siteSettings();
-$siteKey = getenv('PUBLIC_TURNSTILE_SITE_KEY') ?: '';
 $reviews = $cfg['reviews'];
 $faqTopics = readContent('faqs');
 $inventory = loadPackages($cfg['show_samples']);
 require SOURCE.'/app/contact-links.php';
-if ($whatsappUrl) $siteKey = '';
 
 [$origin, $production, $verification] = searchSettings();
 prepareOutput();
 publishAssets($inventory);
 
-$hostingerMail = $production && getenv('HOSTINGER_DIRECT_MAIL') === 'true';
-if ($hostingerMail) {
-    if (!$email || !$supportEmail || $siteKey) {
-        throw new RuntimeException('Hostinger mail requires both inboxes and cannot be combined with Turnstile delivery.');
+if ($production) {
+    if (!preg_match('~^https://wa\.me/([1-9][0-9]{6,14})$~D', $whatsappUrl, $match)) {
+        throw new RuntimeException('Set a numeric WhatsApp destination for enquiries.');
     }
-    $contactMethods['mail'][2] = linkpage('Contact Us').'?channel=email#contact-message';
     publish('/api/enquiry.php', file_get_contents(__DIR__.'/deploy/hostinger-enquiry.php'));
     publish('/api/enquiry-settings.php', '<?php return '.var_export([
-        'origin' => $origin, 'info' => $email, 'support' => $supportEmail, 'native_mail' => true,
+        'origin' => $origin, 'recipient' => $match[1],
     ], true).";\n");
 }
 $agency = array_filter([

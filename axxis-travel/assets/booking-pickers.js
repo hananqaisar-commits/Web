@@ -1,9 +1,13 @@
 (() => {
-    const date = document.querySelector('#search [name="date"]');
+    const dates = document.querySelectorAll('.booking-picker input[type=date]');
     const calendar = document.querySelector('#travel-calendar');
-    if (!date || !calendar?.showModal) return;
+    if (!dates.length || !calendar?.showModal) return;
 
-    function activate(dialog, input, update) {
+    for (const dialog of document.querySelectorAll('.booking-choice')) {
+        dialog.querySelector('.booking-choice-close').addEventListener('click', () => dialog.close());
+    }
+
+    function activate(dialog, input, update, beforeOpen) {
         const field = input.closest('.booking-picker');
         const trigger = field.querySelector('.booking-picker-trigger');
         const sync = () => update(trigger.querySelector('strong'));
@@ -13,11 +17,11 @@
         window.addEventListener('pageshow', sync);
         trigger.addEventListener('click', () => {
             sync();
+            beforeOpen?.();
             dialog.showModal();
-        });
-        dialog.querySelector('.booking-choice-close').addEventListener('click', () => dialog.close());
-        dialog.addEventListener('close', () => {
-            if (trigger.getClientRects().length) trigger.focus({preventScroll:true});
+            dialog.addEventListener('close', () => {
+                if (trigger.getClientRects().length) trigger.focus({preventScroll:true});
+            }, {once:true});
         });
         field.classList.add('has-picker');
         trigger.hidden = false;
@@ -53,11 +57,9 @@
     const shortMonth = new Intl.DateTimeFormat('en-GB', {...withUTC, month:'short'});
     const parse = value => new Date(value + 'T00:00:00Z');
     const firstOfMonth = value => new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), 1));
-    date.min = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/London'}).format(new Date());
-    const earliest = parse(date.min);
-    const minMonth = firstOfMonth(earliest);
+    const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/London'}).format(new Date());
     const maxMonth = new Date(Date.UTC(9999,11,1));
-    const firstYear = minMonth.getUTCFullYear();
+    let date, earliest, minMonth, firstYear, month, nextYear;
     const days = calendar.querySelector('.calendar-days');
     const heading = calendar.querySelector('.calendar-month-label');
     const monthSelect = calendar.querySelector('#calendar-month-select');
@@ -65,11 +67,9 @@
     const previous = calendar.querySelector('.calendar-previous');
     const next = calendar.querySelector('.calendar-next');
     const clear = calendar.querySelector('.calendar-clear');
-    let month = minMonth;
-    let nextYear = firstYear;
 
     for (let index = 0; index < 12; index++) {
-        monthSelect.add(new Option(shortMonth.format(new Date(Date.UTC(firstYear,index,1))), index));
+        monthSelect.add(new Option(shortMonth.format(new Date(Date.UTC(2000,index,1))), index));
     }
 
     function renderMonth(focusDate = '') {
@@ -99,7 +99,7 @@
             cell.tabIndex = -1;
             cell.setAttribute('aria-label', fullDate.format(current));
             cell.setAttribute('aria-pressed', String(date.value === iso));
-            if (iso === date.min) cell.setAttribute('aria-current','date');
+            if (iso === today) cell.setAttribute('aria-current','date');
             if (day===1) cell.style.gridColumnStart = offset+1;
             cells.append(cell);
         }
@@ -114,14 +114,27 @@
         clear.disabled = !date.value;
     }
 
-    activate(calendar, date, label => {
-        const selected = date.value ? parse(date.value) : earliest;
-        label.textContent = date.value ? dateLabel.format(selected) : 'Select date';
-        if (!calendar.open) {
+    // One calendar serves every date field. Read the latest route constraints each time it opens.
+    const title = calendar.querySelector('#travel-calendar-title');
+    for (const input of dates) {
+        if (input.closest('#search')) input.min = today;
+        const flight = input.closest('.flight-date');
+        const label = flight?.querySelector('label').textContent.trim();
+        activate(calendar, input, strong => {
+            strong.textContent = input.value ? dateLabel.format(parse(input.value)) : 'Select date';
+            if (flight) strong.parentElement.setAttribute('aria-label', label + ': ' + strong.textContent);
+        }, () => {
+            date = input;
+            title.textContent = label ? 'Choose a ' + label.replace(' *', '').toLowerCase() : 'Choose a travel date';
+            earliest = parse(input.min > today ? input.min : today);
+            minMonth = firstOfMonth(earliest);
+            firstYear = nextYear = minMonth.getUTCFullYear();
+            yearSelect.replaceChildren();
+            const selected = input.value ? parse(input.value) : earliest;
             month = firstOfMonth(selected < earliest ? earliest : selected);
             renderMonth();
-        }
-    });
+        });
+    }
 
     function showMonth(year, index) {
         const target = new Date(Date.UTC(year,index,1));

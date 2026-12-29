@@ -1,7 +1,8 @@
 <?php
-$hasEnquiry = $catalogSection !== null || in_array($page, ['Contact Us', 'Get a Quote', 'B2B Travel Agents'], true);
+$hasEnquiry = $catalogSection !== null || in_array($page, ['Contact Us', 'Get a Quote', 'B2B Travel Agents', 'Flights'], true);
 $pageStyles = match (true) {
     $home => 'home-extras.css',
+    $page === 'Flights' => 'flights.css',
     $page === 'About Us' => 'about.css',
     $servicePage !== null => 'service-pages.css',
     $catalogSection !== null => 'catalog.css',
@@ -53,7 +54,10 @@ $pageStyles = match (true) {
     <?php if ($home || $page === 'FAQs'): ?>
     <link rel="stylesheet" href="<?=assetUrl('faqs.css')?>">
     <?php endif ?>
-    <?php if ($catalogSection !== null): ?>
+    <?php if ($page === 'Flights'): ?>
+    <script defer src="<?=assetUrl('flights.js')?>"></script>
+    <?php endif ?>
+    <?php if ($catalogSection !== null || $page === 'Flights'): ?>
     <link rel="stylesheet" href="<?=assetUrl('enquiry.css')?>">
     <?php endif ?>
     <?php if ($home || $catalogSection !== null || $page === 'Package'): ?>
@@ -72,6 +76,9 @@ $pageStyles = match (true) {
     <?php if ($home): ?>
     <link rel="preload" href="/assets/fonts/newsreader-latin-standard-italic.woff2" as="font" type="font/woff2" crossorigin media="(min-width:760px)">
     <link rel="stylesheet" href="/assets/vendor/lenis.css">
+    <?php endif ?>
+    <?php if ($home || $page === 'Flights'): ?>
+    <link rel="stylesheet" href="<?=assetUrl('booking-pickers.css')?>">
     <script defer src="<?=assetUrl('booking-pickers.js')?>"></script>
     <?php endif ?>
     <?php if ($home || $catalogSection !== null): ?>
@@ -117,7 +124,7 @@ $pageStyles = match (true) {
                     <?php endforeach ?>
                 </div>
             </details>
-            <?php foreach (['International Tours','Visa Assistance','Hotels'] as $service) pageLink($service); ?>
+            <?php foreach (['Flights','International Tours','Visa Assistance','Hotels'] as $service) pageLink($service); ?>
             <?php pageLink('About Us','About'); pageLink('Contact Us','Contact','contact-message') ?>
         </nav>
         <a class="booking-link raised-action" href="<?=h(quoteUrl())?>"<?=$page === 'Get a Quote' ? ' aria-current="page"' : ''?>>
@@ -128,6 +135,8 @@ $pageStyles = match (true) {
 <main id="content">
 <?php if ($home): ?>
     <?php require __DIR__.'/home.php' ?>
+<?php elseif ($page === 'Flights'): ?>
+    <?php require __DIR__.'/flights.php' ?>
 <?php elseif ($servicePage !== null): ?>
     <?php require __DIR__.'/travel-service.php' ?>
 <?php elseif ($page === 'Contact Us'): ?>
@@ -142,6 +151,24 @@ $pageStyles = match (true) {
     </div>
 <?php endif ?>
 </main>
+<?php
+$quickEnquiry = match (true) {
+    $page === 'Flights' => '#flight-quote',
+    $page === 'Contact Us' => '#contact-message',
+    $page === 'Package' => quoteUrl(['package' => $package['id']]),
+    $catalogSection !== null => '#airport-quote',
+    $servicePage !== null => quoteUrl(['service' => $page]),
+    $enquiryService !== '' => '#personal-enquiry',
+    $hasEnquiry => '#quote-form',
+    default => linkpage('Contact Us').'#contact-message',
+};
+?>
+<aside class="quick-contact" aria-label="Quick contact" hidden>
+    <?php if ($whatsappUrl): ?>
+        <a class="whatsapp-action" href="<?=h($whatsappUrl)?>" target="_blank" rel="noopener noreferrer"><?php whatsappGlyph() ?>WhatsApp</a>
+    <?php endif ?>
+    <a class="quick-enquire" href="<?=h($quickEnquiry)?>">Enquire now <?php icon('arrow') ?></a>
+</aside>
 <?php require __DIR__.'/footer.php' ?>
 <?php require __DIR__.'/cookie-notice.php' ?>
 <?php if ($hasEnquiry) enquiryToast(); ?>

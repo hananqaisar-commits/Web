@@ -1,7 +1,7 @@
 <section class="airport-quote-panel panel" id="airport-quote" aria-labelledby="airport-quote-heading" tabindex="-1">
     <p class="eyebrow">Free quote</p>
     <h2 id="airport-quote-heading">Need a quote from your airport?</h2>
-    <p><?php if ($siteKey || $email || $whatsappUrl): ?>
+    <p><?php if ($email || $whatsappUrl): ?>
         Tell us where you want to fly from and a specialist will reply the same day, with no obligation.
     <?php else: ?>
         Tell us where you want to fly from and prepare a free quote request.
@@ -37,6 +37,6 @@
         <label class="consent"><input type="checkbox" name="consent" required value="1">
             <span>I understand that Axxis Travels will use my details to respond to this enquiry. <a href="<?=h($privacyUrl)?>">Privacy Policy</a></span>
         </label>
-        <?php deliveryOptions(); enquirySubmitButton(); enquiryFeedback() ?>
+        <?php enquirySubmitButton(); enquiryFeedback() ?>
     </form>
 </section>

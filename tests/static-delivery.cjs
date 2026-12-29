@@ -58,13 +58,17 @@ function build(env) {
                     body: `const proof=document.createElement('input');proof.name='cf-turnstile-response';proof.type='hidden';proof.value='fixture';document.querySelector('.cf-turnstile').append(proof);`,
                 });
             if (url.origin !== origin) return route.abort();
-            if (url.pathname === '/api/enquiry') {
+            if (url.pathname === '/api/enquiry.php') {
                 const payload = route.request().postDataJSON();
+                if (payload.receipt) {
+                    assert.deepEqual(payload, {receipt:'a'.repeat(64)});
+                    return route.fulfill({status:200, json:{status:'delivered'}});
+                }
                 assert.equal(payload.email, 'qa@example.invalid');
                 assert.equal(payload.topic, 'Contact Us');
                 sent++;
                 if (delayedResponse) await delayedResponse.ready;
-                return route.fulfill({ status: sent === 1 ? 502 : 202, json: { accepted: sent > 1 } });
+                return route.fulfill({ status: sent === 1 ? 502 : 202, json: { status:'pending', receipt:'a'.repeat(64) } });
             }
             if (delayedScript && url.pathname === '/assets/site.js') await delayedScript.ready;
             const file = join(tmp, 'dist', url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
@@ -102,12 +106,8 @@ function build(env) {
         assert.equal(new URL(draft.href).hash, intent.hash);
         await android.close();
         await page.goto(origin + '/get-a-quote/hotels/');
-        assert.equal(await page.locator('.delivery-options').getAttribute('data-whatsapp'), 'https://wa.me/' + settings.PUBLIC_WHATSAPP);
-        assert.equal(await page.locator('.enquiry-send__label').textContent(), 'Continue on WhatsApp');
-        assert.equal(
-            await page.locator('footer a[href^="mailto:"]').getAttribute('href'),
-            'mailto:' + settings.PUBLIC_EMAIL
-        );
+        assert.equal(await page.locator('.enquiry-send__label').textContent(), 'Submit Query');
+        assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
         // Hold a real page resource to exercise the loader during refresh.
         for (const width of [390, 1366]) {
             await page.setViewportSize({ width, height: 844 });
@@ -140,22 +140,8 @@ function build(env) {
         await page.goto(origin + '/contact/');
         await page.locator('.contact-send').tap();
         await page.getByRole('button', { name: 'Go to field' }).waitFor();
-        assert.equal(await page.locator('[name=email]').count(), 0);
-        await page.selectOption('[name=topic]', 'Booking Support');
-        await page.fill('[name=name]', 'QA Traveller');
-        await page.fill('[name=message]', 'Please help with my booking & hotel.');
-        await page.check('[name=consent]');
-        const [whatsappRequest] = await Promise.all([
-            page.waitForRequest(request => new URL(request.url()).origin === 'https://wa.me'),
-            page.locator('.contact-send').tap(),
-        ]);
-        const whatsapp = new URL(whatsappRequest.url());
-        assert.equal(whatsapp.pathname, '/' + settings.PUBLIC_WHATSAPP);
-        assert.match(whatsapp.searchParams.get('text'), /Booking Support[\s\S]+QA Traveller[\s\S]+booking & hotel/);
-        assert.equal(sent, 0);
-
-        build({ PUBLIC_WHATSAPP: '', PUBLIC_TURNSTILE_SITE_KEY: 'fixture' });
-        await page.goto(origin + '/contact/');
+        assert.equal(await page.locator('[name=email]').count(), 1);
+        assert.equal(await page.locator('button[type=submit]').count(), 1);
         await page.fill('[name=name]', 'QA');
         await page.fill('[name=email]', 'qa@example.invalid');
         await page.fill('[name=message]', 'Test message');
@@ -186,7 +172,7 @@ function build(env) {
         await page.locator('.contact-send').tap();
         await page.locator('.contact-send[data-sent]').waitFor();
         await toast.waitFor({ state: 'visible' });
-        assert.match(await toast.innerText(), /Thank you!\s+Your enquiry has been submitted successfully\./);
+        assert.match(await toast.innerText(), /Thank you, QA!\s+We’ve received your request/);
         assert.equal(await toast.locator('.enquiry-toast__burst').evaluate(
             (el) => getComputedStyle(el).animationName
         ), 'enquiry-toast-burst');
@@ -196,7 +182,7 @@ function build(env) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         // Chromium dispatches the matchMedia change on a later rendering frame.
         // Check the active toast only after the site has applied the preference.
-        await page.locator('html[data-motion="off"] .enquiry-toast[data-visible]').waitFor({
+        await page.locator('html[data-motion="off"] .enquiry-toast[open]').waitFor({
             state: 'visible', timeout: 1500,
         });
         assert.equal(await toast.locator('.enquiry-toast__burst').evaluate(
@@ -207,8 +193,10 @@ function build(env) {
         ), 'none');
         assert.equal(await sending.isVisible(), false);
         assert.equal(sent, 2);
-        await toast.waitFor({ state: 'hidden', timeout: 6500 });
-        assert.match(await page.locator('.enquiry-status').innerText(), /submitted successfully/);
+        assert.equal(await toast.locator('a').getAttribute('href'), 'https://wa.me/' + settings.PUBLIC_WHATSAPP);
+        await toast.locator('button').click();
+        await toast.waitFor({ state: 'hidden' });
+        assert.match(await page.locator('.enquiry-status').innerText(), /request has been received/);
         await page.fill('[name=message]', 'Revised message');
         delayedResponse = gate();
         await page.locator('.contact-send').tap();

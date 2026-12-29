@@ -1,0 +1,86 @@
+.flight-page{width:min(93%,1320px);padding:clamp(24px,3vw,50px) 0 64px}
+.flight-page>section,.flight-quick{margin-bottom:clamp(32px,4vw,64px)}
+.flight-hero,.flight-story,.flight-title{display:grid;grid-template-columns:35fr 65fr;align-items:center;gap:clamp(18px,3vw,44px)}
+.flight-hero h1{font-size:clamp(42px,5.3vw,78px);line-height:.98}
+.flight-hero p{font-size:clamp(17px,1.5vw,23px);line-height:1.28;margin:14px 0 24px;max-width:32ch}
+.flight-actions,.flight-end{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.flight-contact.btn{background:transparent;color:var(--wine);border:1px solid var(--wine);padding:12px 17px;box-shadow:none}
+.flight-hero img,.flight-story img{border-radius:18px;height:100%;min-height:0;aspect-ratio:2;object-position:68% center}
+.flight-quick,.flight-form{padding:clamp(16px,2.4vw,32px);background:#fff6ed99;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.flight-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:16px;align-items:end}
+.flight-page form label,.trip-type legend,.flight-legs legend{display:block;min-width:0;font-size:.93rem;font-weight:650}
+.flight-page :is(input:not([type=checkbox],[type=radio]),select,textarea){display:block;background:#fffaf3;border:1px solid #c59f85;border-radius:8px;font-size:16px;font-weight:450;margin-top:6px;min-height:46px;width:100%;padding:10px 12px}
+.flight-page input[type=date]{appearance:none;text-align:left}
+.flight-date.has-picker input{visibility:hidden}
+.flight-date .booking-picker-trigger{
+  inset:auto 0 0;display:flex;justify-content:space-between;gap:6px;padding:10px 12px;
+  height:46px;border:1px solid #c59f85;border-radius:8px;background:#fffaf3;
+  color:var(--ink);font:450 16px/1.25 "DM Sans",sans-serif;box-shadow:none
+}
+.flight-date .booking-picker-trigger strong{font:inherit}
+.flight-date:has(input:invalid[aria-invalid="true"]) button{outline:1px solid var(--wine)}
+.flight-date .booking-picker-trigger:is(:hover,:focus-visible){background:#fff;border-color:var(--wine);color:var(--wine)}
+.flight-page textarea{resize:vertical}
+.flight-airlines h2{display:flex;align-items:center;gap:4%;text-align:center;justify-content:center}
+.flight-airlines h2::before,.flight-airlines h2::after{content:'';height:1px;flex:1;background:#b9906f}
+.flight-airlines ul,.flight-benefits{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0;margin:26px 0 0;list-style:none}
+.flight-airlines li{display:grid;place-items:center;min-width:0;padding:0 9%}
+.flight-airlines img{display:block;width:100%;height:clamp(50px,5.5vw,76px);object-fit:contain}
+.flight-airlines img[alt="Etihad Airways"]{width:82%}
+.flight-airlines li+li,.flight-benefits>div+div{border-left:1px solid var(--line)}
+.flight-benefits>div{padding:0 clamp(12px,2vw,30px)}
+.flight-benefits>div:first-child{padding-left:0}
+.flight-benefits .icon{width:34px;height:34px;color:var(--wine);stroke-width:1.4}
+.flight-benefits h3{font:700 1rem/1.25 "DM Sans",sans-serif;letter-spacing:normal;margin:12px 0 6px}
+.flight-benefits p{font-size:.95rem}
+.flight-story{grid-template-columns:1.08fr 1fr}
+.flight-story p+p,.flight-story h2+p{margin-top:14px}
+.flight-title{grid-template-columns:auto 1fr}
+.flight-title p{padding-left:24px;border-left:1px solid var(--line)}
+.flight-form fieldset{min-width:0;border:0;margin:0;padding:0}
+.trip-type{display:flex;flex-wrap:wrap;gap:5px}
+.trip-type legend,.flight-legs legend{margin-bottom:9px}
+.trip-type input{position:absolute;opacity:0;width:1px;height:1px}
+.trip-type span{display:block;border-radius:9px;padding:12px 20px;border:1px solid var(--line);cursor:pointer}
+.trip-type input:checked+span{color:var(--cream);background:var(--wine)}
+.trip-type input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.flight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.flight-end{justify-content:space-between}
+.flight-end .consent{display:flex;gap:8px;align-items:center}
+.flight-end .consent a{text-decoration:underline;color:var(--wine)}
+.flight-legs>button{font:600 .9rem "DM Sans",sans-serif;margin:12px 6px 0 0;padding:10px 15px}
+.flight-legs fieldset+fieldset{margin-top:18px}
+@media(max-width:1000px){
+  .flight-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flight-quick>button{grid-column:1/-1}
+  .flight-hero{grid-template-columns:42fr 58fr}
+  .flight-benefits{grid-template-columns:repeat(3,1fr);row-gap:24px}
+  .flight-benefits>div:nth-child(4){border:none;padding-left:0}
+}
+@media(max-width:740px){
+  .flight-page{width:91%}
+  .flight-hero,.flight-story,.flight-title{grid-template-columns:1fr}
+  .flight-hero h1 br{display:none}
+  .flight-hero h1{font-size:clamp(36px,9vw,54px)}
+  .flight-hero img,.flight-story img{height:auto}
+  .flight-actions{gap:8px}
+  .flight-actions .btn{font-size:15px}
+  .flight-actions .raised-action__top,.flight-contact.btn{padding-inline:12px}
+  .flight-airlines h2{font-size:clamp(24px,7vw,32px);gap:8px}
+  .flight-airlines ul{display:flex;justify-content:center;flex-wrap:wrap;row-gap:22px}
+  .flight-airlines li{width:33.333%;padding:0 3%}
+  .flight-airlines li:nth-child(4){border:none}
+  .flight-airlines li:nth-child(n+4){width:43%}
+  .flight-airlines img{height:clamp(40px,10vw,58px)}
+  .flight-benefits,.flight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flight-benefits>div:nth-child(even){padding-left:15px;border-left:1px solid var(--line)}
+  .flight-benefits>div:nth-child(odd){padding-left:0;border:none}
+  .flight-title p{padding:0;border:none}
+  .trip-type span{padding:11px 9px;font-size:.85rem}
+  .flight-form .flight-end button{width:100%}
+}
+@media(max-width:540px){
+  .flight-grid,.flight-quick{grid-template-columns:1fr}
+  .trip-type{gap:3px}
+  .trip-type span{padding:12px 7px}
+}

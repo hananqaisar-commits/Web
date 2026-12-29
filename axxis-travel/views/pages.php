@@ -1,6 +1,5 @@
 <?php
 $copy = [
-    'Flights'=>'Request flight options from UK airports, including direct and connecting itineraries.',
     'Transportation'=>'Enquire about airport transfers, private transport and Ziyarat arrangements.',
     'Other Travel Services'=>'Ask about international holidays, tourist visa assistance and group travel.',
     'B2B Travel Agents'=>'Contact us to discuss trade enquiries and supplier partnerships.',

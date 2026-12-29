@@ -7,7 +7,7 @@
 
     const toggle = document.querySelector('.motion-switch');
     // Preview links override the saved preference for this tab until the next manual choice.
-    // Start the new switch with motion on unless the device requests less motion.
+    // Motion starts on. Only the explicit system mode follows device preferences.
     const key = 'axxis-motion-switch-v1';
     const requested = new URLSearchParams(location.search).get('motion');
     let choice = ['on', 'off', 'system'].includes(requested) ? requested : null;
@@ -20,7 +20,7 @@
 
     function updateMotion() {
         const previous = root.dataset.motion;
-        const reduced = choice === 'off' || (choice !== 'on' && system.matches);
+        const reduced = choice === 'off' || (choice === 'system' && system.matches);
         root.dataset.motion = reduced ? 'off' : 'on';
         toggle?.setAttribute('aria-checked', String(!reduced));
         if (previous && previous !== root.dataset.motion) preferences.dispatchEvent(new Event('change'));

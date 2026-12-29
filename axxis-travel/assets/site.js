@@ -276,3 +276,31 @@ function whatsappHandoff(url) {
         collapse();
     });
 })();
+
+(() => {
+    const dock = document.querySelector('.quick-contact');
+    const footer = document.querySelector('#site-footer');
+    if (!dock || !footer || !window.IntersectionObserver) return;
+    const blockers = new Set();
+    function updateDock(entries) {
+        for (const entry of entries) {
+            if (entry.isIntersecting) blockers.add(entry.target);
+            else blockers.delete(entry.target);
+        }
+        dock.hidden = blockers.size > 0;
+    }
+    const observer = new IntersectionObserver(updateDock);
+    observer.observe(footer);
+    // Keep fixed shortcuts clear of fields and submit controls, including after rotation.
+    const forms = document.querySelectorAll('form[action="/api/enquiry.php"], .flight-quick');
+    if (!forms.length) return;
+    let fieldObserver;
+    function watchBottomEdge() {
+        fieldObserver?.disconnect();
+        const top = Math.max(0, window.innerHeight - 96);
+        fieldObserver = new IntersectionObserver(updateDock, {rootMargin: '-' + top + 'px 0px 0px'});
+        forms.forEach(form => fieldObserver.observe(form));
+    }
+    watchBottomEdge();
+    window.addEventListener('resize', watchBottomEdge);
+})();

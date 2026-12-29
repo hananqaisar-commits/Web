@@ -87,3 +87,6 @@ A high-end photorealistic travel editorial photograph of Al-Masjid an-Nabawi cou
 **Travel planning**
 
 A high-end photorealistic wide 16:9 editorial still life for a premium travel planner, viewed obliquely from above. On a warm honey-coloured wooden table, folded richly woven burgundy prayer rug with fine antique gold trim fills the left half, an elegant plain dark burgundy passport booklet without any symbols or lettering rests on an off-white itinerary sheet with subtle ruled lines and small outlined checkboxes, no readable information. On the right an ornate small antique pierced brass lantern glows next to a small cream-and-gold cup of coffee. Beautiful tangible fabric and paper textures, natural dark golden light, restrained wine burgundy and ivory tones, simple compact composition. No graphic overlay, no typography, no page layout.
+
+### Flights
+The terminal and wing images in `services/` are original ImageGen travel illustrations of an unbranded aircraft at sunset and a view above the clouds. Airline names on this page identify enquiry preferences only.

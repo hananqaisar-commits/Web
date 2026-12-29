@@ -99,6 +99,8 @@ function serviceImage(string $photo, string $slot, string $alt = ''): void {
         'hero' => [[720, 1080, 1620, 2160], '(max-width: 760px) 135vw, min(70vw, 1330px)'],
         'featured' => [[420, 720, 960, 1260], '(max-width: 939px) 91vw, clamp(650px, 39vw, 860px)'],
         'card' => [[420, 720, 960], '(max-width: 599px) 91vw, (max-width: 939px) 46vw, min(30vw, 500px)'],
+        'flight-hero' => [[480,768,1120,1440], '(max-width:740px) 91vw, min(60vw,850px)'],
+        'flight-detail' => [[480,768,1120], '(max-width:740px) 91vw, min(47vw,680px)'],
         'about-hero' => [[480, 768, 1120, 1440], '(max-width: 720px) 90vw, min(46vw, 700px)'],
         'about-detail' => [[480, 768, 1120], '(max-width: 720px) 90vw, (max-width: 960px) 58vw, min(32vw, 490px)'],
     };
@@ -108,7 +110,7 @@ function serviceImage(string $photo, string $slot, string $alt = ''): void {
     }
     $fallback = "images/services/$photo-{$widths[1]}.webp";
     [$w, $h] = getimagesize(dirname(__DIR__).'/assets/'.$fallback);
-    $lazy = in_array($slot, ['card', 'about-detail'], true);
+    $lazy = in_array($slot, ['card', 'about-detail', 'flight-detail'], true);
     ?>
     <img src="<?=assetUrl($fallback)?>" srcset="<?=h(implode(', ', $srcset))?>" sizes="<?=h($sizes)?>"
          width="<?=$w?>" height="<?=$h?>" alt="<?=h($alt)?>" decoding="async"
