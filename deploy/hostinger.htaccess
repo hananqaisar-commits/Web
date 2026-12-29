@@ -9,6 +9,9 @@ ErrorDocument 503 /503.html
     RewriteEngine On
     RewriteCond %{HTTP_HOST} ^www\.axxistravel\.com$ [NC]
     RewriteRule ^ https://axxistravel.com%{REQUEST_URI} [R=301,L,NE]
+    # Opt in only public pages. LiteSpeed does not reliably set SetEnvIf on directory indexes.
+    RewriteCond %{REQUEST_URI} !^/(flights|contact|b2b-travel-agents|get-a-quote|package/[^/]+/quote)(/|$) [NC]
+    RewriteRule ^ - [E=public_page:1]
     # Only content-versioned images receive a long immutable lifetime.
     RewriteCond %{QUERY_STRING} ^v=[0-9a-f]{12}$
     RewriteRule ^assets/images/.+\.webp$ - [E=versioned_image:1]
@@ -40,14 +43,9 @@ RedirectMatch 301 ^/contact-us(?:/index\.html|/)?$ /contact/
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://*.tawk.to; frame-src https://*.tawk.to; connect-src 'self' https://*.tawk.to wss://*.tawk.to; img-src 'self' data: https://*.tawk.to https://tawk.link; style-src 'self' 'unsafe-inline' https://*.tawk.to; font-src 'self' https://*.tawk.to; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://*.tawk.to"
     # Only generated, identical-for-everyone HTML is shared. Keep the browser
     # revalidating and bound the edge lifetime of prices to one minute.
-    <IfModule mod_setenvif.c>
-        SetEnvIf Request_URI "^/(flights|contact|b2b-travel-agents|get-a-quote|package/[^/]+/quote)(/|$)" enquiry_page
-    </IfModule>
     <FilesMatch "^index\.html$">
         Header set Cache-Control "private, no-store"
-        <IfModule mod_setenvif.c>
-            Header set Cache-Control "public, max-age=0, s-maxage=60, stale-if-error=300" env=!enquiry_page
-        </IfModule>
+        Header set Cache-Control "public, max-age=0, s-maxage=60, stale-if-error=300" env=public_page
     </FilesMatch>
     <FilesMatch "^(robots\.txt|sitemap\.xml)$">
         Header set Cache-Control "public, max-age=0, s-maxage=60"
